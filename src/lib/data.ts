@@ -12,9 +12,11 @@ import type {
   DestinationTaxonomyDTO,
   ExpeditionObjectiveDTO,
   JournalPostDTO,
+  LegalDocumentDTO,
   NavTripDTO,
   PageSeoDTO,
   SiteSettingDTO,
+  TeamMemberDTO,
   TrekRouteDTO,
   TripDTO,
   TripReviewDTO,
@@ -854,5 +856,53 @@ export async function getComparableTrips(): Promise<ComparableTripDTO[]> {
     mealsSummary: t.mealsSummary,
     highlights: t.highlights.slice(0, 4),
     badge: t.badge,
+  }));
+}
+
+export async function getPublishedLegalDocuments(): Promise<LegalDocumentDTO[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("legal-documents");
+
+  const rows = await prisma.legalDocument.findMany({
+    where: { isPublished: true },
+    orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
+  });
+
+  return rows.map((d) => ({
+    id: d.id,
+    title: d.title,
+    imageUrl: d.imageUrl,
+    authority: d.authority,
+    regNumber: d.regNumber,
+    description: d.description,
+    sortOrder: d.sortOrder,
+    isPublished: d.isPublished,
+    createdAt: d.createdAt.toISOString(),
+    updatedAt: d.updatedAt.toISOString(),
+  }));
+}
+
+export async function getPublishedTeamMembers(): Promise<TeamMemberDTO[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("team-members");
+
+  const rows = await prisma.teamMember.findMany({
+    where: { isPublished: true },
+    orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+  });
+
+  return rows.map((m) => ({
+    id: m.id,
+    name: m.name,
+    role: m.role,
+    experience: m.experience,
+    quote: m.quote,
+    imageUrl: m.imageUrl,
+    sortOrder: m.sortOrder,
+    isPublished: m.isPublished,
+    createdAt: m.createdAt.toISOString(),
+    updatedAt: m.updatedAt.toISOString(),
   }));
 }

@@ -187,7 +187,7 @@ export default function MirrorHighRoutes({
   return (
     <section
       ref={sectionRef}
-      className="relative w-full pt-4 sm:pt-8 lg:pt-10 pb-14 sm:pb-20 lg:pb-28 bg-[#edf2f7] text-[#1c1917] overflow-hidden"
+      className="relative w-full pt-4 sm:pt-8 lg:pt-10 pb-14 sm:pb-20 lg:pb-28 bg-[#edf2f7] text-[#111827] overflow-hidden"
     >
       {/* Soft bottom white mist transition fade */}
       <div
@@ -204,10 +204,10 @@ export default function MirrorHighRoutes({
         <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#3f6e15]">
           Regional Trail Guide
         </p>
-        <h2 className="font-serif text-3xl sm:text-4xl lg:text-[42px] font-semibold text-[#1c1917] tracking-wide uppercase leading-tight">
+        <h2 className="font-serif text-3xl sm:text-4xl lg:text-[42px] font-semibold text-[#111827] tracking-wide uppercase leading-tight">
           Selected High Routes
         </h2>
-        <p className="text-sm sm:text-[15px] text-[#57534d] leading-relaxed">
+        <p className="text-sm sm:text-[15px] text-[#374151] leading-relaxed">
           Handpicked high-altitude traverses across Nepal with proven
           acclimatization schedules and transparent USD tariffs.
         </p>
@@ -286,7 +286,7 @@ export default function MirrorHighRoutes({
 
                 {/* Top Price & Trail Status */}
                 <div className="absolute top-4 left-4 right-4 z-10 flex items-center justify-between gap-2">
-                  <span className="inline-block rounded-full bg-white/95 backdrop-blur-sm px-3 py-1 text-[11px] font-semibold text-[#1c1917] tabular-nums shadow-xs">
+                  <span className="inline-block rounded-full bg-white/95 backdrop-blur-sm px-3 py-1 text-[11px] font-semibold text-[#111827] tabular-nums shadow-xs">
                     From {formatPriceUsd(trip.price, trip.priceUsd)}
                   </span>
 
@@ -325,7 +325,7 @@ export default function MirrorHighRoutes({
                   <div className="mt-4 flex items-center justify-center gap-2.5 w-full">
                     <Link
                       href={tripHref}
-                      className="inline-flex items-center justify-center gap-1 px-4 py-2 rounded-full border border-white/60 bg-white/15 backdrop-blur-sm text-white font-heading font-semibold text-[11px] uppercase tracking-wider hover:bg-white hover:text-[#1c1917] transition-all"
+                      className="inline-flex items-center justify-center gap-1 px-4 py-2 rounded-full border border-white/60 bg-white/15 backdrop-blur-sm text-white font-heading font-semibold text-[11px] uppercase tracking-wider hover:bg-white hover:text-[#111827] transition-all"
                     >
                       <span>Details</span>
                       <ChevronRight className="w-3.5 h-3.5" />
@@ -405,7 +405,7 @@ export default function MirrorHighRoutes({
                 type="button"
                 onClick={goPrev}
                 aria-label="Previous route"
-                className="pointer-events-auto absolute left-2 sm:left-5 lg:left-8 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-11 sm:h-11 lg:w-12 lg:h-12 rounded-full bg-white/95 backdrop-blur-sm border border-slate-200/90 shadow-lg flex items-center justify-center text-[#1c1917] hover:bg-[#f05e25] hover:text-white hover:border-[#f05e25] active:scale-95 transition-all cursor-pointer"
+                className="pointer-events-auto absolute left-2 sm:left-5 lg:left-8 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-11 sm:h-11 lg:w-12 lg:h-12 rounded-full bg-white/95 backdrop-blur-sm border border-slate-200/90 shadow-lg flex items-center justify-center text-[#111827] hover:bg-[#f05e25] hover:text-white hover:border-[#f05e25] active:scale-95 transition-all cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
@@ -413,7 +413,7 @@ export default function MirrorHighRoutes({
                 type="button"
                 onClick={goNext}
                 aria-label="Next route"
-                className="pointer-events-auto absolute right-2 sm:right-5 lg:right-8 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-11 sm:h-11 lg:w-12 lg:h-12 rounded-full bg-white/95 backdrop-blur-sm border border-slate-200/90 shadow-lg flex items-center justify-center text-[#1c1917] hover:bg-[#f05e25] hover:text-white hover:border-[#f05e25] active:scale-95 transition-all cursor-pointer"
+                className="pointer-events-auto absolute right-2 sm:right-5 lg:right-8 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-11 sm:h-11 lg:w-12 lg:h-12 rounded-full bg-white/95 backdrop-blur-sm border border-slate-200/90 shadow-lg flex items-center justify-center text-[#111827] hover:bg-[#f05e25] hover:text-white hover:border-[#f05e25] active:scale-95 transition-all cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
               </button>
@@ -470,7 +470,7 @@ export default function MirrorHighRoutes({
 
                 {/* Top-left dynamic price badge */}
                 <div className="absolute top-3 left-3">
-                  <span className="inline-block rounded-full bg-white/95 backdrop-blur-sm px-3 py-1 text-[11px] font-semibold text-[#1c1917] tabular-nums shadow-xs">
+                  <span className="inline-block rounded-full bg-white/95 backdrop-blur-sm px-3 py-1 text-[11px] font-semibold text-[#111827] tabular-nums shadow-xs">
                     From {formatPriceUsd(trip.price, trip.priceUsd)}
                   </span>
                 </div>
@@ -540,31 +540,31 @@ export default function MirrorHighRoutes({
                     {/* 3-Column Dynamic Spec Grid */}
                     <div className="grid grid-cols-3 gap-2 sm:gap-3 pt-3 border-t border-stone-100">
                       <div className="min-w-0">
-                        <div className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-stone-500">
+                        <div className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-[#374151]">
                           <Calendar className="w-3.5 h-3.5 text-[#f05e25] shrink-0" />
                           <span className="truncate">Duration</span>
                         </div>
-                        <p className="mt-0.5 text-xs sm:text-[13px] font-semibold text-[#1c1917] tabular-nums truncate">
+                        <p className="mt-0.5 text-xs sm:text-[13px] font-semibold text-[#111827] tabular-nums truncate">
                           {trip.days} {trip.days === 1 ? "Day" : "Days"}
                         </p>
                       </div>
 
                       <div className="min-w-0">
-                        <div className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-stone-500">
+                        <div className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-[#374151]">
                           <Mountain className="w-3.5 h-3.5 text-[#f05e25] shrink-0" />
                           <span className="truncate">Altitude</span>
                         </div>
-                        <p className="mt-0.5 text-xs sm:text-[13px] font-semibold text-[#1c1917] tabular-nums truncate">
+                        <p className="mt-0.5 text-xs sm:text-[13px] font-semibold text-[#111827] tabular-nums truncate">
                           {trip.maxAltitude.toLocaleString("en-US")} m
                         </p>
                       </div>
 
                       <div className="min-w-0">
-                        <div className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-stone-500">
+                        <div className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-[#374151]">
                           <Gauge className="w-3.5 h-3.5 text-[#f05e25] shrink-0" />
                           <span className="truncate">Difficulty</span>
                         </div>
-                        <p className="mt-0.5 text-xs sm:text-[13px] font-semibold text-[#1c1917] truncate">
+                        <p className="mt-0.5 text-xs sm:text-[13px] font-semibold text-[#111827] truncate">
                           {trip.difficulty}
                         </p>
                       </div>
@@ -578,7 +578,7 @@ export default function MirrorHighRoutes({
                     <>
                       <Link
                         href={tripHref}
-                        className="group/btn inline-flex items-center justify-center gap-1.5 rounded-full border border-stone-300 bg-white hover:border-[#3f6e15] hover:text-[#3f6e15] px-3 sm:px-4 py-2.5 text-xs font-semibold text-[#1c1917] transition-all"
+                        className="group/btn inline-flex items-center justify-center gap-1.5 rounded-full border border-stone-300 bg-white hover:border-[#3f6e15] hover:text-[#3f6e15] px-3 sm:px-4 py-2.5 text-xs font-semibold text-[#111827] transition-all"
                       >
                         <span>View Details</span>
                         <ArrowRight className="w-3.5 h-3.5 text-[#f05e25] transition-transform duration-200 group-hover/btn:translate-x-0.5" />
@@ -593,7 +593,7 @@ export default function MirrorHighRoutes({
                     </>
                   ) : (
                     <>
-                      <span className="inline-flex items-center justify-center gap-1.5 rounded-full border border-stone-200 bg-white/70 px-3 sm:px-4 py-2.5 text-xs font-semibold text-stone-500">
+                      <span className="inline-flex items-center justify-center gap-1.5 rounded-full border border-stone-200 bg-white/70 px-3 sm:px-4 py-2.5 text-xs font-semibold text-[#374151]">
                         <span>View Details</span>
                         <ArrowRight className="w-3.5 h-3.5" />
                       </span>
@@ -640,7 +640,7 @@ export default function MirrorHighRoutes({
         )}
 
         <div className="mt-8 pt-5 border-t border-slate-300/60 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-xs text-slate-500 tabular-nums">
+          <p className="text-xs text-[#374151] tabular-nums">
             <span className="md:hidden">
               Route {mobileActiveIndex + 1} of {trips.length}
             </span>

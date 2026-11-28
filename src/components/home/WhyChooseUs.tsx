@@ -395,10 +395,10 @@ export default function WhyChooseUs() {
           <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#3f6e15]">
             The Brothers Difference
           </p>
-          <h2 className="font-serif text-3xl sm:text-4xl lg:text-[42px] font-semibold text-[#1c1917] tracking-wide uppercase leading-tight">
+          <h2 className="font-serif text-3xl sm:text-4xl lg:text-[42px] font-semibold text-[#111827] tracking-wide uppercase leading-tight">
             Why Brothers Holidays
           </h2>
-          <p className="text-sm sm:text-[15px] text-[#57534d] leading-relaxed">
+          <p className="text-sm sm:text-[15px] text-[#374151] leading-relaxed">
             Built in Kathmandu on local Sherpa leadership, structured
             acclimatisation, and direct transparent pricing.
           </p>
@@ -417,7 +417,7 @@ export default function WhyChooseUs() {
                   <h3 className="font-sans text-[17px] sm:text-[18px] font-semibold text-[#111827] leading-snug tracking-tight group-hover:text-[#3f6e15] transition-colors">
                     {pillar.title}
                   </h3>
-                  <p className="mt-2 font-sans text-[13.5px] sm:text-[14px] leading-[1.65] text-[#57534d]">
+                  <p className="mt-2 font-sans text-[13.5px] sm:text-[14px] leading-[1.65] text-[#374151]">
                     {pillar.description}
                   </p>
                 </div>

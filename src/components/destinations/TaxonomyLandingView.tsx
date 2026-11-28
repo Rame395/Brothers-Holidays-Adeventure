@@ -45,7 +45,7 @@ export function TaxonomyLandingView({
     trips.length > 0 ? Math.max(...trips.map((t) => t.days)) : 0;
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-[#1c1917]">
+    <div className="min-h-screen bg-[#f8fafc] text-[#111827]">
       {/* Alpine Hero Banner */}
       <section className="relative overflow-hidden bg-[#071526] pt-28 pb-16 sm:pt-36 sm:pb-20 text-white">
         <Image
@@ -154,7 +154,7 @@ export function TaxonomyLandingView({
                   className={`rounded-full px-4 py-1.5 text-xs sm:text-sm font-medium transition-colors ${
                     sib.active
                       ? "bg-[#3f6e15] text-white font-semibold shadow-xs"
-                      : "border border-slate-200 bg-[#f8fafc] text-[#57534d] hover:border-[#3f6e15] hover:text-[#3f6e15]"
+                      : "border border-slate-200 bg-[#f8fafc] text-[#374151] hover:border-[#3f6e15] hover:text-[#3f6e15]"
                   }`}
                 >
                   {sib.label}
@@ -173,16 +173,16 @@ export function TaxonomyLandingView({
           </div>
         ) : (
           <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center space-y-4">
-            <h2 className="font-heading font-bold text-2xl text-[#1c1917]">
+            <h2 className="font-heading font-bold text-2xl text-[#111827]">
               Bespoke {title} Departures Available
             </h2>
-            <p className="text-sm text-[#57534d] max-w-xl mx-auto">
+            <p className="text-sm text-[#374151] max-w-xl mx-auto">
               Our Thamel logistics desk organizes custom guided departures across this corridor year-round. Explore all open routes or request a tailored itinerary.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
               <Link
                 href="/destinations"
-                className="group inline-flex items-center justify-center gap-2.5 whitespace-nowrap rounded-full border border-[#3f6e15]/25 bg-white pl-5 pr-2 py-2 text-[13px] font-semibold text-[#1c1917] shadow-[0_6px_18px_-10px_rgba(28,25,23,0.22)] transition-all duration-200 hover:border-[#3f6e15] hover:bg-[#3f6e15] hover:text-white hover:shadow-[0_12px_26px_-10px_rgba(63,110,21,0.42)] active:scale-[0.98]"
+                className="group inline-flex items-center justify-center gap-2.5 whitespace-nowrap rounded-full border border-[#3f6e15]/25 bg-white pl-5 pr-2 py-2 text-[13px] font-semibold text-[#111827] shadow-[0_6px_18px_-10px_rgba(28,25,23,0.22)] transition-all duration-200 hover:border-[#3f6e15] hover:bg-[#3f6e15] hover:text-white hover:shadow-[0_12px_26px_-10px_rgba(63,110,21,0.42)] active:scale-[0.98]"
               >
                 <span>Browse All Destinations</span>
                 <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#3f6e15]/10 text-[#3f6e15] transition-all duration-200 group-hover:bg-white/20 group-hover:text-white group-hover:translate-x-0.5">
@@ -205,10 +205,10 @@ export function TaxonomyLandingView({
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#f05e25]">
               Thamel Operations Desk · Direct Planning
             </p>
-            <h2 className="font-heading font-bold text-2xl sm:text-3xl text-[#1c1917]">
+            <h2 className="font-heading font-bold text-2xl sm:text-3xl text-[#111827]">
               Need a Custom Paced Itinerary in {title}?
             </h2>
-            <p className="text-sm text-[#57534d] leading-relaxed">
+            <p className="text-sm text-[#374151] leading-relaxed">
               Every trek is led by licensed Nepali mountain guides with flexible acclimatization days, permit handling, and private departures built around your dates.
             </p>
           </div>

@@ -65,10 +65,10 @@ function FilterChip({
     variant === "region"
       ? active
         ? "bg-[#f05e25]/10 text-[#c2410c] border border-[#f05e25]/35 font-semibold"
-        : "bg-white text-stone-600 border border-stone-200/80 hover:border-stone-300 hover:bg-stone-50 hover:text-[#1c1917]"
+        : "bg-white text-stone-600 border border-stone-200/80 hover:border-stone-300 hover:bg-stone-50 hover:text-[#111827]"
       : active
       ? "bg-[#1c1917] text-white border border-[#1c1917] shadow-xs"
-      : "bg-stone-100/80 text-stone-700 border border-transparent hover:bg-white hover:border-stone-300/90 hover:text-[#1c1917] hover:shadow-2xs";
+      : "bg-stone-100/80 text-stone-700 border border-transparent hover:bg-white hover:border-stone-300/90 hover:text-[#111827] hover:shadow-2xs";
 
   const countClass =
     variant === "region"
@@ -361,7 +361,7 @@ export function DestinationsCatalogClient({
   );
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-[#1c1917]">
+    <div className="min-h-screen bg-[#f8fafc] text-[#111827]">
       {/* Hero Banner */}
       <section
         ref={heroSectionRef}
@@ -512,7 +512,7 @@ export function DestinationsCatalogClient({
                 <p className="font-heading text-[11px] uppercase tracking-[0.22em] text-[#f05e25] font-bold">
                   Complete Regional Index
                 </p>
-                <h2 className="font-heading font-bold text-2xl uppercase tracking-tight text-[#1c1917]">
+                <h2 className="font-heading font-bold text-2xl uppercase tracking-tight text-[#111827]">
                   Routes across {activeCountryName}
                 </h2>
               </div>
@@ -523,7 +523,7 @@ export function DestinationsCatalogClient({
                     region: undefined,
                   })
                 }
-                className="group inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#3f6e15]/25 bg-white pl-4 pr-1.5 py-1.5 text-xs font-semibold text-[#1c1917] shadow-[0_4px_12px_-6px_rgba(28,25,23,0.18)] transition-all duration-200 hover:border-[#3f6e15] hover:bg-[#3f6e15] hover:text-white active:scale-[0.98] cursor-pointer"
+                className="group inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[#3f6e15]/25 bg-white pl-4 pr-1.5 py-1.5 text-xs font-semibold text-[#111827] shadow-[0_4px_12px_-6px_rgba(28,25,23,0.18)] transition-all duration-200 hover:border-[#3f6e15] hover:bg-[#3f6e15] hover:text-white active:scale-[0.98] cursor-pointer"
               >
                 <span>View all regions</span>
                 <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#3f6e15]/10 text-[#3f6e15] transition-all duration-200 group-hover:bg-white/20 group-hover:text-white group-hover:translate-x-0.5">
@@ -537,7 +537,7 @@ export function DestinationsCatalogClient({
                   key={reg.slug}
                   className="rounded-xl border border-stone-200 bg-stone-50/70 p-4"
                 >
-                  <p className="font-heading text-xs uppercase tracking-[0.16em] text-[#1c1917] font-bold mb-3 pb-2 border-b border-stone-200">
+                  <p className="font-heading text-xs uppercase tracking-[0.16em] text-[#111827] font-bold mb-3 pb-2 border-b border-stone-200">
                     {reg.name}
                   </p>
                   <ul className="space-y-2">
@@ -551,7 +551,7 @@ export function DestinationsCatalogClient({
                         <li key={t.slug}>
                           <Link
                             href={`/destinations/${t.slug}`}
-                            className="flex items-center justify-between text-xs text-[#57534d] hover:text-[#f05e25] font-medium transition-colors py-0.5"
+                            className="flex items-center justify-between text-xs text-[#374151] hover:text-[#f05e25] font-medium transition-colors py-0.5"
                           >
                             <span className="truncate pr-2">{t.name}</span>
                             <span className="font-sans text-[11px] font-semibold text-stone-400 shrink-0 tabular-nums">
@@ -582,8 +582,8 @@ export function DestinationsCatalogClient({
                 }
                 className={`relative inline-flex items-baseline gap-1.5 whitespace-nowrap pb-3 pt-1 font-heading text-[13px] font-bold uppercase tracking-[0.1em] transition-colors cursor-pointer ${
                   !country
-                    ? "text-[#1c1917]"
-                    : "text-stone-500 hover:text-[#1c1917]"
+                    ? "text-[#111827]"
+                    : "text-[#374151] hover:text-[#111827]"
                 }`}
               >
                 <span>All Countries</span>
@@ -622,8 +622,8 @@ export function DestinationsCatalogClient({
                     }
                     className={`relative inline-flex items-baseline gap-1.5 whitespace-nowrap pb-3 pt-1 font-heading text-[13px] font-bold uppercase tracking-[0.1em] transition-colors cursor-pointer ${
                       isActive
-                        ? "text-[#1c1917]"
-                        : "text-stone-500 hover:text-[#1c1917]"
+                        ? "text-[#111827]"
+                        : "text-[#374151] hover:text-[#111827]"
                     }`}
                   >
                     <span>{c.name}</span>
@@ -652,13 +652,13 @@ export function DestinationsCatalogClient({
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
                   placeholder="Search a trek, peak or region…"
-                  className="w-full rounded-xl border border-stone-200/90 bg-stone-50/90 hover:bg-stone-100/60 focus:bg-white py-2 pl-9.5 pr-20 text-[13px] font-sans text-[#1c1917] placeholder:text-stone-400 focus:border-[#f05e25] focus:ring-4 focus:ring-[#f05e25]/10 focus:outline-none transition-all"
+                  className="w-full rounded-xl border border-stone-200/90 bg-stone-50/90 hover:bg-stone-100/60 focus:bg-white py-2 pl-9.5 pr-20 text-[13px] font-sans text-[#111827] placeholder:text-stone-400 focus:border-[#f05e25] focus:ring-4 focus:ring-[#f05e25]/10 focus:outline-none transition-all"
                 />
                 {q ? (
                   <button
                     type="button"
                     onClick={() => setQ("")}
-                    className="absolute right-2.5 p-1 rounded-lg text-stone-400 hover:text-[#1c1917] hover:bg-stone-200/60 transition-colors cursor-pointer"
+                    className="absolute right-2.5 p-1 rounded-lg text-stone-400 hover:text-[#111827] hover:bg-stone-200/60 transition-colors cursor-pointer"
                     aria-label="Clear search"
                   >
                     <X className="w-3.5 h-3.5" />
@@ -750,7 +750,7 @@ export function DestinationsCatalogClient({
                 </span>
 
                 {country && (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#f05e25]/8 border border-[#f05e25]/25 text-[#1c1917] font-sans font-medium text-xs">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#f05e25]/8 border border-[#f05e25]/25 text-[#111827] font-sans font-medium text-xs">
                     <span>
                       {countries.find((c) => c.slug === country)?.name ?? country}
                     </span>
@@ -768,7 +768,7 @@ export function DestinationsCatalogClient({
                 )}
 
                 {category && (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#f05e25]/8 border border-[#f05e25]/25 text-[#1c1917] font-sans font-medium text-xs">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#f05e25]/8 border border-[#f05e25]/25 text-[#111827] font-sans font-medium text-xs">
                     <span>
                       {categories.find((c) => c.slug === category)?.name ??
                         category}
@@ -787,7 +787,7 @@ export function DestinationsCatalogClient({
                 )}
 
                 {region && (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#f05e25]/8 border border-[#f05e25]/25 text-[#1c1917] font-sans font-medium text-xs">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#f05e25]/8 border border-[#f05e25]/25 text-[#111827] font-sans font-medium text-xs">
                     <span>
                       {regions.find((r) => r.slug === region)?.name ?? region}
                     </span>
@@ -803,7 +803,7 @@ export function DestinationsCatalogClient({
                 )}
 
                 {peakBand && activePeakBracketObj && (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#f05e25]/8 border border-[#f05e25]/25 text-[#1c1917] font-sans font-medium text-xs">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#f05e25]/8 border border-[#f05e25]/25 text-[#111827] font-sans font-medium text-xs">
                     <span>{activePeakBracketObj.label}</span>
                     <button
                       type="button"
@@ -817,7 +817,7 @@ export function DestinationsCatalogClient({
                 )}
 
                 {q && (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#f05e25]/8 border border-[#f05e25]/25 text-[#1c1917] font-sans font-medium text-xs">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#f05e25]/8 border border-[#f05e25]/25 text-[#111827] font-sans font-medium text-xs">
                     <span>&ldquo;{q}&rdquo;</span>
                     <button
                       type="button"
@@ -902,10 +902,10 @@ export function DestinationsCatalogClient({
 
         {results.length === 0 && (
           <div className="py-24 text-center max-w-md mx-auto space-y-4">
-            <h3 className="font-heading font-bold text-3xl uppercase tracking-tight text-[#1c1917]">
+            <h3 className="font-heading font-bold text-3xl uppercase tracking-tight text-[#111827]">
               No routes match those filters
             </h3>
-            <p className="font-sans text-sm text-[#57534d] leading-relaxed">
+            <p className="font-sans text-sm text-[#374151] leading-relaxed">
               Try adjusting your search criteria, selecting a different region,
               or resetting your filters to explore all Himalayan expeditions.
             </p>

@@ -187,7 +187,7 @@ export default function BookingProcessSection() {
     <section
       ref={sectionRef}
       id="booking-process"
-      className="w-full relative py-20 sm:py-28 lg:py-36 bg-[#f8fafc] text-[#1c1917] border-t border-stone-200/90 overflow-hidden content-auto"
+      className="w-full relative py-20 sm:py-28 lg:py-36 bg-[#f8fafc] text-[#111827] border-t border-stone-200/90 overflow-hidden content-auto"
     >
       {/* Subtle topographic contour pattern */}
       <div
@@ -208,11 +208,11 @@ export default function BookingProcessSection() {
             How Expedition Planning Works
           </p>
 
-          <h2 className="font-serif text-3xl sm:text-4xl lg:text-[42px] font-semibold text-[#1c1917] tracking-wide uppercase leading-tight">
+          <h2 className="font-serif text-3xl sm:text-4xl lg:text-[42px] font-semibold text-[#111827] tracking-wide uppercase leading-tight">
             Your Path From Dream To Trailhead
           </h2>
 
-          <p className="text-sm sm:text-[15px] text-[#57534d] leading-relaxed max-w-2xl mx-auto">
+          <p className="text-sm sm:text-[15px] text-[#374151] leading-relaxed max-w-2xl mx-auto">
             From your initial route inquiry to stepping onto the high ridges of
             Nepal, our in-house Sherpa team coordinates every flight, permit,
             and safety measure with total transparency.
@@ -231,7 +231,7 @@ export default function BookingProcessSection() {
                   style={{ width: `${Math.round(scrollProgress * 100)}%` }}
                 />
               </div>
-              <div className="flex items-center gap-1 text-xs font-sans font-bold text-[#1c1917] tabular-nums">
+              <div className="flex items-center gap-1 text-xs font-sans font-bold text-[#111827] tabular-nums">
                 <span>{activeStage.alt}</span>
                 <span className="text-stone-400 font-normal">
                   ({Math.round(scrollProgress * 100)}%)
@@ -385,7 +385,7 @@ export default function BookingProcessSection() {
                             className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-300 shadow-xs shrink-0 ${
                               isPassed
                                 ? "bg-[#f05e25] text-white shadow-md shadow-[#f05e25]/25 scale-105"
-                                : "bg-stone-100 text-[#1c1917] group-hover:bg-[#f05e25] group-hover:text-white"
+                                : "bg-stone-100 text-[#111827] group-hover:bg-[#f05e25] group-hover:text-white"
                             }`}
                           >
                             <Icon className="w-5 h-5 stroke-[2] transition-transform duration-300 group-hover:scale-110" />
@@ -398,7 +398,7 @@ export default function BookingProcessSection() {
                             >
                               {item.altitude}
                             </span>
-                            <span className="block text-xs font-semibold text-[#1c1917]">
+                            <span className="block text-xs font-semibold text-[#111827]">
                               {item.waypoint}
                             </span>
                           </div>
@@ -419,21 +419,21 @@ export default function BookingProcessSection() {
                       {/* Title: Deep Charcoal / Black - strictly no blue */}
                       <h3
                         className={`font-heading font-bold text-xl sm:text-2xl transition-colors uppercase tracking-tight ${
-                          isPassed ? "text-[#1c1917]" : "text-[#1c1917]"
+                          isPassed ? "text-[#111827]" : "text-[#111827]"
                         }`}
                       >
                         {item.title}
                       </h3>
 
                       {/* Description */}
-                      <p className="font-sans text-sm sm:text-base text-[#57534d] leading-relaxed mt-2.5">
+                      <p className="font-sans text-sm sm:text-base text-[#374151] leading-relaxed mt-2.5">
                         {item.description}
                       </p>
                     </div>
 
                     {/* Bottom Feature Badge */}
                     <div className="mt-6 pt-4 border-t border-stone-100 flex items-center justify-between">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1c1917] tracking-wide">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#111827] tracking-wide">
                         <CheckCircle2
                           className={`w-4 h-4 shrink-0 transition-colors ${
                             isPassed ? "text-[#f05e25]" : "text-stone-400"
@@ -463,28 +463,28 @@ export default function BookingProcessSection() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6 w-full lg:w-auto">
             <div className="flex items-center gap-2.5">
               <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0" />
-              <span className="text-xs font-semibold text-[#1c1917]">
+              <span className="text-xs font-semibold text-[#111827]">
                 Licensed TAAN &amp; NMA
               </span>
             </div>
 
             <div className="flex items-center gap-2.5">
               <CalendarCheck className="w-5 h-5 text-[#f05e25] shrink-0" />
-              <span className="text-xs font-semibold text-[#1c1917]">
+              <span className="text-xs font-semibold text-[#111827]">
                 Free Date Rescheduling
               </span>
             </div>
 
             <div className="flex items-center gap-2.5">
               <Lock className="w-5 h-5 text-[#f05e25] shrink-0" />
-              <span className="text-xs font-semibold text-[#1c1917]">
+              <span className="text-xs font-semibold text-[#111827]">
                 100% Protected Deposit
               </span>
             </div>
 
             <div className="flex items-center gap-2.5">
-              <Headphones className="w-5 h-5 text-[#1c1917] shrink-0" />
-              <span className="text-xs font-semibold text-[#1c1917]">
+              <Headphones className="w-5 h-5 text-[#111827] shrink-0" />
+              <span className="text-xs font-semibold text-[#111827]">
                 24/7 Kathmandu Desk
               </span>
             </div>
@@ -503,7 +503,7 @@ export default function BookingProcessSection() {
 
             <Link
               href="/destinations"
-              className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 whitespace-nowrap rounded-full border border-[#3f6e15]/25 bg-white pl-5 pr-2 py-2 text-[13px] font-semibold text-[#1c1917] shadow-[0_6px_18px_-10px_rgba(28,25,23,0.22)] transition-all duration-200 hover:border-[#3f6e15] hover:bg-[#3f6e15] hover:text-white hover:shadow-[0_12px_26px_-10px_rgba(63,110,21,0.42)] active:scale-[0.98]"
+              className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 whitespace-nowrap rounded-full border border-[#3f6e15]/25 bg-white pl-5 pr-2 py-2 text-[13px] font-semibold text-[#111827] shadow-[0_6px_18px_-10px_rgba(28,25,23,0.22)] transition-all duration-200 hover:border-[#3f6e15] hover:bg-[#3f6e15] hover:text-white hover:shadow-[0_12px_26px_-10px_rgba(63,110,21,0.42)] active:scale-[0.98]"
             >
               <span>Explore All Routes</span>
               <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#3f6e15]/10 text-[#3f6e15] transition-all duration-200 group-hover:bg-white/20 group-hover:text-white group-hover:translate-x-0.5">

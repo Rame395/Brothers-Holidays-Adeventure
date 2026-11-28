@@ -177,7 +177,7 @@ export function ElevationProfile({
                 className={`absolute bottom-full mb-2.5 ${alignClass} whitespace-nowrap text-center transition-all ${
                   isDarkTooltip
                     ? "z-20 rounded-xl border border-white/15 bg-[#0f172a]/95 backdrop-blur-md px-3 py-2 text-white shadow-xl"
-                    : "z-10 rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-[#1c1917] shadow-md"
+                    : "z-10 rounded-lg border border-stone-200 bg-white px-2.5 py-1 text-[#111827] shadow-md"
                 }`}
               >
                 {(points[i]!.sub || isPeak) && (
@@ -192,14 +192,14 @@ export function ElevationProfile({
                 )}
                 <div
                   className={`text-xs font-bold tabular-nums ${
-                    isDarkTooltip ? "text-white" : "text-[#1c1917]"
+                    isDarkTooltip ? "text-white" : "text-[#111827]"
                   }`}
                 >
                   {points[i]!.altitude.toLocaleString("en-US")} m
                 </div>
                 <div
                   className={`max-w-[170px] truncate text-[11px] ${
-                    isDarkTooltip ? "text-slate-300" : "text-[#57534d]"
+                    isDarkTooltip ? "text-slate-300" : "text-[#374151]"
                   }`}
                 >
                   {points[i]!.label}

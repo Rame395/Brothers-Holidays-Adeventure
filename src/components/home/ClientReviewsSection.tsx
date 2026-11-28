@@ -58,7 +58,7 @@ function TripAdvisorMark({ className = "w-4 h-4" }: { className?: string }) {
 function SourceBadge({ source }: { source: ReviewSource }) {
   if (source === "google") {
     return (
-      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5e554a]">
+      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#374151]">
         <GoogleMark className="w-4 h-4" />
         <span>Google</span>
       </span>
@@ -66,14 +66,14 @@ function SourceBadge({ source }: { source: ReviewSource }) {
   }
   if (source === "tripadvisor") {
     return (
-      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5e554a]">
+      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#374151]">
         <TripAdvisorMark className="w-4 h-4" />
         <span>TripAdvisor</span>
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5e554a]">
+    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#374151]">
       <Globe className="w-4 h-4 text-[#3f6e15]" aria-hidden="true" />
       <span>Website</span>
     </span>
@@ -133,7 +133,7 @@ function ReviewCommentBody({ comment }: { comment: string }) {
 
   return (
     <div className="mt-2">
-      <p className="font-sans text-[14px] leading-[1.65] text-[#5e554a]">
+      <p className="font-sans text-[14px] leading-[1.65] text-[#374151]">
         {shownText}
       </p>
       {needsClamp && (
@@ -272,10 +272,10 @@ export default function ClientReviewsSection({
           <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#3f6e15]">
             Traveller Reviews
           </p>
-          <h2 className="font-serif text-3xl sm:text-4xl lg:text-[42px] font-semibold text-[#1c1917] tracking-wide uppercase leading-tight">
+          <h2 className="font-serif text-3xl sm:text-4xl lg:text-[42px] font-semibold text-[#111827] tracking-wide uppercase leading-tight">
             What Our Travellers Say
           </h2>
-          <p className="text-sm sm:text-[15px] text-[#57534d] leading-relaxed">
+          <p className="text-sm sm:text-[15px] text-[#374151] leading-relaxed">
             Verified stories from guests who trekked Nepal with our Kathmandu
             and Sherpa team across Google, TripAdvisor, and direct bookings.
           </p>
@@ -298,10 +298,10 @@ export default function ClientReviewsSection({
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => handleSelectSource(tab.id)}
-                    className={`relative shrink-0 inline-flex items-center gap-2 pb-3 pt-1 px-1 text-[14px] sm:text-[15px] font-sans font-medium transition-colors duration-200 cursor-pointer ${
+                    className={`relative shrink-0 inline-flex items-center gap-2 pb-3 pt-1 px-1 text-[14px] sm:text-[15px] font-sans font-semibold transition-colors duration-200 cursor-pointer ${
                       isActive
-                        ? "text-[#1f1b16]"
-                        : "text-[#7b7266] hover:text-[#1f1b16]"
+                        ? "text-[#111827]"
+                        : "text-[#374151] hover:text-[#111827]"
                     }`}
                   >
                     {tab.id === "google" && <GoogleMark className="w-4 h-4" />}
@@ -315,7 +315,7 @@ export default function ClientReviewsSection({
                       />
                     )}
                     <span>{tab.label}</span>
-                    <span className="text-xs text-[#7b7266] tabular-nums">
+                    <span className="text-xs text-[#374151] tabular-nums">
                       ({tab.count})
                     </span>
 
@@ -337,7 +337,7 @@ export default function ClientReviewsSection({
                   onClick={() => scrollByCard("prev")}
                   disabled={!canPrev}
                   aria-label="Previous reviews"
-                  className="h-9 w-9 rounded-full border border-[#e7e3dc] bg-white text-[#1f1b16] shadow-[0_4px_12px_-6px_rgba(28,25,23,0.18)] flex items-center justify-center transition-all duration-200 hover:border-[#3f6e15] hover:bg-[#3f6e15] hover:text-white active:scale-95 disabled:opacity-35 disabled:hover:border-[#e7e3dc] disabled:hover:bg-white disabled:hover:text-[#1f1b16] cursor-pointer"
+                  className="h-9 w-9 rounded-full border border-[#e7e3dc] bg-white text-[#111827] shadow-[0_4px_12px_-6px_rgba(28,25,23,0.18)] flex items-center justify-center transition-all duration-200 hover:border-[#3f6e15] hover:bg-[#3f6e15] hover:text-white active:scale-95 disabled:opacity-35 disabled:hover:border-[#e7e3dc] disabled:hover:bg-white disabled:hover:text-[#111827] cursor-pointer"
                 >
                   <ArrowLeft className="w-4 h-4 stroke-[1.75]" />
                 </button>
@@ -346,7 +346,7 @@ export default function ClientReviewsSection({
                   onClick={() => scrollByCard("next")}
                   disabled={!canNext}
                   aria-label="Next reviews"
-                  className="h-9 w-9 rounded-full border border-[#e7e3dc] bg-white text-[#1f1b16] shadow-[0_4px_12px_-6px_rgba(28,25,23,0.18)] flex items-center justify-center transition-all duration-200 hover:border-[#3f6e15] hover:bg-[#3f6e15] hover:text-white active:scale-95 disabled:opacity-35 disabled:hover:border-[#e7e3dc] disabled:hover:bg-white disabled:hover:text-[#1f1b16] cursor-pointer"
+                  className="h-9 w-9 rounded-full border border-[#e7e3dc] bg-white text-[#111827] shadow-[0_4px_12px_-6px_rgba(28,25,23,0.18)] flex items-center justify-center transition-all duration-200 hover:border-[#3f6e15] hover:bg-[#3f6e15] hover:text-white active:scale-95 disabled:opacity-35 disabled:hover:border-[#e7e3dc] disabled:hover:bg-white disabled:hover:text-[#111827] cursor-pointer"
                 >
                   <ArrowRight className="w-4 h-4 stroke-[1.75]" />
                 </button>
@@ -397,7 +397,7 @@ export default function ClientReviewsSection({
                     {/* Title + Quote + Trip Reference */}
                     <div className="mt-4">
                       {review.title && (
-                        <h3 className="font-sans text-[16px] font-semibold text-[#1f1b16] leading-snug">
+                        <h3 className="font-sans text-[16px] font-bold text-[#111827] leading-snug">
                           {review.title}
                         </h3>
                       )}
@@ -432,17 +432,17 @@ export default function ClientReviewsSection({
                       verified={review.verified}
                     />
                     <div className="min-w-0">
-                      <div className="font-sans text-[14px] font-semibold text-[#1f1b16] truncate">
+                      <div className="font-sans text-[14px] font-semibold text-[#111827] truncate">
                         {review.authorName}
                         {review.authorCountry ? (
-                          <span className="font-normal text-[#5e554a]">
+                          <span className="font-normal text-[#374151]">
                             {" "}
                             · {review.authorCountry}
                           </span>
                         ) : null}
                       </div>
                       {dateLabel && (
-                        <div className="text-xs text-[#7b7266] mt-0.5">
+                        <div className="text-xs text-[#374151] mt-0.5">
                           {dateLabel}
                         </div>
                       )}
@@ -461,7 +461,7 @@ export default function ClientReviewsSection({
                 onClick={() => scrollByCard("prev")}
                 disabled={!canPrev}
                 aria-label="Previous reviews"
-                className="md:hidden h-8 w-8 rounded-full border border-[#e7e3dc] bg-white text-[#1f1b16] shadow-[0_4px_12px_-6px_rgba(28,25,23,0.18)] flex items-center justify-center transition-all duration-200 hover:border-[#3f6e15] hover:bg-[#3f6e15] hover:text-white active:scale-95 disabled:opacity-35 disabled:hover:border-[#e7e3dc] disabled:hover:bg-white disabled:hover:text-[#1f1b16] cursor-pointer"
+                className="md:hidden h-8 w-8 rounded-full border border-[#e7e3dc] bg-white text-[#111827] shadow-[0_4px_12px_-6px_rgba(28,25,23,0.18)] flex items-center justify-center transition-all duration-200 hover:border-[#3f6e15] hover:bg-[#3f6e15] hover:text-white active:scale-95 disabled:opacity-35 disabled:hover:border-[#e7e3dc] disabled:hover:bg-white disabled:hover:text-[#111827] cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5 stroke-[1.75]" />
               </button>
@@ -491,7 +491,7 @@ export default function ClientReviewsSection({
                 onClick={() => scrollByCard("next")}
                 disabled={!canNext}
                 aria-label="Next reviews"
-                className="md:hidden h-8 w-8 rounded-full border border-[#e7e3dc] bg-white text-[#1f1b16] shadow-[0_4px_12px_-6px_rgba(28,25,23,0.18)] flex items-center justify-center transition-all duration-200 hover:border-[#3f6e15] hover:bg-[#3f6e15] hover:text-white active:scale-95 disabled:opacity-35 disabled:hover:border-[#e7e3dc] disabled:hover:bg-white disabled:hover:text-[#1f1b16] cursor-pointer"
+                className="md:hidden h-8 w-8 rounded-full border border-[#e7e3dc] bg-white text-[#111827] shadow-[0_4px_12px_-6px_rgba(28,25,23,0.18)] flex items-center justify-center transition-all duration-200 hover:border-[#3f6e15] hover:bg-[#3f6e15] hover:text-white active:scale-95 disabled:opacity-35 disabled:hover:border-[#e7e3dc] disabled:hover:bg-white disabled:hover:text-[#111827] cursor-pointer"
               >
                 <ArrowRight className="w-3.5 h-3.5 stroke-[1.75]" />
               </button>

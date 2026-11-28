@@ -120,6 +120,7 @@ export function ImageMaskReveal({
             fill
             priority={priority}
             sizes={sizes}
+            unoptimized={src.startsWith("/api/uploads/")}
             className="object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.03]"
           />
         </div>

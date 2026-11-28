@@ -56,13 +56,13 @@ export default function FooterAlpineParallax({
       const inv = 1 - progress;
 
       if (skylineRef.current) {
-        const y = (inv * 52).toFixed(1);
-        const scale = (1 + inv * 0.08).toFixed(4);
+        const y = (inv * 14).toFixed(1);
+        const scale = (1 + inv * 0.025).toFixed(4);
         skylineRef.current.style.transform = `translate3d(0, ${y}px, 0) scale(${scale})`;
       }
 
       if (scrollMistRef.current) {
-        const mistX = (inv * -48).toFixed(1);
+        const mistX = (inv * -32).toFixed(1);
         scrollMistRef.current.style.transform = `translate3d(${mistX}px, 0, 0)`;
       }
     };
@@ -89,25 +89,60 @@ export default function FooterAlpineParallax({
       ref={rootRef}
       data-paused="false"
       aria-hidden="true"
-      className="relative w-full h-44 sm:h-60 lg:h-72 overflow-hidden bg-white select-none pointer-events-none"
+      className="relative w-full h-[155px] sm:h-[195px] lg:h-[225px] overflow-hidden bg-white select-none pointer-events-none"
     >
-      {/* Main Panoramic Himalayan Trekkers Skyline (Scroll Parallax + Subtle Breathe) */}
+      {/* Layer 1: Seamless Edge-to-Edge Flanking Ridges in Matching Artwork Palette */}
+      <svg
+        viewBox="0 0 1440 240"
+        preserveAspectRatio="none"
+        className="absolute inset-0 w-full h-full"
+      >
+        {/* Distant Soft Alpine Snow Ridges */}
+        <path
+          d="M0,145 L180,98 L330,126 L490,88 L640,125 L820,96 L990,124 L1160,86 L1330,118 L1440,95 L1440,240 L0,240 Z"
+          fill="#dfe9f5"
+          opacity="0.72"
+        />
+        {/* Emerald-Green Left & Right Valley Slopes */}
+        <path
+          d="M0,90 C160,118 290,145 450,168 C620,192 840,188 1030,152 C1190,122 1320,98 1440,78 L1440,240 L0,240 Z"
+          fill="#299450"
+        />
+        <path
+          d="M0,136 C190,154 340,174 520,186 C710,198 940,180 1160,146 C1290,126 1380,112 1440,104 L1440,240 L0,240 Z"
+          fill="#1e7a43"
+          opacity="0.78"
+        />
+        {/* Deep Midnight-Navy Foreground Slope Blending Into Footer */}
+        <path
+          d="M0,210 C220,192 430,180 680,188 C920,195 1170,152 1440,112 L1440,240 L0,240 Z"
+          fill="#142136"
+        />
+      </svg>
+
+      {/* Layer 2: Full Uncropped Himalayan Peaks + 3 Trekkers Illustration (Centered & Edge-Feathered) */}
       <div
         ref={skylineRef}
-        className="absolute inset-0 will-change-transform transition-transform duration-150 ease-out"
+        className="absolute inset-0 flex items-end justify-center will-change-transform transition-transform duration-150 ease-out"
       >
-        <div className="w-full h-full animate-mountain-breathe">
+        <div className="h-full w-full flex items-end justify-center animate-mountain-breathe">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/images/footer-trekkers-skyline.jpg"
             alt=""
-            className="w-full h-full object-cover object-bottom"
+            className="h-[138%] w-auto max-w-none object-contain object-bottom mx-auto"
+            style={{
+              maskImage:
+                "linear-gradient(to right, transparent 0%, black 14%, black 86%, transparent 100%)",
+              WebkitMaskImage:
+                "linear-gradient(to right, transparent 0%, black 14%, black 86%, transparent 100%)",
+            }}
           />
         </div>
       </div>
 
-      {/* Live Drifting High-Altitude Cloud Ribbon 1 (Over Sky & Peaks) */}
-      <div className="absolute inset-x-0 top-0 h-32 sm:h-40 w-[200%] flex opacity-70 animate-cloud-drift-left">
+      {/* Subtle Live High-Altitude Cloud Drift Over Peaks */}
+      <div className="absolute inset-x-0 top-0 h-16 sm:h-20 w-[200%] flex opacity-35 animate-cloud-drift-left">
         <svg
           className="w-1/2 h-full shrink-0"
           viewBox="0 0 1200 180"
@@ -116,7 +151,7 @@ export default function FooterAlpineParallax({
           <defs>
             <linearGradient id="footerCloudL" x1="0%" y1="0%" x2="0%" y2="100%">
               <stop offset="0%" stopColor="#ffffff" stopOpacity="0" />
-              <stop offset="50%" stopColor="#ffffff" stopOpacity="0.65" />
+              <stop offset="50%" stopColor="#ffffff" stopOpacity="0.6" />
               <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
             </linearGradient>
           </defs>
@@ -137,12 +172,12 @@ export default function FooterAlpineParallax({
         </svg>
       </div>
 
-      {/* Counter-Drifting Valley Mist Veil (Scroll-Reactive + Continuous Drift) */}
+      {/* Subtle Counter-Drifting Valley Mist Veil */}
       <div
         ref={scrollMistRef}
-        className="absolute inset-x-0 bottom-8 sm:bottom-12 h-24 sm:h-32 will-change-transform transition-transform duration-150 ease-out"
+        className="absolute inset-x-0 bottom-3 sm:bottom-5 h-12 sm:h-16 will-change-transform transition-transform duration-150 ease-out"
       >
-        <div className="w-[200%] h-full flex opacity-55 animate-cloud-drift-right">
+        <div className="w-[200%] h-full flex opacity-25 animate-cloud-drift-right">
           <svg
             className="w-1/2 h-full shrink-0"
             viewBox="0 0 1200 140"
@@ -151,7 +186,7 @@ export default function FooterAlpineParallax({
             <defs>
               <linearGradient id="footerMistR" x1="0%" y1="0%" x2="0%" y2="100%">
                 <stop offset="0%" stopColor="#ffffff" stopOpacity="0" />
-                <stop offset="55%" stopColor="#eef3fa" stopOpacity="0.52" />
+                <stop offset="55%" stopColor="#eef3fa" stopOpacity="0.45" />
                 <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
               </linearGradient>
             </defs>
@@ -173,21 +208,12 @@ export default function FooterAlpineParallax({
         </div>
       </div>
 
-      {/* Subtle Ambient Mist Glow Above Peaks */}
+      {/* Crisp Bottom Blend Into Deep Midnight Slate-Navy Footer (#142136) */}
       <div
-        className="absolute inset-x-0 top-0 h-20 pointer-events-none"
+        className="absolute inset-x-0 bottom-0 h-8 sm:h-10 pointer-events-none"
         style={{
           background:
-            "linear-gradient(to bottom, #ffffff 0%, rgba(255,255,255,0) 100%)",
-        }}
-      />
-
-      {/* Seamless Bottom Blend Into Deep Midnight Slate-Navy Footer (#142136) */}
-      <div
-        className="absolute inset-x-0 bottom-0 h-20 sm:h-28 pointer-events-none"
-        style={{
-          background:
-            "linear-gradient(to top, #142136 0%, #142136 22%, rgba(20,33,54,0.85) 48%, rgba(20,33,54,0) 100%)",
+            "linear-gradient(to top, #142136 0%, rgba(20,33,54,0.8) 45%, rgba(20,33,54,0) 100%)",
         }}
       />
     </div>

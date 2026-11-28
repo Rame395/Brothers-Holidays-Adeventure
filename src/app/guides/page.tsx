@@ -21,7 +21,7 @@ export default async function GuidesIndexPage() {
   });
 
   return (
-    <div className="min-h-screen bg-[#faf9f7] text-[#1c1917] py-10 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#faf9f7] text-[#111827] py-10 px-4 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl space-y-10">
         <div className="text-center max-w-2xl mx-auto space-y-3">
           <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#f05e25]">
@@ -30,7 +30,7 @@ export default async function GuidesIndexPage() {
           <h1 className="font-heading text-3xl sm:text-5xl font-bold text-[#3f6e15] tracking-tight">
             Himalayan Travel Guides
           </h1>
-          <p className="text-sm sm:text-base text-[#57534d] leading-relaxed">
+          <p className="text-sm sm:text-base text-[#374151] leading-relaxed">
             Cultural insights, acclimatization advice, and local highlights for
             every key stop along our Nepal, Bhutan, and Tibet itineraries.
           </p>
@@ -38,7 +38,7 @@ export default async function GuidesIndexPage() {
 
         {guides.length === 0 ? (
           <div className="rounded-2xl border border-stone-200 bg-white p-10 text-center space-y-3">
-            <p className="text-base font-semibold text-[#1c1917]">
+            <p className="text-base font-semibold text-[#111827]">
               New travel guides are on the way.
             </p>
             <Link
@@ -71,11 +71,11 @@ export default async function GuidesIndexPage() {
                       <MapPin className="h-3 w-3 text-[#f05e25]" />
                       <span>{g.location}</span>
                     </span>
-                    <h2 className="font-heading text-xl font-bold text-[#1c1917] group-hover:text-[#3f6e15] transition-colors leading-snug">
+                    <h2 className="font-heading text-xl font-bold text-[#111827] group-hover:text-[#3f6e15] transition-colors leading-snug">
                       {g.title}
                     </h2>
                     {g.subtitle && (
-                      <p className="text-xs sm:text-sm text-[#57534d] line-clamp-2 leading-relaxed">
+                      <p className="text-xs sm:text-sm text-[#374151] line-clamp-2 leading-relaxed">
                         {g.subtitle}
                       </p>
                     )}

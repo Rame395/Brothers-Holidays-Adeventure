@@ -830,3 +830,33 @@ model RateLimitAttempt {
   @@index([windowStart])
   @@index([blockedUntil])
 }
+
+model LegalDocument {
+  id          String   @id @default(cuid())
+  title       String
+  imageUrl    String
+  authority   String?
+  regNumber   String?
+  description String?  @db.Text
+  sortOrder   Int      @default(0)
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isPublished, sortOrder])
+}
+
+model TeamMember {
+  id          String   @id @default(cuid())
+  name        String
+  role        String
+  experience  String?
+  quote       String?  @db.Text
+  imageUrl    String
+  sortOrder   Int      @default(0)
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isPublished, sortOrder])
+}

@@ -58,3 +58,13 @@ export function revalidateReviews(): void {
   revalidatePath("/");
   revalidatePath("/destinations");
 }
+
+export function revalidateLegalDocuments(): void {
+  revalidateTag("legal-documents", { expire: 0 });
+  revalidatePath("/legal-documents");
+}
+
+export function revalidateTeamMembers(): void {
+  revalidateTag("team-members", { expire: 0 });
+  revalidatePath("/about");
+}

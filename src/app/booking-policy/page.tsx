@@ -74,7 +74,7 @@ export default function BookingPolicyPage() {
         ])}
       />
 
-      <div className="min-h-screen bg-[#f8fafc] text-[#1c1917] pb-20">
+      <div className="min-h-screen bg-[#f8fafc] text-[#111827] pb-20">
         {/* Header */}
         <section className="bg-white border-b border-stone-200/80 py-12 sm:py-16 px-5 lg:px-8">
           <div className="max-w-5xl mx-auto space-y-4">
@@ -82,10 +82,10 @@ export default function BookingPolicyPage() {
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>Traveler Protection Promise</span>
             </div>
-            <h1 className="font-heading text-3xl sm:text-5xl font-bold text-[#1c1917] tracking-tight">
+            <h1 className="font-heading text-3xl sm:text-5xl font-bold text-[#111827] tracking-tight">
               Risk-Free Himalayan Booking Policy
             </h1>
-            <p className="text-sm sm:text-base text-[#57534d] max-w-3xl leading-relaxed">
+            <p className="text-sm sm:text-base text-[#374151] max-w-3xl leading-relaxed">
               Book your Nepal, Tibet, or Bhutan adventure with complete
               flexibility. From low advance deposits to lifetime trip credits and
               real-time Lukla weather support, our policy is designed around
@@ -107,10 +107,10 @@ export default function BookingPolicyPage() {
                   <div className="w-10 h-10 rounded-xl bg-[#3f6e15]/10 text-[#3f6e15] flex items-center justify-center">
                     <Icon className="w-5 h-5" />
                   </div>
-                  <h2 className="font-heading text-xl font-bold text-[#1c1917]">
+                  <h2 className="font-heading text-xl font-bold text-[#111827]">
                     {item.title}
                   </h2>
-                  <p className="text-xs sm:text-sm text-[#57534d] leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[#374151] leading-relaxed">
                     {item.desc}
                   </p>
                 </div>
@@ -124,7 +124,7 @@ export default function BookingPolicyPage() {
               <h2 className="font-heading text-2xl font-bold text-[#3f6e15]">
                 Rescheduling &amp; Cancellation Schedule
               </h2>
-              <p className="text-xs sm:text-sm text-[#57534d] mt-1">
+              <p className="text-xs sm:text-sm text-[#374151] mt-1">
                 Simple, transparent terms with no hidden administrative fees.
               </p>
             </div>
@@ -134,10 +134,10 @@ export default function BookingPolicyPage() {
                   key={t.window}
                   className="px-6 py-4 grid grid-cols-1 sm:grid-cols-[240px_1fr] gap-2 sm:gap-6 items-baseline"
                 >
-                  <div className="text-sm font-bold text-[#1c1917]">
+                  <div className="text-sm font-bold text-[#111827]">
                     {t.window}
                   </div>
-                  <div className="text-xs sm:text-sm text-[#57534d] leading-relaxed">
+                  <div className="text-xs sm:text-sm text-[#374151] leading-relaxed">
                     {t.rule}
                   </div>
                 </div>

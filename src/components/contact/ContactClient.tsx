@@ -163,7 +163,7 @@ export function ContactClient({ settings }: { settings: SiteSettingDTO }) {
   };
 
   return (
-    <div className="w-full bg-white text-[#1c1917]">
+    <div className="w-full bg-white text-[#111827]">
       <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12 pt-28 sm:pt-32 pb-20">
         {/* Top Header Row */}
         <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-stone-200/80 pb-8 mb-10">
@@ -172,7 +172,7 @@ export function ContactClient({ settings }: { settings: SiteSettingDTO }) {
               <span className="h-1.5 w-1.5 rounded-full bg-[#f05e25]" />
               Kathmandu Liaison Desk · Nepal
             </span>
-            <h1 className="font-serif text-4xl sm:text-5xl font-bold tracking-tight text-[#1c1917]">
+            <h1 className="font-serif text-4xl sm:text-5xl font-bold tracking-tight text-[#111827]">
               Contact Us
             </h1>
           </div>
@@ -208,7 +208,7 @@ export function ContactClient({ settings }: { settings: SiteSettingDTO }) {
                     onChange={(e) =>
                       setFormState({ ...formState, fullName: e.target.value })
                     }
-                    className="w-full h-12 px-4 rounded-xl bg-[#faf9f7] border border-stone-200 text-sm text-[#1c1917] placeholder:text-stone-400 focus:bg-white focus:border-[#1c1917] focus:ring-2 focus:ring-[#f05e25]/20 outline-none transition"
+                    className="w-full h-12 px-4 rounded-xl bg-[#faf9f7] border border-stone-200 text-sm text-[#111827] placeholder:text-stone-400 focus:bg-white focus:border-[#1c1917] focus:ring-2 focus:ring-[#f05e25]/20 outline-none transition"
                   />
                 </div>
 
@@ -229,7 +229,7 @@ export function ContactClient({ settings }: { settings: SiteSettingDTO }) {
                     onChange={(e) =>
                       setFormState({ ...formState, email: e.target.value })
                     }
-                    className="w-full h-12 px-4 rounded-xl bg-[#faf9f7] border border-stone-200 text-sm text-[#1c1917] placeholder:text-stone-400 focus:bg-white focus:border-[#1c1917] focus:ring-2 focus:ring-[#f05e25]/20 outline-none transition"
+                    className="w-full h-12 px-4 rounded-xl bg-[#faf9f7] border border-stone-200 text-sm text-[#111827] placeholder:text-stone-400 focus:bg-white focus:border-[#1c1917] focus:ring-2 focus:ring-[#f05e25]/20 outline-none transition"
                   />
                 </div>
 
@@ -246,7 +246,7 @@ export function ContactClient({ settings }: { settings: SiteSettingDTO }) {
                       aria-label="Country dial code"
                       value={dialCode}
                       onChange={(e) => setDialCode(e.target.value)}
-                      className="h-full bg-transparent pl-3 pr-2 text-xs font-semibold text-[#1c1917] outline-none cursor-pointer shrink-0"
+                      className="h-full bg-transparent pl-3 pr-2 text-xs font-semibold text-[#111827] outline-none cursor-pointer shrink-0"
                     >
                       {DIAL_CODES.map((d) => (
                         <option key={d.code} value={d.code}>
@@ -264,7 +264,7 @@ export function ContactClient({ settings }: { settings: SiteSettingDTO }) {
                       onChange={(e) =>
                         setFormState({ ...formState, phone: e.target.value })
                       }
-                      className="w-full h-full px-3.5 bg-transparent text-sm text-[#1c1917] placeholder:text-stone-400 outline-none"
+                      className="w-full h-full px-3.5 bg-transparent text-sm text-[#111827] placeholder:text-stone-400 outline-none"
                     />
                   </div>
                 </div>
@@ -281,7 +281,7 @@ export function ContactClient({ settings }: { settings: SiteSettingDTO }) {
                     id="contact-interest"
                     value={selectedInterest}
                     onChange={(e) => setSelectedInterest(e.target.value)}
-                    className="w-full h-12 px-4 rounded-xl bg-[#faf9f7] border border-stone-200 text-sm text-[#1c1917] focus:bg-white focus:border-[#1c1917] focus:ring-2 focus:ring-[#f05e25]/20 outline-none transition cursor-pointer"
+                    className="w-full h-12 px-4 rounded-xl bg-[#faf9f7] border border-stone-200 text-sm text-[#111827] focus:bg-white focus:border-[#1c1917] focus:ring-2 focus:ring-[#f05e25]/20 outline-none transition cursor-pointer"
                   >
                     {TREK_INTERESTS.map((interest) => (
                       <option key={interest} value={interest}>
@@ -307,7 +307,7 @@ export function ContactClient({ settings }: { settings: SiteSettingDTO }) {
                     onChange={(e) =>
                       setFormState({ ...formState, city: e.target.value })
                     }
-                    className="w-full h-12 px-4 rounded-xl bg-[#faf9f7] border border-stone-200 text-sm text-[#1c1917] placeholder:text-stone-400 focus:bg-white focus:border-[#1c1917] focus:ring-2 focus:ring-[#f05e25]/20 outline-none transition"
+                    className="w-full h-12 px-4 rounded-xl bg-[#faf9f7] border border-stone-200 text-sm text-[#111827] placeholder:text-stone-400 focus:bg-white focus:border-[#1c1917] focus:ring-2 focus:ring-[#f05e25]/20 outline-none transition"
                   />
                 </div>
 
@@ -327,7 +327,7 @@ export function ContactClient({ settings }: { settings: SiteSettingDTO }) {
                     onChange={(e) =>
                       setFormState({ ...formState, country: e.target.value })
                     }
-                    className="w-full h-12 px-4 rounded-xl bg-[#faf9f7] border border-stone-200 text-sm text-[#1c1917] placeholder:text-stone-400 focus:bg-white focus:border-[#1c1917] focus:ring-2 focus:ring-[#f05e25]/20 outline-none transition"
+                    className="w-full h-12 px-4 rounded-xl bg-[#faf9f7] border border-stone-200 text-sm text-[#111827] placeholder:text-stone-400 focus:bg-white focus:border-[#1c1917] focus:ring-2 focus:ring-[#f05e25]/20 outline-none transition"
                   />
                 </div>
 
@@ -349,7 +349,7 @@ export function ContactClient({ settings }: { settings: SiteSettingDTO }) {
                     onChange={(e) =>
                       setFormState({ ...formState, message: e.target.value })
                     }
-                    className="w-full p-4 rounded-xl bg-[#faf9f7] border border-stone-200 text-sm text-[#1c1917] placeholder:text-stone-400 focus:bg-white focus:border-[#1c1917] focus:ring-2 focus:ring-[#f05e25]/20 outline-none transition resize-y"
+                    className="w-full p-4 rounded-xl bg-[#faf9f7] border border-stone-200 text-sm text-[#111827] placeholder:text-stone-400 focus:bg-white focus:border-[#1c1917] focus:ring-2 focus:ring-[#f05e25]/20 outline-none transition resize-y"
                   />
                 </div>
 
@@ -372,7 +372,7 @@ export function ContactClient({ settings }: { settings: SiteSettingDTO }) {
                     <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                   </button>
 
-                  <div className="inline-flex items-center gap-2 text-xs text-stone-500">
+                  <div className="inline-flex items-center gap-2 text-xs text-[#374151]">
                     <Lock className="h-3.5 w-3.5 shrink-0 text-[#f05e25]" aria-hidden="true" />
                     <span>Direct to our Thamel desk · No booking brokers</span>
                   </div>
@@ -383,7 +383,7 @@ export function ContactClient({ settings }: { settings: SiteSettingDTO }) {
                 id="success-state"
                 className="rounded-3xl bg-[#faf9f7] border border-stone-200 p-8 sm:p-10 space-y-5"
               >
-                <div className="flex items-center gap-3 text-[#1c1917]">
+                <div className="flex items-center gap-3 text-[#111827]">
                   <BadgeCheck
                     className="h-8 w-8 shrink-0 text-[#f05e25]"
                     aria-hidden="true"
@@ -496,14 +496,14 @@ export function ContactClient({ settings }: { settings: SiteSettingDTO }) {
               <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Kathmandu Office</span>
             </div>
-            <p className="text-sm font-medium text-[#1c1917] leading-relaxed">
+            <p className="text-sm font-medium text-[#111827] leading-relaxed">
               {settings.officeAddress}
             </p>
             <a
               href="https://maps.google.com/?q=Thamel,Kathmandu,Nepal"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#1c1917] hover:text-[#f05e25] transition-colors"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#111827] hover:text-[#f05e25] transition-colors"
             >
               <span>Open in Google Maps</span>
               <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -516,7 +516,7 @@ export function ContactClient({ settings }: { settings: SiteSettingDTO }) {
               <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Direct Line &amp; Hours</span>
             </div>
-            <div className="space-y-1 text-sm text-[#1c1917]">
+            <div className="space-y-1 text-sm text-[#111827]">
               <a
                 href={`tel:${cleanPhoneHref}`}
                 className="block font-medium hover:text-[#f05e25] transition-colors"
@@ -530,7 +530,7 @@ export function ContactClient({ settings }: { settings: SiteSettingDTO }) {
                 {settings.contactEmail}
               </a>
             </div>
-            <p className="text-xs text-stone-500">
+            <p className="text-xs text-[#374151]">
               Sun – Fri · 9:00 AM – 6:00 PM NPT
             </p>
           </div>
@@ -541,11 +541,11 @@ export function ContactClient({ settings }: { settings: SiteSettingDTO }) {
               <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Certified Mountain Team</span>
             </div>
-            <p className="text-sm font-medium text-[#1c1917] leading-relaxed">
+            <p className="text-sm font-medium text-[#111827] leading-relaxed">
               IFMGA / NNMGA licensed guides · Direct TIMS &amp; NTB permit
               handling
             </p>
-            <p className="text-xs text-stone-500">
+            <p className="text-xs text-[#374151]">
               &lt; 24 hr reply directly from Kathmandu operations
             </p>
           </div>

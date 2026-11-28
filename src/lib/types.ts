@@ -387,3 +387,29 @@ export interface PageSeoDTO {
   noIndex: boolean;
   structuredDataJson?: string | null;
 }
+
+export interface LegalDocumentDTO {
+  id: string;
+  title: string;
+  imageUrl: string;
+  authority?: string | null;
+  regNumber?: string | null;
+  description?: string | null;
+  sortOrder: number;
+  isPublished: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface TeamMemberDTO {
+  id: string;
+  name: string;
+  role: string;
+  experience?: string | null;
+  quote?: string | null;
+  imageUrl: string;
+  sortOrder: number;
+  isPublished: boolean;
+  createdAt: string;
+  updatedAt: string;
+}

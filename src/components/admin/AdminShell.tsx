@@ -7,6 +7,7 @@ import {
   ArrowUpRight,
   BookOpen,
   Building2,
+  FileCheck2,
   FileText,
   Globe2,
   Layers,
@@ -17,6 +18,7 @@ import {
   Mountain,
   Search,
   ShieldCheck,
+  Users,
   X,
 } from "lucide-react";
 import { authFetch } from "@/lib/auth/client";
@@ -98,6 +100,20 @@ export default function AdminShell({
       href: "/admin/reviews",
       label: "Reviews",
       icon: MessageSquareQuote,
+      visible: canReadTrips,
+      exact: false,
+    },
+    {
+      href: "/admin/team",
+      label: "Team Members",
+      icon: Users,
+      visible: canReadTrips,
+      exact: false,
+    },
+    {
+      href: "/admin/legal-documents",
+      label: "Legal Documents",
+      icon: FileCheck2,
       visible: canReadTrips,
       exact: false,
     },

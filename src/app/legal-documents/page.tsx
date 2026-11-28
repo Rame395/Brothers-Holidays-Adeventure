@@ -10,6 +10,8 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { LegalDocumentsGallery } from "@/components/legal/LegalDocumentsGallery";
+import { getPublishedLegalDocuments } from "@/lib/data";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -73,13 +75,15 @@ const LEGAL_CREDENTIALS = [
   },
 ];
 
-export default function LegalDocumentsPage() {
+export default async function LegalDocumentsPage() {
+  const documents = await getPublishedLegalDocuments();
+
   return (
     <>
       <JsonLd
         data={buildBreadcrumbJsonLd([
           { name: "Home", path: "/" },
-          { name: "About Us", path: "/about" },
+          { name: "Company", path: "/about" },
           {
             name: "Legal Documents – Brothers Holidays Adventure Pvt. Ltd.",
             path: "/legal-documents",
@@ -87,18 +91,17 @@ export default function LegalDocumentsPage() {
         ])}
       />
 
-      <div className="min-h-screen bg-[#f8fafc] text-[#1c1917] pb-20">
+      <div className="min-h-screen bg-[#faf9f6] text-[#111827] pt-24 sm:pt-32 pb-20">
         {/* Header */}
-        <section className="bg-white border-b border-stone-200/80 py-12 sm:py-16 px-5 lg:px-8">
-          <div className="max-w-5xl mx-auto space-y-4">
-            <div className="inline-flex items-center gap-2 rounded-full bg-[#3f6e15]/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-[#3f6e15]">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#f05e25]" />
-              <span>Government Authorized · Nepal</span>
-            </div>
-            <h1 className="font-heading text-3xl sm:text-5xl font-bold text-[#1c1917] tracking-tight">
+        <section className="max-w-6xl mx-auto px-5 sm:px-8">
+          <div className="space-y-4 border-b border-[#e7e3dc] pb-9">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#3f6e15]">
+              Government Authorized · Nepal
+            </p>
+            <h1 className="font-serif text-3xl sm:text-5xl font-semibold uppercase tracking-wide text-[#111827] leading-tight">
               Legal Documents &amp; Official Accreditations
             </h1>
-            <p className="text-sm sm:text-base text-[#57534d] max-w-3xl leading-relaxed">
+            <p className="text-sm sm:text-base text-[#374151] max-w-3xl leading-relaxed">
               Brothers Holidays Adventure Pvt. Ltd. is a 100% locally owned,
               government-registered trekking and mountaineering company based in
               Thamel, Kathmandu. Every permit, flight booking, and expedition
@@ -108,9 +111,21 @@ export default function LegalDocumentsPage() {
           </div>
         </section>
 
-        {/* Credentials Grid */}
-        <section className="max-w-6xl mx-auto px-5 lg:px-8 pt-12 space-y-10">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {/* Uploaded Certificate Scans + Statutory Credentials */}
+        <section className="max-w-6xl mx-auto px-5 sm:px-8 pt-10 space-y-12">
+          <LegalDocumentsGallery documents={documents} />
+
+          <div className="space-y-5">
+            <div className="space-y-1">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#3f6e15]">
+                Statutory Licenses
+              </p>
+              <h2 className="font-serif text-2xl sm:text-3xl font-semibold uppercase tracking-wide text-[#111827]">
+                Registrations &amp; Memberships
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {LEGAL_CREDENTIALS.map((doc) => {
               const Icon = doc.icon;
               return (
@@ -132,22 +147,23 @@ export default function LegalDocumentsPage() {
                       <p className="text-[11px] font-semibold uppercase tracking-wider text-[#3f6e15]">
                         {doc.authority}
                       </p>
-                      <h2 className="font-heading text-xl font-bold text-[#1c1917] mt-1">
+                      <h2 className="font-heading text-xl font-bold text-[#111827] mt-1">
                         {doc.title}
                       </h2>
                     </div>
 
-                    <p className="text-xs sm:text-sm text-[#57534d] leading-relaxed">
+                    <p className="text-xs sm:text-sm text-[#374151] leading-relaxed">
                       {doc.summary}
                     </p>
                   </div>
 
-                  <div className="pt-3 border-t border-stone-100 text-[11px] font-medium text-stone-500">
+                  <div className="pt-3 border-t border-stone-100 text-[11px] font-medium text-[#374151]">
                     {doc.ministry}
                   </div>
                 </article>
               );
             })}
+            </div>
           </div>
 
           {/* Direct Verification CTA */}
@@ -156,10 +172,10 @@ export default function LegalDocumentsPage() {
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#f05e25]">
                 Verified Peace of Mind
               </p>
-              <h2 className="font-heading text-2xl sm:text-3xl font-bold text-[#1c1917]">
+              <h2 className="font-heading text-2xl sm:text-3xl font-bold text-[#111827]">
                 Need scanned copies before confirming your deposit?
               </h2>
-              <p className="text-xs sm:text-sm text-[#57534d] leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#374151] leading-relaxed">
                 Our Kathmandu desk can email PDF copies of our Company
                 Registrar certificate, TAAN membership, NMA license, and guide
                 credentials immediately upon request.
@@ -175,7 +191,7 @@ export default function LegalDocumentsPage() {
               </Link>
               <Link
                 href="/booking-policy"
-                className="inline-flex items-center gap-2 rounded-full border border-stone-200 bg-stone-50 hover:border-[#3f6e15] px-5 py-3 text-xs font-semibold uppercase tracking-wider text-[#1c1917] hover:text-[#3f6e15] transition-colors"
+                className="inline-flex items-center gap-2 rounded-full border border-stone-200 bg-stone-50 hover:border-[#3f6e15] px-5 py-3 text-xs font-semibold uppercase tracking-wider text-[#111827] hover:text-[#3f6e15] transition-colors"
               >
                 <Phone className="w-3.5 h-3.5 text-[#3f6e15]" />
                 <span>Booking Policy</span>

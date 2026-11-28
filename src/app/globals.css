@@ -2,16 +2,16 @@
 
 @theme {
   --color-on-error: #ffffff;
-  --color-on-background: #1c1917;
+  --color-on-background: #111827;
   --color-tertiary-fixed: #ffedd5;
   --color-surface-container-low: #f8fafc;
   --color-tertiary-container: #c2410c;
   --color-primary-fixed: #e9f5dc;
   --color-surface-variant: #e4e8ec;
   --color-secondary-container: #e4e8ec;
-  --color-on-surface: #1c1917;
+  --color-on-surface: #111827;
   --color-error-container: #ffdad6;
-  --color-outline: #64748b;
+  --color-outline: #4b5563;
   --color-surface-container-highest: #dce3ea;
   --color-on-primary-fixed-variant: #3f6e15;
   --color-surface-container-lowest: #ffffff;
@@ -20,7 +20,7 @@
   --color-primary-dark: #315710;
   --color-primary-muted: #3f6e1526;
   --color-on-tertiary: #ffffff;
-  --color-on-surface-variant: #57534d;
+  --color-on-surface-variant: #374151;
   --color-outline-variant: #e2e8f0;
   --color-surface-bright: #ffffff;
   --color-inverse-on-surface: #f8fafc;
@@ -41,7 +41,7 @@
   --color-on-secondary-fixed: #0f172a;
   --color-surface-dim: #e2e8f0;
   --color-secondary-fixed: #e4e8ec;
-  --color-secondary: #475569;
+  --color-secondary: #374151;
   --color-surface: #ffffff;
   --color-on-tertiary-fixed: #431407;
   --color-tertiary-fixed-dim: #fdba74;
@@ -57,9 +57,9 @@
   --color-gold: #f05e25;
   --color-gold-soft: #ff7a45;
   --color-paper: #ffffff;
-  --color-paper-foreground: #1c1917;
-  --color-paper-muted: #57534d;
-  --color-ink: #1c1917;
+  --color-paper-foreground: #111827;
+  --color-paper-muted: #374151;
+  --color-ink: #111827;
 
   --spacing-margin: 2.5rem;
   --spacing-margin-mobile: 1.25rem;

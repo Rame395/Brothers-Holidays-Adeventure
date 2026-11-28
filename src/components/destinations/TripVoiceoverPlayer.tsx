@@ -602,7 +602,7 @@ export function TripVoiceoverPlayer({
         </div>
 
         {/* Elapsed / Total Clock */}
-        <span className="text-xs font-medium text-[#57534d] tabular-nums whitespace-nowrap pl-0.5">
+        <span className="text-xs font-medium text-[#374151] tabular-nums whitespace-nowrap pl-0.5">
           {formatClock(elapsedSeconds)} / {formatClock(totalSeconds)}
         </span>
 
@@ -611,7 +611,7 @@ export function TripVoiceoverPlayer({
           type="button"
           onClick={handleCycleSpeed}
           aria-label={`Playback speed ${speed}x`}
-          className="rounded-full border border-stone-200 bg-white hover:border-[#3f6e15]/40 hover:text-[#3f6e15] px-2.5 py-1 text-[11px] font-bold text-[#1c1917] tabular-nums transition-colors cursor-pointer"
+          className="rounded-full border border-stone-200 bg-white hover:border-[#3f6e15]/40 hover:text-[#3f6e15] px-2.5 py-1 text-[11px] font-bold text-[#111827] tabular-nums transition-colors cursor-pointer"
         >
           {speed}x
         </button>
@@ -621,14 +621,14 @@ export function TripVoiceoverPlayer({
             type="button"
             onClick={handleReset}
             aria-label="Restart audio guide"
-            className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-[#57534d] hover:bg-stone-200/70 hover:text-[#1c1917] transition-colors cursor-pointer"
+            className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-[#374151] hover:bg-stone-200/70 hover:text-[#111827] transition-colors cursor-pointer"
           >
             <RotateCcw className="h-3.5 w-3.5" />
           </button>
         )}
       </div>
 
-      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#64748b]">
+      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#374151]">
         <Volume2 className="h-3.5 w-3.5 text-[#3f6e15] shrink-0" />
         <span>
           {isPlaying

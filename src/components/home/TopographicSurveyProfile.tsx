@@ -164,7 +164,7 @@ export default function TopographicSurveyProfile({ active }: { active?: boolean 
     <div
       id="topographic-survey"
       ref={containerRef}
-      className="w-full text-[#1c1917] flex flex-col justify-center"
+      className="w-full text-[#111827] flex flex-col justify-center"
     >
       {/* Top Header & Route Readout */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-slate-200">
@@ -172,10 +172,10 @@ export default function TopographicSurveyProfile({ active }: { active?: boolean 
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#f05e25]">
             Khumbu High-Pass Route · Sagarmatha
           </p>
-          <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl text-[#1c1917] tracking-tight font-normal mt-1">
+          <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl text-[#111827] tracking-tight font-normal mt-1">
             Everest Base Camp &amp; Cho La Traverse
           </h2>
-          <p className="text-xs sm:text-sm text-[#57534d] mt-1">
+          <p className="text-xs sm:text-sm text-[#374151] mt-1">
             Daily acclimatization profile from Lukla airstrip across Cho La Pass to Kala Patthar.
           </p>
         </div>
@@ -183,13 +183,13 @@ export default function TopographicSurveyProfile({ active }: { active?: boolean 
         {/* Clean Route Elevation Readout */}
         <div className="flex flex-wrap items-center justify-between sm:justify-start gap-x-4 gap-y-2 bg-white px-3.5 sm:px-4 py-2.5 rounded-xl border border-slate-200 text-xs shadow-xs tabular-nums">
           <div>
-            <span className="text-[#57534d] mr-1.5 font-medium">Stage:</span>
+            <span className="text-[#374151] mr-1.5 font-medium">Stage:</span>
             <span ref={stageTextRef} className="font-semibold text-[#3f6e15]">
               Lukla to Namche Bazaar
             </span>
           </div>
           <div className="sm:pl-3 sm:border-l sm:border-slate-200">
-            <span className="text-[#57534d] mr-1.5">Altitude:</span>
+            <span className="text-[#374151] mr-1.5">Altitude:</span>
             <span ref={altTextRef} className="font-bold text-[#f05e25]">
               2,860 m
             </span>
@@ -239,22 +239,22 @@ export default function TopographicSurveyProfile({ active }: { active?: boolean 
             </div>
           </div>
 
-          <div className="p-4 bg-[#f8fafc] text-xs text-[#57534d] space-y-2.5 border-t border-slate-200">
+          <div className="p-4 bg-[#f8fafc] text-xs text-[#374151] space-y-2.5 border-t border-slate-200">
             <p className="leading-relaxed">
-              <strong className="text-[#1c1917] font-semibold">
+              <strong className="text-[#111827] font-semibold">
                 Acclimatization Plan:
               </strong>{" "}
               Two rest days built in at Namche Bazaar and Dingboche before
               crossing Cho La Pass (5,420 m) toward the Gokyo lakes valley.
             </p>
-            <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200 text-[11px] text-[#57534d] tabular-nums">
+            <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200 text-[11px] text-[#374151] tabular-nums">
               <div>
                 Night low:{" "}
-                <span className="text-[#1c1917] font-semibold">-14°C avg</span>
+                <span className="text-[#111827] font-semibold">-14°C avg</span>
               </div>
               <div>
                 Base Camp:{" "}
-                <span className="text-[#1c1917] font-semibold">5,364 m</span>
+                <span className="text-[#111827] font-semibold">5,364 m</span>
               </div>
             </div>
           </div>
@@ -263,14 +263,14 @@ export default function TopographicSurveyProfile({ active }: { active?: boolean 
         {/* RIGHT COLUMN: Elevation Profile Card */}
         <div className="lg:col-span-7 flex flex-col justify-between bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
-            <div className="text-xs font-medium text-[#1c1917]">
+            <div className="text-xs font-medium text-[#111827]">
               <span>Route Profile: </span>
               <span className="text-[#3f6e15] font-semibold">
                 Lukla to Kala Patthar
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-4 text-[11px] text-[#57534d]">
+            <div className="flex flex-wrap items-center gap-4 text-[11px] text-[#374151]">
               <div className="flex items-center gap-1.5">
                 <span className="w-3.5 h-0.5 bg-[#3f6e15] rounded-full inline-block" />
                 <span>Main Trail</span>
@@ -365,59 +365,59 @@ export default function TopographicSurveyProfile({ active }: { active?: boolean 
           </div>
 
           {/* X-Axis Waypoints */}
-          <div className="hidden sm:block relative w-full mt-2 h-6 border-t border-slate-200 pt-2 text-[10px] tracking-wide text-[#57534d] uppercase tabular-nums">
+          <div className="hidden sm:block relative w-full mt-2 h-6 border-t border-slate-200 pt-2 text-[10px] tracking-wide text-[#374151] uppercase tabular-nums">
             <div className="absolute left-1 whitespace-nowrap">
-              <span className="font-semibold text-[#1c1917]">Lukla</span>{" "}
-              <span className="text-slate-500">2,860m</span>
+              <span className="font-semibold text-[#111827]">Lukla</span>{" "}
+              <span className="text-[#374151]">2,860m</span>
             </div>
             <div className="absolute left-[27%] -translate-x-1/2 whitespace-nowrap">
-              <span className="font-semibold text-[#1c1917]">Namche</span>{" "}
-              <span className="text-slate-500">3,440m</span>
+              <span className="font-semibold text-[#111827]">Namche</span>{" "}
+              <span className="text-[#374151]">3,440m</span>
             </div>
             <div className="absolute left-[48%] -translate-x-1/2 whitespace-nowrap">
               <span className="font-semibold text-[#f05e25]">Cho La</span>{" "}
-              <span className="text-slate-500">5,420m</span>
+              <span className="text-[#374151]">5,420m</span>
             </div>
             <div className="absolute left-[71%] -translate-x-1/2 whitespace-nowrap">
               <span className="font-semibold text-[#3f6e15]">Gokyo Ri</span>{" "}
-              <span className="text-slate-500">5,357m</span>
+              <span className="text-[#374151]">5,357m</span>
             </div>
             <div className="absolute right-1 whitespace-nowrap">
               <span className="font-semibold text-[#f05e25]">Kala Patthar</span>{" "}
-              <span className="text-slate-500">5,644m</span>
+              <span className="text-[#374151]">5,644m</span>
             </div>
           </div>
 
           {/* Mobile X-Axis Waypoints (overlap-free) */}
           <div className="flex flex-wrap items-center gap-1.5 mt-2 pt-2.5 border-t border-slate-200 text-[10px] tracking-wide uppercase tabular-nums sm:hidden">
-            <span className="rounded-md bg-[#f8fafc] px-2 py-0.5 text-[#1c1917] font-semibold">
-              Lukla <span className="font-normal text-slate-500">2,860m</span>
+            <span className="rounded-md bg-[#f8fafc] px-2 py-0.5 text-[#111827] font-semibold">
+              Lukla <span className="font-normal text-[#374151]">2,860m</span>
             </span>
-            <span className="rounded-md bg-[#f8fafc] px-2 py-0.5 text-[#1c1917] font-semibold">
-              Namche <span className="font-normal text-slate-500">3,440m</span>
+            <span className="rounded-md bg-[#f8fafc] px-2 py-0.5 text-[#111827] font-semibold">
+              Namche <span className="font-normal text-[#374151]">3,440m</span>
             </span>
             <span className="rounded-md bg-[#f8fafc] px-2 py-0.5 text-[#f05e25] font-semibold">
-              Cho La <span className="font-normal text-slate-500">5,420m</span>
+              Cho La <span className="font-normal text-[#374151]">5,420m</span>
             </span>
             <span className="rounded-md bg-[#f8fafc] px-2 py-0.5 text-[#3f6e15] font-semibold">
-              Gokyo Ri <span className="font-normal text-slate-500">5,357m</span>
+              Gokyo Ri <span className="font-normal text-[#374151]">5,357m</span>
             </span>
             <span className="rounded-md bg-[#f8fafc] px-2 py-0.5 text-[#f05e25] font-semibold">
-              Kala Patthar <span className="font-normal text-slate-500">5,644m</span>
+              Kala Patthar <span className="font-normal text-[#374151]">5,644m</span>
             </span>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-3 mt-3 border-t border-slate-200 text-center tabular-nums">
             <div className="p-2 rounded-lg bg-[#f8fafc]">
-              <p className="text-[#57534d] text-[10px] uppercase tracking-wider">
+              <p className="text-[#374151] text-[10px] uppercase tracking-wider">
                 Distance
               </p>
-              <p className="font-semibold text-[#1c1917] text-sm mt-0.5">
+              <p className="font-semibold text-[#111827] text-sm mt-0.5">
                 68.4 km
               </p>
             </div>
             <div className="p-2 rounded-lg bg-[#f8fafc]">
-              <p className="text-[#57534d] text-[10px] uppercase tracking-wider">
+              <p className="text-[#374151] text-[10px] uppercase tracking-wider">
                 Elevation Gain
               </p>
               <p className="font-semibold text-[#3f6e15] text-sm mt-0.5">
@@ -425,7 +425,7 @@ export default function TopographicSurveyProfile({ active }: { active?: boolean 
               </p>
             </div>
             <div className="p-2 rounded-lg bg-[#f8fafc]">
-              <p className="text-[#57534d] text-[10px] uppercase tracking-wider">
+              <p className="text-[#374151] text-[10px] uppercase tracking-wider">
                 Highest Pass
               </p>
               <p className="font-semibold text-[#f05e25] text-sm mt-0.5">
@@ -433,10 +433,10 @@ export default function TopographicSurveyProfile({ active }: { active?: boolean 
               </p>
             </div>
             <div className="p-2 rounded-lg bg-[#f8fafc]">
-              <p className="text-[#57534d] text-[10px] uppercase tracking-wider">
+              <p className="text-[#374151] text-[10px] uppercase tracking-wider">
                 Viewpoint
               </p>
-              <p className="font-semibold text-[#1c1917] text-sm mt-0.5">
+              <p className="font-semibold text-[#111827] text-sm mt-0.5">
                 5,644 m
               </p>
             </div>

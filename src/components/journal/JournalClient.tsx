@@ -216,7 +216,7 @@ function AltitudeSpo2MeterCard() {
           <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#3f6e15]">
             Field Telemetry Guide
           </span>
-          <h3 className="font-heading text-2xl font-bold text-[#1c1917] mt-0.5">
+          <h3 className="font-heading text-2xl font-bold text-[#111827] mt-0.5">
             Altitude vs. O₂ Saturation
           </h3>
         </div>
@@ -232,7 +232,7 @@ function AltitudeSpo2MeterCard() {
             className="rounded-xl border border-stone-100 bg-[#f8fafc] p-3.5 space-y-2"
           >
             <div className="flex items-center justify-between gap-2 text-sm">
-              <span className="font-semibold text-[#1c1917]">
+              <span className="font-semibold text-[#111827]">
                 {row.altitude}
               </span>
               <span className={`font-bold tabular-nums ${row.tone}`}>
@@ -249,7 +249,7 @@ function AltitudeSpo2MeterCard() {
                 }}
               />
             </div>
-            <p className="text-[11px] font-medium text-[#57534d]">{row.note}</p>
+            <p className="text-[11px] font-medium text-[#374151]">{row.note}</p>
           </div>
         ))}
       </div>
@@ -359,7 +359,7 @@ export function JournalClient({ stories }: { stories: JournalPostDTO[] }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#faf9f7] text-[#1c1917] flex flex-col w-full">
+    <div className="min-h-screen bg-[#faf9f7] text-[#111827] flex flex-col w-full">
       {/* 1. Cinematic Editorial Hero */}
       <section className="relative overflow-hidden bg-[#15280d] text-white">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -424,7 +424,7 @@ export function JournalClient({ stories }: { stories: JournalPostDTO[] }) {
               className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
                 selectedCategory === "All"
                   ? "bg-[#3f6e15] text-white shadow-xs"
-                  : "bg-[#f1f5f9] text-[#475569] hover:bg-stone-200/80 hover:text-[#1c1917]"
+                  : "bg-[#f1f5f9] text-[#475569] hover:bg-stone-200/80 hover:text-[#111827]"
               }`}
             >
               All ({stories.length})
@@ -437,7 +437,7 @@ export function JournalClient({ stories }: { stories: JournalPostDTO[] }) {
                 className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
                   selectedCategory === cat.name
                     ? "bg-[#3f6e15] text-white shadow-xs"
-                    : "bg-[#f1f5f9] text-[#475569] hover:bg-stone-200/80 hover:text-[#1c1917]"
+                    : "bg-[#f1f5f9] text-[#475569] hover:bg-stone-200/80 hover:text-[#111827]"
                 }`}
               >
                 {cat.name} ({cat.count})
@@ -463,14 +463,14 @@ export function JournalClient({ stories }: { stories: JournalPostDTO[] }) {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search articles, trails, tags..."
-              className="w-full rounded-full border border-stone-200 bg-[#f8fafc] pl-10 pr-9 py-2 text-xs sm:text-sm text-[#1c1917] placeholder:text-slate-400 focus:border-[#3f6e15] focus:bg-white focus:outline-none transition-colors"
+              className="w-full rounded-full border border-stone-200 bg-[#f8fafc] pl-10 pr-9 py-2 text-xs sm:text-sm text-[#111827] placeholder:text-slate-400 focus:border-[#3f6e15] focus:bg-white focus:outline-none transition-colors"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
                 aria-label="Clear article search"
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#1c1917] cursor-pointer"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#111827] cursor-pointer"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -503,7 +503,7 @@ export function JournalClient({ stories }: { stories: JournalPostDTO[] }) {
                         <Sparkles className="h-3 w-3" aria-hidden="true" />
                         Featured Story
                       </span>
-                      <span className="rounded-full bg-white/90 backdrop-blur-md px-3 py-1 text-[11px] font-semibold text-[#1c1917] shadow-xs">
+                      <span className="rounded-full bg-white/90 backdrop-blur-md px-3 py-1 text-[11px] font-semibold text-[#111827] shadow-xs">
                         {featuredStory.category}
                       </span>
                     </div>
@@ -512,7 +512,7 @@ export function JournalClient({ stories }: { stories: JournalPostDTO[] }) {
                   {/* Right Editorial Content */}
                   <div className="lg:col-span-5 p-7 sm:p-9 lg:p-10 flex flex-col justify-between gap-6">
                     <div className="space-y-4">
-                      <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-[#57534d]">
+                      <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-[#374151]">
                         <span className="inline-flex items-center gap-1.5">
                           <Calendar
                             className="h-3.5 w-3.5 text-[#3f6e15]"
@@ -530,19 +530,19 @@ export function JournalClient({ stories }: { stories: JournalPostDTO[] }) {
                         </span>
                       </div>
 
-                      <h2 className="font-heading text-3xl sm:text-4xl font-bold text-[#1c1917] group-hover:text-[#3f6e15] transition-colors leading-[1.08]">
+                      <h2 className="font-heading text-3xl sm:text-4xl font-bold text-[#111827] group-hover:text-[#3f6e15] transition-colors leading-[1.08]">
                         <Link href={`/journal/${featuredStory.slug}`}>
                           {featuredStory.title}
                         </Link>
                       </h2>
 
                       {featuredStory.subtitle && (
-                        <p className="text-sm sm:text-base font-medium italic text-[#57534d] leading-relaxed">
+                        <p className="text-sm sm:text-base font-medium italic text-[#374151] leading-relaxed">
                           {featuredStory.subtitle}
                         </p>
                       )}
 
-                      <p className="text-sm text-[#57534d] leading-relaxed line-clamp-3">
+                      <p className="text-sm text-[#374151] leading-relaxed line-clamp-3">
                         {featuredStory.excerpt || featuredStory.description}
                       </p>
 
@@ -566,10 +566,10 @@ export function JournalClient({ stories }: { stories: JournalPostDTO[] }) {
                           {getAuthorInitials(featuredStory.authorName)}
                         </div>
                         <div className="min-w-0">
-                          <p className="text-xs font-bold text-[#1c1917] truncate">
+                          <p className="text-xs font-bold text-[#111827] truncate">
                             {featuredStory.authorName}
                           </p>
-                          <p className="text-[11px] text-[#57534d] truncate">
+                          <p className="text-[11px] text-[#374151] truncate">
                             {featuredStory.authorRole}
                           </p>
                         </div>
@@ -589,7 +589,7 @@ export function JournalClient({ stories }: { stories: JournalPostDTO[] }) {
                         <button
                           type="button"
                           onClick={() => setActiveStory(featuredStory)}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-[#f8fafc] hover:border-[#3f6e15]/40 hover:text-[#3f6e15] px-4 py-2.5 text-xs font-semibold text-[#1c1917] transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-[#f8fafc] hover:border-[#3f6e15]/40 hover:text-[#3f6e15] px-4 py-2.5 text-xs font-semibold text-[#111827] transition-colors cursor-pointer"
                         >
                           <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>Quick Preview</span>
@@ -612,13 +612,13 @@ export function JournalClient({ stories }: { stories: JournalPostDTO[] }) {
                   ? "Latest Dispatches"
                   : "Filtered Articles"}
               </span>
-              <h2 className="font-heading text-2xl sm:text-3xl font-bold text-[#1c1917] mt-0.5">
+              <h2 className="font-heading text-2xl sm:text-3xl font-bold text-[#111827] mt-0.5">
                 {selectedCategory === "All"
                   ? "All Field Notes & Trail Guides"
                   : `${selectedCategory} Articles`}
               </h2>
             </div>
-            <p className="text-xs font-medium text-[#57534d]">
+            <p className="text-xs font-medium text-[#374151]">
               Showing {filteredStories.length}{" "}
               {filteredStories.length === 1 ? "article" : "articles"}
             </p>
@@ -626,10 +626,10 @@ export function JournalClient({ stories }: { stories: JournalPostDTO[] }) {
 
           {filteredStories.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-stone-300 bg-white p-12 text-center space-y-4">
-              <p className="font-heading text-2xl font-bold text-[#1c1917]">
+              <p className="font-heading text-2xl font-bold text-[#111827]">
                 No articles match your search
               </p>
-              <p className="text-sm text-[#57534d] max-w-md mx-auto">
+              <p className="text-sm text-[#374151] max-w-md mx-auto">
                 Try another keyword or clear your category filter to view all
                 Himalayan expedition journals.
               </p>
@@ -671,7 +671,7 @@ export function JournalClient({ stories }: { stories: JournalPostDTO[] }) {
                         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-70 group-hover:opacity-50 transition-opacity" />
 
                         <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
-                          <span className="rounded-full bg-white/92 backdrop-blur-md px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#1c1917] shadow-xs">
+                          <span className="rounded-full bg-white/92 backdrop-blur-md px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#111827] shadow-xs">
                             {story.category}
                           </span>
                           <span className="rounded-full bg-[#1c1917]/75 backdrop-blur-md px-2.5 py-1 text-[10px] font-semibold text-white">
@@ -682,19 +682,19 @@ export function JournalClient({ stories }: { stories: JournalPostDTO[] }) {
 
                       {/* Card Body */}
                       <div className="p-6 space-y-2.5">
-                        <div className="flex items-center gap-2 text-[11px] font-medium text-[#57534d]">
+                        <div className="flex items-center gap-2 text-[11px] font-medium text-[#374151]">
                           <span>{formatPublishedDate(story.publishedAt)}</span>
                           <span aria-hidden="true">·</span>
                           <span className="truncate">{story.authorName}</span>
                         </div>
 
-                        <h3 className="font-heading text-xl sm:text-[22px] font-bold text-[#1c1917] group-hover:text-[#3f6e15] transition-colors leading-snug line-clamp-2">
+                        <h3 className="font-heading text-xl sm:text-[22px] font-bold text-[#111827] group-hover:text-[#3f6e15] transition-colors leading-snug line-clamp-2">
                           <Link href={`/journal/${story.slug}`}>
                             {story.title}
                           </Link>
                         </h3>
 
-                        <p className="text-xs sm:text-sm text-[#57534d] leading-relaxed line-clamp-2">
+                        <p className="text-xs sm:text-sm text-[#374151] leading-relaxed line-clamp-2">
                           {story.excerpt || story.subtitle || story.description}
                         </p>
                       </div>
@@ -716,7 +716,7 @@ export function JournalClient({ stories }: { stories: JournalPostDTO[] }) {
                       <button
                         type="button"
                         onClick={() => setActiveStory(story)}
-                        className="inline-flex items-center gap-1 rounded-full bg-[#f8fafc] hover:bg-[#f1f5f9] border border-stone-200/80 px-3 py-1 text-[11px] font-semibold text-[#475569] hover:text-[#1c1917] transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 rounded-full bg-[#f8fafc] hover:bg-[#f1f5f9] border border-stone-200/80 px-3 py-1 text-[11px] font-semibold text-[#475569] hover:text-[#111827] transition-colors cursor-pointer"
                       >
                         <Eye className="h-3 w-3" aria-hidden="true" />
                         <span>Preview</span>
@@ -739,10 +739,10 @@ export function JournalClient({ stories }: { stories: JournalPostDTO[] }) {
               <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#f05e25]">
                 Clinical Field Monograph
               </span>
-              <h2 className="font-heading text-3xl sm:text-4xl font-bold text-[#1c1917] tracking-tight">
+              <h2 className="font-heading text-3xl sm:text-4xl font-bold text-[#111827] tracking-tight">
                 High Altitude Physiology &amp; Pacing Architecture
               </h2>
-              <p className="text-sm sm:text-base text-[#57534d] leading-relaxed">
+              <p className="text-sm sm:text-base text-[#374151] leading-relaxed">
                 Understanding hypobaric adaptation, fluid electrolyte
                 mechanics, and arterial SpO₂ profiles above 3,500 meters.
               </p>
@@ -753,7 +753,7 @@ export function JournalClient({ stories }: { stories: JournalPostDTO[] }) {
                 <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                   Authoring Officer
                 </p>
-                <p className="text-sm font-bold text-[#1c1917]">
+                <p className="text-sm font-bold text-[#111827]">
                   Dr. Pemba T. Sherpa, MD
                 </p>
               </div>
@@ -772,11 +772,11 @@ export function JournalClient({ stories }: { stories: JournalPostDTO[] }) {
                     <span className="font-heading text-2xl font-bold text-[#f05e25]/70 leading-none">
                       01
                     </span>
-                    <h3 className="font-heading text-xl font-bold text-[#1c1917]">
+                    <h3 className="font-heading text-xl font-bold text-[#111827]">
                       Acclimatization Above Namche
                     </h3>
                   </div>
-                  <p className="text-sm text-[#57534d] leading-relaxed">
+                  <p className="text-sm text-[#374151] leading-relaxed">
                     Ascending too fast bypasses critical adaptation above
                     3,500m. Guides check resting heart rates each morning before
                     camp departure so gradual hematocrit adjustments keep pace
@@ -789,11 +789,11 @@ export function JournalClient({ stories }: { stories: JournalPostDTO[] }) {
                     <span className="font-heading text-2xl font-bold text-[#f05e25]/70 leading-none">
                       02
                     </span>
-                    <h3 className="font-heading text-xl font-bold text-[#1c1917]">
+                    <h3 className="font-heading text-xl font-bold text-[#111827]">
                       Fluid Dynamics &amp; Rhythm
                     </h3>
                   </div>
-                  <p className="text-sm text-[#57534d] leading-relaxed">
+                  <p className="text-sm text-[#374151] leading-relaxed">
                     Dry glacial air accelerates respiratory moisture loss.
                     Drinking four liters daily paired with a steady, unhurried
                     uphill cadence protects cellular oxygen delivery across
@@ -835,10 +835,10 @@ export function JournalClient({ stories }: { stories: JournalPostDTO[] }) {
                       {item.n}
                     </span>
                     <div>
-                      <p className="text-sm font-semibold text-[#1c1917]">
+                      <p className="text-sm font-semibold text-[#111827]">
                         {item.title}
                       </p>
-                      <p className="text-xs text-[#57534d] mt-0.5 leading-relaxed">
+                      <p className="text-xs text-[#374151] mt-0.5 leading-relaxed">
                         {item.desc}
                       </p>
                     </div>
@@ -914,7 +914,7 @@ export function JournalClient({ stories }: { stories: JournalPostDTO[] }) {
               onClick={() => setActiveStory(null)}
               type="button"
               aria-label="Close article preview"
-              className="absolute top-5 right-5 w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-[#1c1917] transition-colors cursor-pointer"
+              className="absolute top-5 right-5 w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 flex items-center justify-center text-[#111827] transition-colors cursor-pointer"
             >
               <X className="h-4.5 w-4.5 shrink-0" aria-hidden="true" />
             </button>
@@ -924,23 +924,23 @@ export function JournalClient({ stories }: { stories: JournalPostDTO[] }) {
                 <span className="rounded-full bg-[#3f6e15]/10 px-2.5 py-0.5 text-[#3f6e15]">
                   {activeStory.category}
                 </span>
-                <span className="text-[#57534d]">
+                <span className="text-[#374151]">
                   {formatPublishedDate(activeStory.publishedAt)}
                 </span>
                 <span aria-hidden="true" className="text-stone-300">
                   ·
                 </span>
-                <span className="text-[#57534d]">
+                <span className="text-[#374151]">
                   {activeStory.readingTimeMin} min read
                 </span>
               </div>
 
-              <h2 className="font-heading text-2xl sm:text-3xl font-bold text-[#1c1917] leading-tight">
+              <h2 className="font-heading text-2xl sm:text-3xl font-bold text-[#111827] leading-tight">
                 {activeStory.title}
               </h2>
 
               {activeStory.subtitle && (
-                <p className="text-sm sm:text-base italic text-[#57534d]">
+                <p className="text-sm sm:text-base italic text-[#374151]">
                   {activeStory.subtitle}
                 </p>
               )}
@@ -967,10 +967,10 @@ export function JournalClient({ stories }: { stories: JournalPostDTO[] }) {
                   {getAuthorInitials(activeStory.authorName)}
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs font-bold text-[#1c1917] truncate">
+                  <p className="text-xs font-bold text-[#111827] truncate">
                     {activeStory.authorName}
                   </p>
-                  <p className="text-[11px] text-[#57534d] truncate">
+                  <p className="text-[11px] text-[#374151] truncate">
                     {activeStory.authorRole}
                   </p>
                 </div>
@@ -981,7 +981,7 @@ export function JournalClient({ stories }: { stories: JournalPostDTO[] }) {
                   {activeStory.tags.slice(0, 2).map((tag) => (
                     <span
                       key={tag}
-                      className="rounded-full bg-white border border-stone-200 px-2.5 py-0.5 text-[10px] font-medium text-[#57534d]"
+                      className="rounded-full bg-white border border-stone-200 px-2.5 py-0.5 text-[10px] font-medium text-[#374151]"
                     >
                       #{tag}
                     </span>
@@ -1001,7 +1001,7 @@ export function JournalClient({ stories }: { stories: JournalPostDTO[] }) {
               <button
                 onClick={() => setActiveStory(null)}
                 type="button"
-                className="rounded-full border border-stone-200 bg-white hover:bg-stone-50 px-5 py-3 text-xs font-semibold text-[#1c1917] transition-colors cursor-pointer"
+                className="rounded-full border border-stone-200 bg-white hover:bg-stone-50 px-5 py-3 text-xs font-semibold text-[#111827] transition-colors cursor-pointer"
               >
                 Close
               </button>

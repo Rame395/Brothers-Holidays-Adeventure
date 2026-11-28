@@ -40,7 +40,7 @@ type ActiveDesktopMenu =
   | "activities"
   | "peaks"
   | "guides"
-  | "about"
+  | "company"
   | null;
 
 type MobileSection =
@@ -48,7 +48,7 @@ type MobileSection =
   | "activities"
   | "peaks"
   | "guides"
-  | "about"
+  | "company"
   | null;
 
 const FALLBACK_COUNTRIES: DestinationCountryDTO[] = COUNTRIES.map((c, i) => ({
@@ -84,16 +84,16 @@ const FALLBACK_REGIONS: DestinationRegionDTO[] = REGIONS.map((r, i) => ({
   isActive: true,
 }));
 
-const ABOUT_SUB_LINKS = [
+const COMPANY_SUB_LINKS = [
   { label: "About Us", href: "/about" },
-  { label: "Our Blog", href: "/journal" },
   { label: "Our Team", href: "/about#our-team" },
+  { label: "Our Vision", href: "/our-vision" },
+  { label: "Legal Documents", href: "/legal-documents" },
+  { label: "Why Brothers Holidays", href: "/about#why-travel-with-us" },
   { label: "Responsible Travel", href: "/about#responsible-travel" },
-  { label: "Why Travel with Us?", href: "/about#why-travel-with-us" },
-  {
-    label: "Legal Documents – Brothers Holidays Adventure Pvt. Ltd.",
-    href: "/legal-documents",
-  },
+  { label: "Terms and Conditions", href: "/terms-and-conditions" },
+  { label: "Payment Procedure & Details", href: "/payment-procedure" },
+  { label: "Privacy Policy", href: "/privacy-policy" },
 ];
 
 const GUIDE_SUB_LINKS = [
@@ -378,7 +378,7 @@ export function Nav({
           ? "text-[#3f6e15] border-b-2 border-[#f05e25]"
           : "text-white border-b-2 border-[#f05e25]"
         : isSolid
-        ? "text-[#1c1917] hover:text-[#f05e25]"
+        ? "text-[#111827] hover:text-[#f05e25]"
         : "text-white/95 hover:text-[#ff8a50]"
     }`;
 
@@ -391,8 +391,13 @@ export function Nav({
     pathname.startsWith("/journal") ||
     pathname.startsWith("/treks") ||
     pathname === "/booking-policy";
-  const isAboutActive =
-    pathname === "/about" || pathname === "/legal-documents";
+  const isCompanyActive =
+    pathname === "/about" ||
+    pathname === "/our-vision" ||
+    pathname === "/legal-documents" ||
+    pathname === "/terms-and-conditions" ||
+    pathname === "/payment-procedure" ||
+    pathname === "/privacy-policy";
 
   const telHref = `tel:${contactPhone.replace(/[^+\d]/g, "")}`;
 
@@ -591,10 +596,10 @@ export function Nav({
                         onClick={closeAllMenus}
                         className="group block px-5 py-3 hover:bg-[#f8fafc] transition-colors"
                       >
-                        <div className="text-[13px] font-semibold text-[#1c1917] group-hover:text-[#f05e25] transition-colors">
+                        <div className="text-[13px] font-semibold text-[#111827] group-hover:text-[#f05e25] transition-colors">
                           {item.label}
                         </div>
-                        <div className="text-[11px] text-stone-500 mt-0.5">
+                        <div className="text-[11px] text-[#374151] mt-0.5">
                           {item.desc}
                         </div>
                       </Link>
@@ -604,41 +609,44 @@ export function Nav({
               )}
             </div>
 
-            {/* 5. About Us */}
+            {/* 5. Company */}
             <div className="relative flex items-stretch">
               <button
                 type="button"
-                onMouseEnter={() => openMenu("about")}
-                onFocus={() => openMenu("about")}
+                onMouseEnter={() => openMenu("company")}
+                onFocus={() => openMenu("company")}
                 onClick={() =>
-                  setActiveMenu((m) => (m === "about" ? null : "about"))
+                  setActiveMenu((m) => (m === "company" ? null : "company"))
                 }
-                aria-expanded={activeMenu === "about"}
-                className={triggerBtnClass(activeMenu === "about", isAboutActive)}
+                aria-expanded={activeMenu === "company"}
+                className={triggerBtnClass(
+                  activeMenu === "company",
+                  isCompanyActive
+                )}
               >
-                <span>About Us</span>
+                <span>Company</span>
                 <ChevronDown
                   className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                    activeMenu === "about" ? "rotate-180" : ""
+                    activeMenu === "company" ? "rotate-180" : ""
                   }`}
                 />
               </button>
 
-              {activeMenu === "about" && (
+              {activeMenu === "company" && (
                 <div
-                  onMouseEnter={() => openMenu("about")}
-                  className="absolute right-0 xl:left-0 xl:right-auto top-full mt-0 w-80 rounded-none border border-t-2 border-stone-200 border-t-[#f05e25] bg-[#f8fafc] shadow-[0_20px_48px_-16px_rgba(15,23,42,0.22)] overflow-hidden z-50"
+                  onMouseEnter={() => openMenu("company")}
+                  className="absolute right-0 xl:left-0 xl:right-auto top-full mt-0 w-72 rounded-[14px] border border-[#e7e3dc] bg-white py-1.5 shadow-[0_18px_40px_-14px_rgba(17,24,39,0.16)] overflow-hidden z-50"
                 >
-                  <div className="divide-y divide-stone-200/70">
-                    {ABOUT_SUB_LINKS.map((item) => (
+                  <div className="divide-y divide-[#f0ede7]">
+                    {COMPANY_SUB_LINKS.map((item) => (
                       <Link
                         key={item.href + item.label}
                         href={item.href}
                         onClick={closeAllMenus}
-                        className="flex items-center justify-between gap-2 px-5 py-3 text-[13.5px] font-medium text-[#334155] hover:bg-white hover:text-[#f05e25] transition-colors"
+                        className="group flex items-center justify-between gap-2 px-5 py-2.5 text-[14px] font-medium text-[#1f2937] hover:bg-[#faf9f6] hover:text-[#3f6e15] transition-colors"
                       >
                         <span>{item.label}</span>
-                        <ChevronRight className="w-3.5 h-3.5 text-stone-300 shrink-0" />
+                        <ChevronRight className="w-3.5 h-3.5 text-stone-400 group-hover:text-[#3f6e15] shrink-0 transition-colors" />
                       </Link>
                     ))}
                   </div>
@@ -665,7 +673,7 @@ export function Nav({
               onMouseEnter={scheduleCloseMenu}
               className={`inline-flex items-center gap-2 rounded-[4px] border pl-1.5 pr-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
                 isSolid
-                  ? "border-stone-200 bg-white hover:border-[#3f6e15]/50 text-[#1c1917]"
+                  ? "border-stone-200 bg-white hover:border-[#3f6e15]/50 text-[#111827]"
                   : "border-white/35 bg-[#081318]/55 hover:bg-[#081318]/75 text-white"
               }`}
             >
@@ -714,7 +722,7 @@ export function Nav({
               type="button"
               className={`w-9 h-9 rounded-[4px] border flex items-center justify-center cursor-pointer transition-colors ${
                 isSolid
-                  ? "bg-white border-stone-200 text-[#1c1917] hover:border-[#3f6e15]/50"
+                  ? "bg-white border-stone-200 text-[#111827] hover:border-[#3f6e15]/50"
                   : "bg-[#081318]/55 border-white/30 text-white hover:bg-[#081318]/75"
               }`}
               onClick={() => setOpen((v) => !v)}
@@ -761,7 +769,7 @@ export function Nav({
                         className={`flex w-full items-center justify-between rounded-none px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
                           isSelected
                             ? "bg-[#3f6e15] text-white"
-                            : "text-stone-700 hover:bg-white hover:text-[#1c1917]"
+                            : "text-stone-700 hover:bg-white hover:text-[#111827]"
                         }`}
                       >
                         <span className="truncate">{c.name}</span>
@@ -825,7 +833,7 @@ export function Nav({
                                           setHoverImg(trip.image)
                                         }
                                         onMouseLeave={() => setHoverImg(null)}
-                                        className="group flex items-center justify-between text-xs text-stone-600 hover:text-[#1c1917]"
+                                        className="group flex items-center justify-between text-xs text-stone-600 hover:text-[#111827]"
                                       >
                                         <span className="truncate transition-transform group-hover:translate-x-0.5">
                                           {trip.name}
@@ -855,7 +863,7 @@ export function Nav({
                             onClick={closeAllMenus}
                             onMouseEnter={() => setHoverImg(trip.image)}
                             onMouseLeave={() => setHoverImg(null)}
-                            className="group flex items-center justify-between rounded-none px-2 py-1.5 text-xs text-stone-600 hover:bg-stone-50 hover:text-[#1c1917]"
+                            className="group flex items-center justify-between rounded-none px-2 py-1.5 text-xs text-stone-600 hover:bg-stone-50 hover:text-[#111827]"
                           >
                             <span className="truncate group-hover:translate-x-0.5 transition-transform">
                               {trip.name}
@@ -959,7 +967,7 @@ export function Nav({
                         {activeActivity?.name ?? "Activities"}
                       </p>
                       {activeActivity?.blurb && (
-                        <p className="text-[11px] text-stone-500 mt-0.5">
+                        <p className="text-[11px] text-[#374151] mt-0.5">
                           {activeActivity.blurb}
                         </p>
                       )}
@@ -1014,7 +1022,7 @@ export function Nav({
                   )}
                 </div>
 
-                <div className="mt-5 pt-3 border-t border-stone-200/70 flex items-center justify-between text-xs text-stone-500">
+                <div className="mt-5 pt-3 border-t border-stone-200/70 flex items-center justify-between text-xs text-[#374151]">
                   <span>
                     Showing {activityTrips.length}{" "}
                     {activityTrips.length === 1 ? "route" : "routes"} in{" "}
@@ -1050,7 +1058,7 @@ export function Nav({
                     <Link
                       href={buildPeakBracketHref(bracket.id)}
                       onClick={closeAllMenus}
-                      className="group flex items-center justify-between text-[13px] font-bold text-[#1c1917] hover:text-[#f05e25] transition-colors border-b border-stone-200 pb-2"
+                      className="group flex items-center justify-between text-[13px] font-bold text-[#111827] hover:text-[#f05e25] transition-colors border-b border-stone-200 pb-2"
                     >
                       <span className="inline-flex items-center gap-1.5">
                         <Mountain className="w-3.5 h-3.5 text-[#f05e25]" />
@@ -1058,7 +1066,7 @@ export function Nav({
                       </span>
                       <ChevronRight className="w-3.5 h-3.5 text-stone-400 group-hover:text-[#f05e25]" />
                     </Link>
-                    <p className="text-[11px] text-stone-500 leading-relaxed">
+                    <p className="text-[11px] text-[#374151] leading-relaxed">
                       {bracket.description}
                     </p>
 
@@ -1132,7 +1140,7 @@ export function Nav({
 
         {/* MOBILE-FRIENDLY ACCORDION DRAWER (Clean Rectangular Architecture) */}
         {open && (
-          <div className="border-t border-stone-200 bg-white text-[#1c1917] px-4 sm:px-6 py-4 lg:hidden shadow-2xl max-h-[82vh] overflow-y-auto">
+          <div className="border-t border-stone-200 bg-white text-[#111827] px-4 sm:px-6 py-4 lg:hidden shadow-2xl max-h-[82vh] overflow-y-auto">
             {/* Quick Booking Policy Banner inside mobile drawer */}
             <Link
               href="/booking-policy"
@@ -1158,7 +1166,7 @@ export function Nav({
                       s === "destinations" ? null : "destinations"
                     )
                   }
-                  className="flex w-full min-h-[44px] items-center justify-between py-2.5 text-left text-xs font-bold uppercase tracking-wider text-[#1c1917]"
+                  className="flex w-full min-h-[44px] items-center justify-between py-2.5 text-left text-xs font-bold uppercase tracking-wider text-[#111827]"
                 >
                   <span className="inline-flex items-center gap-2">
                     <MapPin className="w-4 h-4 text-[#f05e25]" />
@@ -1246,7 +1254,7 @@ export function Nav({
                       s === "activities" ? null : "activities"
                     )
                   }
-                  className="flex w-full min-h-[44px] items-center justify-between py-2.5 text-left text-xs font-bold uppercase tracking-wider text-[#1c1917]"
+                  className="flex w-full min-h-[44px] items-center justify-between py-2.5 text-left text-xs font-bold uppercase tracking-wider text-[#111827]"
                 >
                   <span className="inline-flex items-center gap-2">
                     <Compass className="w-4 h-4 text-[#3f6e15]" />
@@ -1294,7 +1302,7 @@ export function Nav({
                   onClick={() =>
                     setMobileSection((s) => (s === "peaks" ? null : "peaks"))
                   }
-                  className="flex w-full min-h-[44px] items-center justify-between py-2.5 text-left text-xs font-bold uppercase tracking-wider text-[#1c1917]"
+                  className="flex w-full min-h-[44px] items-center justify-between py-2.5 text-left text-xs font-bold uppercase tracking-wider text-[#111827]"
                 >
                   <span className="inline-flex items-center gap-2">
                     <Mountain className="w-4 h-4 text-[#f05e25]" />
@@ -1340,7 +1348,7 @@ export function Nav({
                   onClick={() =>
                     setMobileSection((s) => (s === "guides" ? null : "guides"))
                   }
-                  className="flex w-full min-h-[44px] items-center justify-between py-2.5 text-left text-xs font-bold uppercase tracking-wider text-[#1c1917]"
+                  className="flex w-full min-h-[44px] items-center justify-between py-2.5 text-left text-xs font-bold uppercase tracking-wider text-[#111827]"
                 >
                   <span>Travel Guide &amp; Journal</span>
                   <ChevronDown
@@ -1368,35 +1376,35 @@ export function Nav({
                 )}
               </div>
 
-              {/* Mobile Accordion 5: About Us (all 6 sub-items) */}
+              {/* Mobile Accordion 5: Company (9 sub-items) */}
               <div>
                 <button
                   type="button"
                   onClick={() =>
-                    setMobileSection((s) => (s === "about" ? null : "about"))
+                    setMobileSection((s) => (s === "company" ? null : "company"))
                   }
-                  className="flex w-full min-h-[44px] items-center justify-between py-2.5 text-left text-xs font-bold uppercase tracking-wider text-[#1c1917]"
+                  className="flex w-full min-h-[44px] items-center justify-between py-2.5 text-left text-xs font-bold uppercase tracking-wider text-[#111827]"
                 >
                   <span className="inline-flex items-center gap-2">
                     <FileCheck2 className="w-4 h-4 text-[#3f6e15]" />
-                    <span>About Us</span>
+                    <span>Company</span>
                   </span>
                   <ChevronDown
                     className={`w-4 h-4 transition-transform ${
-                      mobileSection === "about"
+                      mobileSection === "company"
                         ? "rotate-180 text-[#f05e25]"
                         : ""
                     }`}
                   />
                 </button>
-                {mobileSection === "about" && (
+                {mobileSection === "company" && (
                   <div className="pb-3 pl-2 divide-y divide-stone-100">
-                    {ABOUT_SUB_LINKS.map((item) => (
+                    {COMPANY_SUB_LINKS.map((item) => (
                       <Link
                         key={item.href + item.label}
                         href={item.href}
                         onClick={closeAllMenus}
-                        className="flex items-center justify-between rounded-none px-3 py-2 text-xs font-medium text-[#334155] hover:bg-stone-50 hover:text-[#f05e25]"
+                        className="flex items-center justify-between rounded-none px-3 py-2 text-xs font-medium text-[#1f2937] hover:bg-[#faf9f6] hover:text-[#3f6e15]"
                       >
                         <span>{item.label}</span>
                         <ChevronRight className="w-3.5 h-3.5 text-stone-400 shrink-0" />
@@ -1419,7 +1427,7 @@ export function Nav({
               <Link
                 href={customerName ? "/account" : "/login"}
                 onClick={closeAllMenus}
-                className="flex items-center justify-center gap-1.5 border border-stone-200 bg-stone-50 text-[#1c1917] py-2.5 rounded-[4px] text-xs font-semibold uppercase tracking-wider hover:border-[#3f6e15]"
+                className="flex items-center justify-center gap-1.5 border border-stone-200 bg-stone-50 text-[#111827] py-2.5 rounded-[4px] text-xs font-semibold uppercase tracking-wider hover:border-[#3f6e15]"
               >
                 <User className="w-3.5 h-3.5 text-[#3f6e15]" />
                 <span>{customerName ?? "Sign In"}</span>

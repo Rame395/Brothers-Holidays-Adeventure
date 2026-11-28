@@ -106,7 +106,7 @@ export default async function HomePage() {
       {/* SECTION 6: WHO WE ARE, TRACK RECORD & DIRECT ENQUIRY */}
       <section
         id="who-we-are"
-        className="w-full relative overflow-hidden py-20 lg:py-28 bg-white text-[#1c1917] border-t border-slate-100"
+        className="w-full relative overflow-hidden py-20 lg:py-28 bg-white text-[#111827] border-t border-slate-100"
       >
 
         <div className="relative z-20 max-w-7xl mx-auto px-6 lg:px-10 space-y-14">
@@ -120,11 +120,11 @@ export default async function HomePage() {
                 </span>
               </div>
 
-              <h2 className="font-serif text-3xl sm:text-5xl text-[#1c1917] font-semibold tracking-tight leading-[1.1]">
+              <h2 className="font-serif text-3xl sm:text-5xl text-[#111827] font-semibold tracking-tight leading-[1.1]">
                 Built by local mountain guides, not middlemen.
               </h2>
 
-              <p className="text-sm sm:text-base text-[#57534d] leading-relaxed">
+              <p className="text-sm sm:text-base text-[#374151] leading-relaxed">
                 From our office in Thamel, we run small-group treks and technical
                 climbs with transparent USD pricing, generous acclimatization schedules,
                 and senior Sherpa leaders who know every trail.
@@ -147,10 +147,10 @@ export default async function HomePage() {
                   <div className="w-10 h-10 rounded-xl bg-[#f1f5f9] text-[#3f6e15] flex items-center justify-center">
                     <MapPin className="w-5 h-5" />
                   </div>
-                  <h3 className="font-serif text-lg sm:text-xl font-semibold text-[#1c1917]">
+                  <h3 className="font-serif text-lg sm:text-xl font-semibold text-[#111827]">
                     Thamel Base HQ &amp; Gear
                   </h3>
-                  <p className="text-xs text-[#57534d] leading-relaxed">
+                  <p className="text-xs text-[#374151] leading-relaxed">
                     In-person route briefings, complimentary down gear check, and
                     calibrated pulse oximeter assignment before you fly to the trail.
                   </p>
@@ -162,10 +162,10 @@ export default async function HomePage() {
                   <div className="w-10 h-10 rounded-xl bg-[#f1f5f9] text-[#3f6e15] flex items-center justify-center">
                     <Compass className="w-5 h-5" />
                   </div>
-                  <h3 className="font-serif text-lg sm:text-xl font-semibold text-[#1c1917]">
+                  <h3 className="font-serif text-lg sm:text-xl font-semibold text-[#111827]">
                     Flight &amp; Weather Desk
                   </h3>
-                  <p className="text-xs text-[#57534d] leading-relaxed">
+                  <p className="text-xs text-[#374151] leading-relaxed">
                     Live satellite weather monitoring and priority domestic flight
                     coordination to minimize weather delays across Lukla and Pokhara.
                   </p>
@@ -177,10 +177,10 @@ export default async function HomePage() {
                   <div className="w-10 h-10 rounded-xl bg-[#f1f5f9] text-[#3f6e15] flex items-center justify-center">
                     <HeartHandshake className="w-5 h-5" />
                   </div>
-                  <h3 className="font-serif text-lg sm:text-xl font-semibold text-[#1c1917]">
+                  <h3 className="font-serif text-lg sm:text-xl font-semibold text-[#111827]">
                     Ethical Porter Welfare
                   </h3>
-                  <p className="text-xs text-[#57534d] leading-relaxed">
+                  <p className="text-xs text-[#374151] leading-relaxed">
                     Strict IPPG compliance—guaranteed fair living wages, warm alpine
                     gear, medical emergency cover, and 20 kg load maximums.
                   </p>
@@ -193,26 +193,26 @@ export default async function HomePage() {
           <ScrollReveal delay={100}>
             <div className="rounded-2xl bg-white/95 p-6 sm:p-8 border border-slate-200/80 shadow-sm grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 tabular-nums">
               <div className="space-y-1 md:pr-6 md:border-r border-slate-200">
-                <div className="font-serif text-3xl sm:text-4xl font-bold text-[#1c1917]">
+                <div className="font-serif text-3xl sm:text-4xl font-bold text-[#111827]">
                   <AnimatedCounter target={10} suffix="+ Years" />
                 </div>
-                <div className="text-xs text-[#57534d]">
+                <div className="text-xs text-[#374151]">
                   Operating from Thamel, Kathmandu
                 </div>
               </div>
               <div className="space-y-1 md:pr-6 md:border-r border-slate-200">
-                <div className="font-serif text-3xl sm:text-4xl font-bold text-[#1c1917]">
+                <div className="font-serif text-3xl sm:text-4xl font-bold text-[#111827]">
                   <AnimatedCounter target={100} suffix="+" />
                 </div>
-                <div className="text-xs text-[#57534d]">
+                <div className="text-xs text-[#374151]">
                   Certified Guides &amp; Mountain Staff
                 </div>
               </div>
               <div className="space-y-1 md:pr-6 md:border-r border-slate-200">
-                <div className="font-serif text-3xl sm:text-4xl font-bold text-[#1c1917]">
+                <div className="font-serif text-3xl sm:text-4xl font-bold text-[#111827]">
                   <AnimatedCounter target={5644} suffix=" m" />
                 </div>
-                <div className="text-xs text-[#57534d]">
+                <div className="text-xs text-[#374151]">
                   Highest Trekking Viewpoint
                 </div>
               </div>
@@ -220,7 +220,7 @@ export default async function HomePage() {
                 <div className="font-serif text-3xl sm:text-4xl font-bold text-[#3f6e15]">
                   <AnimatedCounter target={1000} suffix="+" />
                 </div>
-                <div className="text-xs text-[#57534d]">
+                <div className="text-xs text-[#374151]">
                   Safe Mountain Summits &amp; Crossings
                 </div>
               </div>

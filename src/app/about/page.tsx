@@ -16,6 +16,7 @@ import { ImageMaskReveal } from "@/components/motion/ImageMaskReveal";
 import { ParallaxBackdrop } from "@/components/motion/ParallaxBackdrop";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { getPublishedTeamMembers } from "@/lib/data";
 import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -105,7 +106,23 @@ const ACCREDITATIONS = [
   },
 ];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const dbTeam = await getPublishedTeamMembers();
+  const teamMembers =
+    dbTeam.length > 0
+      ? dbTeam.map((m) => ({
+          id: m.id,
+          name: m.name,
+          role: m.role,
+          experience: m.experience || "Himalayan Expedition Team",
+          image: m.imageUrl,
+          alt: `${m.name} — ${m.role}`,
+          quote:
+            m.quote ||
+            "Dedicated local leadership focused on safe pacing and genuine mountain hospitality.",
+        }))
+      : LEADERSHIP_TEAM.map((m) => ({ ...m, id: m.name }));
+
   return (
     <>
       <JsonLd
@@ -115,7 +132,7 @@ export default function AboutPage() {
         ])}
       />
 
-      <div className="flex flex-col w-full bg-white text-[#1c1917] selection:bg-[#f05e25]/15 selection:text-[#1c1917]">
+      <div className="flex flex-col w-full bg-white text-[#111827] selection:bg-[#f05e25]/15 selection:text-[#111827]">
         {/* 1. CINEMATIC MULTI-LAYER PARALLAX HERO */}
         <section className="relative w-full overflow-hidden">
           <AboutHeroParallax>
@@ -160,7 +177,7 @@ export default function AboutPage() {
                 </Link>
                 <Link
                   href="/contact"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-black/30 hover:bg-white hover:text-[#1c1917] px-7 py-3.5 text-xs sm:text-sm font-semibold uppercase tracking-wider text-white backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-black/30 hover:bg-white hover:text-[#111827] px-7 py-3.5 text-xs sm:text-sm font-semibold uppercase tracking-wider text-white backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5"
                 >
                   <span>Talk With a Lead Guide</span>
                 </Link>
@@ -176,7 +193,7 @@ export default function AboutPage() {
               <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#f05e25]">
                 Who We Are
               </p>
-              <h2 className="mt-3 font-heading text-3xl sm:text-4xl lg:text-5xl font-bold text-[#1c1917] tracking-tight leading-[1.1]">
+              <h2 className="mt-3 font-heading text-3xl sm:text-4xl lg:text-5xl font-bold text-[#111827] tracking-tight leading-[1.1]">
                 A refusal to turn sacred peaks into{" "}
                 <span className="italic text-[#f05e25]">
                   crowded conveyer belts.
@@ -185,7 +202,7 @@ export default function AboutPage() {
             </ScrollReveal>
 
             <ScrollReveal delay={120} distance={32} duration={800}>
-              <p className="text-base sm:text-lg text-[#57534d] leading-[1.85] max-w-3xl mx-auto">
+              <p className="text-base sm:text-lg text-[#374151] leading-[1.85] max-w-3xl mx-auto">
                 Born in Thamel, Kathmandu from decades of rope-fixing, high-pass
                 guiding, and family roots across the Khumbu, Annapurna, and
                 Manaslu valleys, Brothers Holidays Adventure chooses depth over
@@ -210,14 +227,14 @@ export default function AboutPage() {
                     aria-hidden="true"
                     className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-transparent via-[#f05e25]/70 to-transparent"
                   />
-                  <div className="font-heading text-4xl sm:text-5xl font-bold text-[#1c1917] tracking-tight tabular-nums">
+                  <div className="font-heading text-4xl sm:text-5xl font-bold text-[#111827] tracking-tight tabular-nums">
                     <AnimatedCounter
                       target={stat.target}
                       suffix={stat.suffix}
                       duration={1500}
                     />
                   </div>
-                  <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] text-[#57534d]">
+                  <p className="text-xs sm:text-sm font-semibold uppercase tracking-[0.14em] text-[#374151]">
                     {stat.label}
                   </p>
                 </div>
@@ -249,7 +266,7 @@ export default function AboutPage() {
                   <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#f05e25]">
                     01 · Our Mission
                   </p>
-                  <h2 className="mt-2 font-heading text-3xl sm:text-4xl font-bold text-[#1c1917] tracking-tight leading-[1.12]">
+                  <h2 className="mt-2 font-heading text-3xl sm:text-4xl font-bold text-[#111827] tracking-tight leading-[1.12]">
                     Guiding with patience, discipline, and alpine craft.
                   </h2>
                 </ScrollReveal>
@@ -266,10 +283,10 @@ export default function AboutPage() {
 
                 <ScrollReveal direction="left" delay={190} distance={28} duration={780}>
                   <div className="pt-2 border-l-2 border-[#f05e25] pl-4 space-y-1">
-                    <p className="text-sm font-semibold text-[#1c1917]">
+                    <p className="text-sm font-semibold text-[#111827]">
                       Certified Sherpa &amp; Tamang Leads on Every Departure
                     </p>
-                    <p className="text-xs sm:text-sm text-[#57534d]">
+                    <p className="text-xs sm:text-sm text-[#374151]">
                       Zero subcontracting—your guide is a full-time member of
                       our Kathmandu &amp; Khumbu mountaineering family.
                     </p>
@@ -307,7 +324,7 @@ export default function AboutPage() {
                   <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#f05e25]">
                     02 · Our Vision
                   </p>
-                  <h2 className="mt-2 font-heading text-3xl sm:text-4xl font-bold text-[#1c1917] tracking-tight leading-[1.12]">
+                  <h2 className="mt-2 font-heading text-3xl sm:text-4xl font-bold text-[#111827] tracking-tight leading-[1.12]">
                     A mountain world where travel sustains the valleys it visits.
                   </h2>
                 </ScrollReveal>
@@ -324,26 +341,26 @@ export default function AboutPage() {
                 <ScrollReveal direction="right" delay={190} distance={28} duration={780}>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-stone-200/80">
                     <div>
-                      <p className="text-sm font-bold text-[#1c1917]">
+                      <p className="text-sm font-bold text-[#111827]">
                         1:6 Ratio
                       </p>
-                      <p className="text-xs text-[#57534d] mt-0.5">
+                      <p className="text-xs text-[#374151] mt-0.5">
                         Intimate small-group pacing
                       </p>
                     </div>
                     <div>
-                      <p className="text-sm font-bold text-[#1c1917]">
+                      <p className="text-sm font-bold text-[#111827]">
                         UIAA Pacing
                       </p>
-                      <p className="text-xs text-[#57534d] mt-0.5">
+                      <p className="text-xs text-[#374151] mt-0.5">
                         Built-in acclimatization days
                       </p>
                     </div>
                     <div>
-                      <p className="text-sm font-bold text-[#1c1917]">
+                      <p className="text-sm font-bold text-[#111827]">
                         Direct Impact
                       </p>
-                      <p className="text-xs text-[#57534d] mt-0.5">
+                      <p className="text-xs text-[#374151] mt-0.5">
                         Local lodges &amp; trail stewardship
                       </p>
                     </div>
@@ -369,10 +386,10 @@ export default function AboutPage() {
               <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#f05e25]">
                 Why Choose Us
               </p>
-              <h2 className="font-heading text-3xl sm:text-4xl font-bold text-[#1c1917] tracking-tight">
+              <h2 className="font-heading text-3xl sm:text-4xl font-bold text-[#111827] tracking-tight">
                 Built for Altitude, Guided by Integrity
               </h2>
-              <p className="text-sm sm:text-base text-[#57534d] leading-relaxed">
+              <p className="text-sm sm:text-base text-[#374151] leading-relaxed">
                 Every detail—from luggage weight ethics to satellite rescue
                 standby—is engineered around mountain safety and human care.
               </p>
@@ -391,10 +408,10 @@ export default function AboutPage() {
                       <div className="grid h-11 w-11 place-items-center rounded-xl bg-[#f05e25]/10 text-[#f05e25] transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-105">
                         <item.icon className="h-5 w-5" />
                       </div>
-                      <h3 className="font-heading text-xl font-bold text-[#1c1917] tracking-tight">
+                      <h3 className="font-heading text-xl font-bold text-[#111827] tracking-tight">
                         {item.title}
                       </h3>
-                      <p className="text-sm text-[#57534d] leading-relaxed">
+                      <p className="text-sm text-[#374151] leading-relaxed">
                         {item.desc}
                       </p>
                     </div>
@@ -463,10 +480,10 @@ export default function AboutPage() {
               <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#f05e25]">
                 Veteran Guides
               </p>
-              <h2 className="font-heading text-3xl sm:text-4xl font-bold text-[#1c1917] tracking-tight">
+              <h2 className="font-heading text-3xl sm:text-4xl font-bold text-[#111827] tracking-tight">
                 The Men &amp; Women Leading Your Route
               </h2>
-              <p className="text-sm sm:text-base text-[#57534d] leading-relaxed">
+              <p className="text-sm sm:text-base text-[#374151] leading-relaxed">
                 Dedicated, long-standing team members carrying official
                 IFMGA/NNMGA mountaineering licenses and wilderness medical
                 training.
@@ -474,9 +491,9 @@ export default function AboutPage() {
             </ScrollReveal>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-7 lg:gap-8">
-              {LEADERSHIP_TEAM.map((member, idx) => (
+              {teamMembers.map((member, idx) => (
                 <ScrollReveal
-                  key={member.name}
+                  key={member.id}
                   delay={idx * 120}
                   distance={36}
                   duration={800}
@@ -491,17 +508,17 @@ export default function AboutPage() {
                     />
 
                     <div className="space-y-2 px-1 pb-2">
-                      <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#57534d]">
+                      <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#374151]">
                         <Compass className="h-3.5 w-3.5 text-[#f05e25]" />
                         <span>{member.experience}</span>
                       </div>
-                      <h3 className="font-heading text-2xl font-bold text-[#1c1917] tracking-tight">
+                      <h3 className="font-heading text-2xl font-bold text-[#111827] tracking-tight">
                         {member.name}
                       </h3>
                       <p className="text-xs sm:text-sm font-semibold text-[#f05e25]">
                         {member.role}
                       </p>
-                      <p className="pt-2.5 border-t border-stone-100 text-sm italic text-[#57534d] leading-relaxed">
+                      <p className="pt-2.5 border-t border-stone-100 text-sm italic text-[#374151] leading-relaxed">
                         &ldquo;{member.quote}&rdquo;
                       </p>
                     </div>
@@ -524,10 +541,10 @@ export default function AboutPage() {
               <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#f05e25]">
                 Full Legal Protection
               </p>
-              <h2 className="font-heading text-3xl sm:text-4xl font-bold text-[#1c1917] tracking-tight">
+              <h2 className="font-heading text-3xl sm:text-4xl font-bold text-[#111827] tracking-tight">
                 Certified by Nepal&apos;s Mountaineering Authorities
               </h2>
-              <p className="text-sm text-[#57534d] leading-relaxed">
+              <p className="text-sm text-[#374151] leading-relaxed">
                 Every booking is backed by official licensing under the Ministry
                 of Culture, Tourism &amp; Civil Aviation of Nepal.
               </p>
@@ -546,10 +563,10 @@ export default function AboutPage() {
                       <ShieldCheck className="h-3.5 w-3.5" />
                       <span>{card.badge}</span>
                     </div>
-                    <h3 className="font-heading text-lg font-bold text-[#1c1917]">
+                    <h3 className="font-heading text-lg font-bold text-[#111827]">
                       {card.org}
                     </h3>
-                    <p className="text-xs sm:text-sm text-[#57534d] leading-relaxed">
+                    <p className="text-xs sm:text-sm text-[#374151] leading-relaxed">
                       {card.desc}
                     </p>
                   </div>
@@ -560,7 +577,7 @@ export default function AboutPage() {
             <div className="text-center pt-2">
               <Link
                 href="/legal-documents"
-                className="group inline-flex items-center gap-2 rounded-full border border-stone-300 bg-white hover:border-[#f05e25] hover:bg-[#f05e25] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-[#1c1917] hover:text-white transition-all shadow-xs"
+                className="group inline-flex items-center gap-2 rounded-full border border-stone-300 bg-white hover:border-[#f05e25] hover:bg-[#f05e25] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-[#111827] hover:text-white transition-all shadow-xs"
               >
                 <span>View Official Legal Documents</span>
                 <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />

@@ -278,10 +278,10 @@ export default function CategoryTripsShowcase({
           <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#3f6e15]">
             Signature Collections
           </p>
-          <h2 className="font-serif text-3xl sm:text-4xl lg:text-[42px] font-semibold text-[#1c1917] tracking-wide uppercase leading-tight">
+          <h2 className="font-serif text-3xl sm:text-4xl lg:text-[42px] font-semibold text-[#111827] tracking-wide uppercase leading-tight">
             Explore Nepal Adventures
           </h2>
-          <p className="text-sm sm:text-[15px] text-[#57534d] leading-relaxed">
+          <p className="text-sm sm:text-[15px] font-medium text-[#374151] leading-relaxed">
             Handpicked Nepal treks, cultural tours, helicopter flights, and
             wildlife safaris led by our Kathmandu team.
           </p>
@@ -305,10 +305,10 @@ export default function CategoryTripsShowcase({
                       role="tab"
                       aria-selected={isActive}
                       onClick={() => handleSelectTab(tab.key)}
-                      className={`group relative flex items-center justify-between sm:justify-center gap-2 rounded-[10px] sm:rounded-none border sm:border-0 px-3 py-2.5 sm:px-1 sm:pb-3 sm:pt-1 text-left sm:text-center text-[13px] sm:text-[15px] font-sans font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3f6e15] cursor-pointer ${
+                      className={`group relative flex items-center justify-between sm:justify-center gap-2 rounded-[10px] sm:rounded-none border sm:border-0 px-3 py-2.5 sm:px-1 sm:pb-3 sm:pt-1 text-left sm:text-center text-[13px] sm:text-[15px] font-sans font-semibold transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3f6e15] cursor-pointer ${
                         isActive
-                          ? "border-[#3f6e15] bg-[#3f6e15]/[0.06] sm:bg-transparent text-[#1f1b16]"
-                          : "border-[#e7e3dc] bg-[#faf9f6] sm:bg-transparent text-[#5e554a] sm:text-[#7b7266] hover:text-[#1f1b16]"
+                          ? "border-[#3f6e15] bg-[#3f6e15]/[0.06] sm:bg-transparent text-[#111827]"
+                          : "border-[#e7e3dc] bg-[#faf9f6] sm:bg-transparent text-[#1f2937] sm:text-[#1f2937] hover:text-[#111827]"
                       }`}
                     >
                       <span className="inline-flex items-center gap-1.5 sm:gap-2 min-w-0">
@@ -316,12 +316,12 @@ export default function CategoryTripsShowcase({
                           `w-4 h-4 sm:w-[18px] sm:h-[18px] shrink-0 transition-colors duration-200 ${
                             isActive
                               ? "text-[#3f6e15]"
-                              : "text-[#7b7266] group-hover:text-[#1f1b16]"
+                              : "text-[#374151] group-hover:text-[#111827]"
                           }`
                         )}
                         <span className="truncate">{tab.label}</span>
                       </span>
-                      <span className="text-[11px] sm:text-xs text-[#7b7266] tabular-nums shrink-0">
+                      <span className="text-[11px] sm:text-xs font-semibold text-[#374151] tabular-nums shrink-0">
                         {tab.trips.length}
                       </span>
 
@@ -429,7 +429,7 @@ export default function CategoryTripsShowcase({
                   {/* Card Details */}
                   <div className="p-4 flex-1 flex flex-col justify-between gap-4">
                     <div>
-                      <div className="flex items-center justify-between gap-2 text-xs text-[#7b7266] tabular-nums">
+                      <div className="flex items-center justify-between gap-2 text-xs font-medium text-[#374151] tabular-nums">
                         <span className="truncate">
                           {trip.days} {trip.days === 1 ? "day" : "days"}
                           {trip.maxAltitude > 0
@@ -439,13 +439,13 @@ export default function CategoryTripsShowcase({
                         </span>
 
                         {avgRating && (
-                          <span className="inline-flex items-center gap-1 shrink-0 text-[#1f1b16] font-medium">
+                          <span className="inline-flex items-center gap-1 shrink-0 text-[#111827] font-bold">
                             <Star
                               className="w-3.5 h-3.5 fill-amber-400 text-amber-400"
                               aria-hidden="true"
                             />
                             <span>{avgRating}</span>
-                            <span className="text-[#7b7266]">
+                            <span className="font-medium text-[#374151]">
                               ({reviewCount})
                             </span>
                           </span>
@@ -454,21 +454,21 @@ export default function CategoryTripsShowcase({
 
                       <Link
                         href={tripHref}
-                        className="mt-2 block font-heading text-[18px] font-medium text-[#1f1b16] leading-snug line-clamp-2 group-hover:text-[#3f6e15] transition-colors duration-200"
+                        className="mt-2 block font-sans text-[16.5px] sm:text-[17px] font-bold text-[#111827] leading-snug line-clamp-2 group-hover:text-[#3f6e15] transition-colors duration-200"
                       >
                         {trip.name}
                       </Link>
                     </div>
 
                     <div className="pt-3 border-t border-[#f0ede7] flex items-baseline justify-between gap-3">
-                      <span className="text-xs text-[#5e554a] truncate">
+                      <span className="text-xs font-medium text-[#374151] truncate">
                         {routeSummary}
                       </span>
                       <span className="shrink-0 tabular-nums text-right">
-                        <span className="text-[11px] text-[#7b7266]">
+                        <span className="text-[11px] font-medium text-[#4b5563]">
                           From{" "}
                         </span>
-                        <span className="text-[15px] font-semibold text-[#1f1b16]">
+                        <span className="text-[16px] font-bold text-[#111827]">
                           {formatPriceUsd(trip.price, trip.priceUsd)}
                         </span>
                       </span>
