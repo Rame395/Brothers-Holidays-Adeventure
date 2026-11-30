@@ -1,4 +1,9 @@
-import type { TripServiceGroupDTO } from "./types";
+import type {
+  TripCustomSectionPlacement,
+  TripCustomSectionStyle,
+  TripServiceGroupDTO,
+} from "./types";
+import type { EssentialGuideTopicKey } from "./trip-seo-sections";
 
 export const HERO_IMAGE_PRESETS: { label: string; url: string }[] = [
   { label: "Everest Panorama", url: "/images/trips/everest.jpg" },
@@ -127,7 +132,7 @@ export const DEFAULT_INCLUDE_GROUPS_TEMPLATE: TripServiceGroupDTO[] = [
     items: [
       "Complimentary water-resistant trekking duffel bag",
       "Warm down jacket and sleeping bag provided on loan for the trek",
-      "Route map and BROS Holidays souvenir",
+      "Route map and BROTHERS Holidays Adventure souvenir",
     ],
   },
   {
@@ -186,46 +191,82 @@ export const DEFAULT_EXCLUDE_GROUPS_TEMPLATE: TripServiceGroupDTO[] = [
   },
 ];
 
+export const WHY_CHOOSE_PRESET: {
+  label: string;
+  title: string;
+  style: TripCustomSectionStyle;
+  placement: TripCustomSectionPlacement;
+  content: string;
+} = {
+  label: "Why Choose This Trek?",
+  title: "Why Choose This Trek?",
+  style: "callout",
+  placement: "overview",
+  content:
+    "Led directly from our Kathmandu operations desk, BROTHERS Holidays Adventure delivers high-altitude treks built around safety, authentic hospitality, and transparent local pricing.\n\n- **Licensed Sherpa & Alpine Leaders:** Government-certified English-speaking guides with deep regional route mastery.\n- **Acclimatization-First Scheduling:** Built-in rest days, steady daily pacing, and twice-daily pulse-oximeter checks.\n- **Transparent All-Inclusive Permits & Logistics:** Every national park fee, conservation permit, flight/transfer, and teahouse meal handled with zero hidden costs.\n- **Small Groups & Custom Flexibility:** Guaranteed small-group departures capped for personal attention, plus private dates tailored to your calendar.",
+};
+
 export const KNOW_BEFORE_YOU_GO_PRESETS: {
+  topicKey: EssentialGuideTopicKey;
   label: string;
   title: string;
   content: string;
 }[] = [
   {
-    label: "Best Season",
-    title: "Best Season for This Trek",
+    topicKey: "difficulty",
+    label: "Difficulty",
+    title: "Difficulty & Physical Preparation",
     content:
-      "Spring (March–May) and autumn (September–November) offer the clearest mountain views and most comfortable daytime trail temperatures.\n\n## Spring (March to May)\n\nWarming valley temperatures bring bright morning skies and blooming rhododendron forests along lower ridges. Afternoon clouds occasionally roll in near high camps, while **April and May** offer reliable summit and pass weather.\n\n## Autumn (September to November)\n\nPost-monsoon air leaves Himalayan horizons razor sharp with mild days and crisp starry nights. This is the most popular trekking window, so early teahouse and flight booking is recommended.\n\n## Winter & Monsoon\n\nDecember–February brings quiet trails and cold nights below freezing above 3,500m, while June–August brings afternoon showers in lower valleys.",
+      "You do not need technical mountaineering experience for standard Himalayan teahouse trails, though good aerobic stamina makes daily uphill sections far more enjoyable.\n\n## Trail Effort & Walking Hours\n\nExpect **5 to 7 hours of walking** per day over stone staircases, suspended footbridges, and alpine moraine trails.\n\n## 6–8 Week Conditioning Plan\n\n- Complete **45–60 minutes of cardio** (hill walks, stair climbing, cycling, or running) 3–4 times weekly\n- Practice weekend hikes carrying a **5–6 kg daypack** to break in your waterproof trekking boots",
   },
   {
-    label: "Altitude & Acclimatization",
-    title: "Altitude Sickness & Acclimatization Guide",
+    topicKey: "best-time",
+    label: "Best Time",
+    title: "Best Time to Trek",
     content:
-      "Gradual ascent is the safest way to enjoy high-altitude Himalayan passes without rushing your body.\n\n## Our Acclimatization Protocol\n\n- Scheduled rest days with short **\"climb high, sleep low\"** ridge walks\n- Twice-daily oxygen saturation checks using calibrated pulse oximeters carried by your guide\n- Unhurried trekking pace with generous hydration stops\n\n## Everyday Prevention Tips\n\nDrink **3 to 4 litres of fluids daily**, prioritize carbohydrate-rich warm meals, avoid alcohol at altitude, and tell your guide immediately if you notice a persistent headache, dizziness, or poor appetite.",
+      "Spring (March–May) and autumn (September–November) offer the clearest mountain views and most comfortable daytime trail temperatures.\n\n## Spring (March to May)\n\nWarming valley temperatures bring bright morning skies and blooming rhododendron forests along lower ridges, while **April and May** offer reliable high-pass weather.\n\n## Autumn (September to November)\n\nPost-monsoon air leaves Himalayan horizons razor sharp with mild days and crisp starry nights. Early booking for teahouses and domestic flights is advised.",
   },
   {
-    label: "Permits & Entry Rules",
-    title: "Trekking Permits & Entry Requirements",
+    topicKey: "accommodation",
+    label: "Accommodation",
+    title: "Accommodation in Kathmandu & on the Trail",
     content:
-      "All mandatory national park, conservation area, and local municipality permits are handled by our Kathmandu operations team prior to your departure.\n\n## Required Documents\n\n- Original passport with at least **6 months remaining validity** and a valid Nepal visa\n- 2 recent passport-sized photographs (digital or print)\n- Travel insurance policy certificate covering **emergency helicopter evacuation above 4,500m**\n\nRestricted-area corridors require additional special permits arranged exclusively through a registered Nepali trekking agency.",
+      "Enjoy comfortable hotel stays in Kathmandu combined with authentic, family-run teahouse lodges along the trekking route.\n\n## Kathmandu Hotel Stays\n\n- Centrally located comfort hotels in Thamel/Kathmandu on twin-share basis with daily buffet breakfast and free Wi-Fi.\n\n## Mountain Teahouses\n\n- Clean twin-share mountain rooms with warm blankets, pillows, and wood- or yak-dung-heated communal dining halls.\n- Attached bathrooms are common at lower villages, transitioning to shared western/squat facilities at higher alpine camps.",
   },
   {
-    label: "Teahouses & Food",
-    title: "Accommodation, Meals & Drinking Water",
+    topicKey: "food-meals",
+    label: "Food and Meals",
+    title: "Food, Meals & Safe Drinking Water",
     content:
-      "You stay in locally run mountain teahouses offering warm hospitality, twin-share rooms, and wood- or yak-dung-heated communal dining rooms in the evenings.\n\n## Meals Along the Trail\n\n- Freshly prepared **Breakfast, Lunch & Dinner** ordered daily from the teahouse menu\n- Classic Sherpa & Nepali staples like **Dal Bhat**, garlic soup, momos, noodle stir-fries, oatmeal, and eggs\n- Vegetarian, vegan, and basic gluten-free preferences easily accommodated\n\n## Safe Drinking Water\n\nCarry two 1-litre reusable insulated bottles; boiled drinking water is available at every lodge, or purify tap/spring water with SteriPEN, filter bottles, or chlorine dioxide drops.",
+      "Freshly cooked **Breakfast, Lunch & Dinner** ordered daily from local teahouse menus keep you fuelled throughout the trek.\n\n## Trail Menu Staples\n\n- Traditional **Dal Bhat** (unlimited rice, lentils, vegetable curry & pickles), sherpa stew, garlic soup, momos, pasta, noodles, porridge, and eggs\n- Vegetarian, vegan, and basic dietary preferences easily accommodated\n\n## Drinking Water\n\nCarry two 1-litre reusable bottles; safe boiled drinking water is available at every lodge, or purify tap/spring water using filter bottles or chlorine dioxide tablets.",
   },
   {
-    label: "Fitness & Preparation",
-    title: "Physical Fitness & Training Preparation",
+    topicKey: "transportation",
+    label: "Transportation",
+    title: "Transportation & Trailhead Logistics",
     content:
-      "You do not need technical mountaineering skills for standard trekking routes, though solid aerobic endurance turns long uphill days into a pleasure.\n\n## Recommended 6–8 Week Routine\n\n- Brisk **45–60 minute cardio sessions** (hill walks, stair climbing, cycling, or jogging) 3–4 times per week\n- Weekend day hikes carrying a **5–7 kg daypack** to break in your trekking boots and test your layering system\n\nOn the trail you typically walk **5 to 7 hours per day** at a steady conversational rhythm.",
+      "BROTHERS Holidays Adventure coordinates every airport transfer, scenic domestic mountain flight, and private trailhead drive.\n\n## Arrival & Trailhead Transfers\n\n- Private vehicle pick-up and drop-off at Tribhuvan International Airport, Kathmandu\n- Scheduled domestic flights (Kathmandu/Manthali–Lukla or Pokhara–Jomsom) or private 4WD/tourist vehicles depending on the route\n\nWe recommend keeping **1 to 2 flexible buffer days** in Kathmandu for mountain-flight itineraries.",
   },
   {
-    label: "Insurance & Flights",
-    title: "Travel Insurance & Domestic Flight Buffer",
+    topicKey: "permits",
+    label: "Permits",
+    title: "Trekking Permits & Entry Fees",
     content:
-      "Comprehensive travel and high-altitude evacuation coverage is compulsory on every Himalayan itinerary.\n\n## What Your Policy Must Cover\n\n- Emergency **helicopter search, rescue, and medical evacuation** up to your trek's maximum elevation (at least 6,000m for base camp and high-pass routes)\n- Trip cancellation, medical hospitalization, and weather-delay expenses\n\n## Domestic Mountain Flight Buffer\n\nSTOL airstrips such as Lukla and Jomsom depend strictly on clear visual flying conditions. We strongly advise scheduling **1 to 2 extra buffer days** in Kathmandu before your international return flight.",
+      "All mandatory national park, conservation area, rural municipality, and restricted-area permits are processed in advance by our Kathmandu office.\n\n## Required Paperwork\n\n- Original passport with at least **6 months remaining validity** and Nepal tourist visa\n- 2 recent passport-sized photographs\n- High-altitude travel & emergency evacuation insurance certificate\n\nAll listed permit fees are transparently included in your package cost.",
+  },
+  {
+    topicKey: "altitude-sickness",
+    label: "Altitude Sickness",
+    title: "Altitude Sickness & Acclimatization",
+    content:
+      "Gradual ascent is the safest way to enjoy high-altitude Himalayan passes without rushing your body.\n\n## Our Acclimatization Protocol\n\n- Scheduled rest days with short **\"climb high, sleep low\"** ridge walks\n- Unhurried trekking pace with generous hydration stops (**3 to 4 litres of fluids daily**)\n- Immediate communication with your guide if mild headache, dizziness, or appetite loss occurs",
+  },
+  {
+    topicKey: "safety",
+    label: "Safety",
+    title: "Safety, Guides & Emergency Evacuation",
+    content:
+      "Your wellbeing on the trail is overseen by experienced local Sherpa leaders backed by our 24/7 Thamel operations team.\n\n## Safety Measures on Every Departure\n\n- Twice-daily **pulse oximeter** oxygen saturation and heart-rate monitoring\n- Comprehensive wilderness first-aid medical kit carried by your guide\n- Compulsory high-altitude **helicopter rescue coordination** linked directly to your travel insurance policy",
   },
 ];
 

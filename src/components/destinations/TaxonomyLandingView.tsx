@@ -75,12 +75,12 @@ export function TaxonomyLandingView({
                 {bc.href ? (
                   <Link
                     href={bc.href}
-                    className="hover:text-[#ff8a50] transition-colors"
+                    className="hover:text-[#a3cf75] transition-colors"
                   >
                     {bc.label}
                   </Link>
                 ) : (
-                  <span className="text-[#7dd3fc] font-semibold">
+                  <span className="text-[#a3cf75] font-semibold">
                     {bc.label}
                   </span>
                 )}
@@ -89,7 +89,7 @@ export function TaxonomyLandingView({
           </nav>
 
           <div className="max-w-3xl space-y-3">
-            <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 backdrop-blur-sm px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-[#ff8a50]">
+            <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 backdrop-blur-sm px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-[#a3cf75]">
               <MapPin className="h-3.5 w-3.5" />
               <span>{eyebrow}</span>
             </p>
@@ -105,7 +105,7 @@ export function TaxonomyLandingView({
 
           <dl className="flex flex-wrap gap-3 pt-2">
             <div className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/10 backdrop-blur-sm px-4 py-2.5 text-xs sm:text-sm">
-              <Compass className="h-4 w-4 text-[#ff8a50]" />
+              <Compass className="h-4 w-4 text-[#a3cf75]" />
               <dt className="text-white/70">Routes:</dt>
               <dd className="font-semibold text-white tabular-nums">
                 {trips.length} Guided{" "}
@@ -116,7 +116,7 @@ export function TaxonomyLandingView({
             {trips.length > 0 && (
               <>
                 <div className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/10 backdrop-blur-sm px-4 py-2.5 text-xs sm:text-sm">
-                  <Mountain className="h-4 w-4 text-[#7dd3fc]" />
+                  <Mountain className="h-4 w-4 text-[#a3cf75]" />
                   <dt className="text-white/70">Apex:</dt>
                   <dd className="font-semibold text-white tabular-nums">
                     {maxAlt.toLocaleString("en-US")} m
@@ -124,7 +124,7 @@ export function TaxonomyLandingView({
                 </div>
 
                 <div className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/10 backdrop-blur-sm px-4 py-2.5 text-xs sm:text-sm">
-                  <Clock className="h-4 w-4 text-[#ff8a50]" />
+                  <Clock className="h-4 w-4 text-[#a3cf75]" />
                   <dt className="text-white/70">Duration:</dt>
                   <dd className="font-semibold text-white tabular-nums">
                     {minDays === maxDays
@@ -191,7 +191,7 @@ export function TaxonomyLandingView({
               </Link>
               <Link
                 href="/contact"
-                className="rounded-full bg-[#f05e25] hover:bg-[#d94e18] px-5 py-2.5 text-sm font-semibold text-white transition-colors"
+                className="rounded-full bg-[#3f6e15] hover:bg-[#315710] px-5 py-2.5 text-sm font-semibold text-white transition-colors"
               >
                 Request Custom Route
               </Link>
@@ -200,9 +200,9 @@ export function TaxonomyLandingView({
         )}
 
         {/* Custom Route Callout */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <section className="rounded-2xl border border-[#e7e3dc] bg-white p-6 sm:p-8 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-1.5 max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#f05e25]">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#3f6e15]">
               Thamel Operations Desk · Direct Planning
             </p>
             <h2 className="font-heading font-bold text-2xl sm:text-3xl text-[#111827]">

@@ -100,10 +100,10 @@ export default function AdminMfaVerifyClient({
     <div className="min-h-screen flex items-center justify-center px-4 py-12 bg-[#f8fafc] bg-[radial-gradient(ellipse_at_top,_rgba(16,75,135,0.08),_transparent_55%)]">
       <div className="w-full max-w-md space-y-6">
         <div className="text-center space-y-2.5">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#071526] text-[#ff8a50] shadow-md">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#122607] text-[#a3cf75] shadow-md">
             <Mail className="h-6 w-6" />
           </div>
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#f05e25]">
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#3f6e15]">
             Email Verification
           </p>
           <h1 className="font-heading font-bold text-3xl text-[#1c1917]">
@@ -156,7 +156,7 @@ export default function AdminMfaVerifyClient({
                   setCode(e.target.value.replace(/\D+/g, "").slice(0, 6))
                 }
                 placeholder="000000"
-                className="w-full rounded-[14px] border border-slate-300 bg-white px-4 py-3 text-center font-mono text-2xl tracking-[0.4em] text-[#1c1917] placeholder:text-slate-300 focus:border-[#f05e25] focus:outline-none focus:ring-2 focus:ring-[#f05e25]/15"
+                className="w-full rounded-[14px] border border-slate-300 bg-white px-4 py-3 text-center font-mono text-2xl tracking-[0.4em] text-[#1c1917] placeholder:text-slate-300 focus:border-[#3f6e15] focus:outline-none focus:ring-2 focus:ring-[#3f6e15]/15"
               />
             </div>
 
@@ -169,7 +169,7 @@ export default function AdminMfaVerifyClient({
                 type="checkbox"
                 checked={rememberDevice}
                 onChange={(e) => setRememberDevice(e.target.checked)}
-                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#f05e25] focus:ring-[#f05e25]/30 cursor-pointer"
+                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-[#3f6e15] focus:ring-[#3f6e15]/30 cursor-pointer"
               />
               <span>
                 Trust this device for 30 days (don&apos;t ask for a code on this browser)
@@ -179,7 +179,7 @@ export default function AdminMfaVerifyClient({
             <button
               type="submit"
               disabled={submitting || code.length !== 6}
-              className="w-full rounded-[14px] bg-[#f05e25] hover:bg-[#d94e18] px-5 py-3 text-sm font-semibold text-white transition-colors disabled:opacity-60 cursor-pointer shadow-sm"
+              className="w-full rounded-[14px] bg-[#3f6e15] hover:bg-[#315710] px-5 py-3 text-sm font-semibold text-white transition-colors disabled:opacity-60 cursor-pointer shadow-sm"
             >
               {submitting ? "Verifying..." : "Verify & Sign In"}
             </button>
@@ -190,7 +190,7 @@ export default function AdminMfaVerifyClient({
               type="button"
               onClick={handleResend}
               disabled={resending || cooldown > 0}
-              className="inline-flex items-center gap-1.5 font-semibold text-[#3f6e15] hover:text-[#f05e25] disabled:text-slate-400 disabled:cursor-not-allowed transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 font-semibold text-[#3f6e15] hover:text-[#315710] disabled:text-slate-400 disabled:cursor-not-allowed transition-colors cursor-pointer"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${resending ? "animate-spin" : ""}`}

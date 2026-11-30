@@ -1,6 +1,7 @@
-import { PrismaClient, AdminRole, DepartureStatus } from "@prisma/client";
+import { PrismaClient, AdminRole, DepartureStatus, Prisma } from "@prisma/client";
 import { hash as argon2Hash } from "@node-rs/argon2";
 import { CATEGORIES, COUNTRIES, REGIONS, TRIPS } from "../src/data/trips";
+import { PRIORITY_SEO_BY_SLUG } from "../src/data/priority-seo-packages";
 import { TREKS } from "../src/data/treks";
 import { EXPEDITION_OBJECTIVES } from "../src/data/expeditions";
 import { JOURNAL_STORIES } from "../src/data/journal";
@@ -283,14 +284,39 @@ async function main() {
   let totalDeparturesCreated = 0;
 
   for (const tripData of TRIPS) {
+    const seoPkg = PRIORITY_SEO_BY_SLUG[tripData.slug];
     const featuredIdx = FEATURED_SLUGS.indexOf(tripData.slug);
-    const isFeatured = featuredIdx !== -1;
-    const featuredOrder = isFeatured ? featuredIdx + 1 : 0;
+    const isFeatured = featuredIdx !== -1 || (seoPkg ? seoPkg.seoPriority <= 12 : false);
+    const featuredOrder =
+      featuredIdx !== -1
+        ? featuredIdx + 1
+        : seoPkg
+        ? seoPkg.seoPriority
+        : 0;
+
+    const seoJsonFields = seoPkg
+      ? {
+          itineraryIntro: seoPkg.itineraryIntro,
+          gearList: seoPkg.gearList,
+          accommodationSummary: seoPkg.accommodationSummary,
+          mealsSummary: seoPkg.mealsSummary,
+          transportSummary: seoPkg.transportSummary,
+          customSections:
+            seoPkg.customSections as unknown as Prisma.InputJsonValue,
+          includeGroups:
+            seoPkg.includeGroups as unknown as Prisma.InputJsonValue,
+          excludeGroups:
+            seoPkg.excludeGroups as unknown as Prisma.InputJsonValue,
+          priceTiers: seoPkg.priceTiers as unknown as Prisma.InputJsonValue,
+          badge: seoPkg.badge,
+          priceUsd: seoPkg.priceUsd,
+        }
+      : {};
 
     const trip = await prisma.trip.upsert({
       where: { slug: tripData.slug },
       update: {
-        name: tripData.name,
+        name: seoPkg?.name ?? tripData.name,
         country: tripData.country,
         categories: tripData.categories,
         region: tripData.region ?? null,
@@ -305,17 +331,26 @@ async function main() {
         seasonMonths: tripData.seasonMonths,
         startPoint: tripData.start,
         endPoint: tripData.end,
-        tagline: tripData.tagline,
-        overview: tripData.overview,
-        highlights: tripData.highlights,
+        tagline: seoPkg?.tagline ?? tripData.tagline,
+        overview: seoPkg?.overview ?? tripData.overview,
+        highlights: seoPkg?.highlights ?? tripData.highlights,
         includes: tripData.includes,
         excludes: tripData.excludes,
         isFeatured,
         featuredOrder,
+        ...seoJsonFields,
+        ...(seoPkg
+          ? {
+              metaTitle: seoPkg.metaTitle,
+              metaDescription: seoPkg.metaDescription,
+              metaKeywords: seoPkg.metaKeywords,
+              focusKeyword: seoPkg.focusKeyword,
+            }
+          : {}),
       },
       create: {
         slug: tripData.slug,
-        name: tripData.name,
+        name: seoPkg?.name ?? tripData.name,
         country: tripData.country,
         categories: tripData.categories,
         region: tripData.region ?? null,
@@ -330,31 +365,54 @@ async function main() {
         seasonMonths: tripData.seasonMonths,
         startPoint: tripData.start,
         endPoint: tripData.end,
-        tagline: tripData.tagline,
-        overview: tripData.overview,
-        highlights: tripData.highlights,
+        tagline: seoPkg?.tagline ?? tripData.tagline,
+        overview: seoPkg?.overview ?? tripData.overview,
+        highlights: seoPkg?.highlights ?? tripData.highlights,
         includes: tripData.includes,
         excludes: tripData.excludes,
         isPublished: true,
         isFeatured,
         featuredOrder,
-        metaTitle: buildTripMetaTitle(tripData.name, tripData.days, tripData.country),
-        metaDescription: buildTripMetaDescription(
-          tripData.tagline,
-          tripData.overview,
-          tripData.maxAltitude
-        ),
-        metaKeywords: buildTripKeywords(
-          tripData.name,
-          tripData.area,
-          tripData.country,
-          tripData.categories,
-          tripData.region
-        ),
-        focusKeyword: tripData.name,
+        ...seoJsonFields,
+        metaTitle:
+          seoPkg?.metaTitle ??
+          buildTripMetaTitle(tripData.name, tripData.days, tripData.country),
+        metaDescription:
+          seoPkg?.metaDescription ??
+          buildTripMetaDescription(
+            tripData.tagline,
+            tripData.overview,
+            tripData.maxAltitude
+          ),
+        metaKeywords:
+          seoPkg?.metaKeywords ??
+          buildTripKeywords(
+            tripData.name,
+            tripData.area,
+            tripData.country,
+            tripData.categories,
+            tripData.region
+          ),
+        focusKeyword: seoPkg?.focusKeyword ?? tripData.name,
         ogImage: tripData.image,
       },
     });
+
+    if (seoPkg && seoPkg.faqs.length > 0) {
+      const existingFaqCount = await prisma.tripFaq.count({
+        where: { tripId: trip.id },
+      });
+      if (existingFaqCount === 0) {
+        await prisma.tripFaq.createMany({
+          data: seoPkg.faqs.map((faq, idx) => ({
+            tripId: trip.id,
+            question: faq.question,
+            answer: faq.answer,
+            sortOrder: idx + 1,
+          })),
+        });
+      }
+    }
 
     // Replace itinerary days atomically so re-running seed never duplicates days
     await prisma.$transaction([

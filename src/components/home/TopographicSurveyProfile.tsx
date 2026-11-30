@@ -18,9 +18,9 @@ const WAYPOINTS: Waypoint[] = [
   { id: "lukla", name: "LUKLA", alt: 2860, x: 50, y: 133, color: "#3f6e15", progressAt: 0.0 },
   { id: "mid-1", name: "WAYPOINT", alt: 3120, x: 175, y: 116.7, color: "#3f6e15", progressAt: 0.14 },
   { id: "namche", name: "NAMCHE", alt: 3440, x: 290, y: 97.1, color: "#1c1917", progressAt: 0.28 },
-  { id: "chola", name: "CHO LA PASS", alt: 5420, x: 490, y: 71, color: "#f05e25", progressAt: 0.49 },
+  { id: "chola", name: "CHO LA PASS", alt: 5420, x: 490, y: 71, color: "#315710", progressAt: 0.49 },
   { id: "gokyo", name: "GOKYO RI", alt: 5357, x: 665, y: 64.4, color: "#3f6e15", progressAt: 0.68 },
-  { id: "kalapatthar", name: "KALA PATTHAR", alt: 5644, x: 865, y: 61.2, color: "#f05e25", progressAt: 0.88 },
+  { id: "kalapatthar", name: "KALA PATTHAR", alt: 5644, x: 865, y: 61.2, color: "#315710", progressAt: 0.88 },
 ];
 
 const PATH_D =
@@ -167,9 +167,9 @@ export default function TopographicSurveyProfile({ active }: { active?: boolean 
       className="w-full text-[#111827] flex flex-col justify-center"
     >
       {/* Top Header & Route Readout */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-slate-200">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-[#e7e3dc]">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#f05e25]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#3f6e15]">
             Khumbu High-Pass Route · Sagarmatha
           </p>
           <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl text-[#111827] tracking-tight font-normal mt-1">
@@ -181,23 +181,23 @@ export default function TopographicSurveyProfile({ active }: { active?: boolean 
         </div>
 
         {/* Clean Route Elevation Readout */}
-        <div className="flex flex-wrap items-center justify-between sm:justify-start gap-x-4 gap-y-2 bg-white px-3.5 sm:px-4 py-2.5 rounded-xl border border-slate-200 text-xs shadow-xs tabular-nums">
+        <div className="flex flex-wrap items-center justify-between sm:justify-start gap-x-4 gap-y-2 bg-white px-3.5 sm:px-4 py-2.5 rounded-xl border border-[#e7e3dc] text-xs shadow-xs tabular-nums">
           <div>
             <span className="text-[#374151] mr-1.5 font-medium">Stage:</span>
             <span ref={stageTextRef} className="font-semibold text-[#3f6e15]">
               Lukla to Namche Bazaar
             </span>
           </div>
-          <div className="sm:pl-3 sm:border-l sm:border-slate-200">
+          <div className="sm:pl-3 sm:border-l sm:border-[#e7e3dc]">
             <span className="text-[#374151] mr-1.5">Altitude:</span>
-            <span ref={altTextRef} className="font-bold text-[#f05e25]">
+            <span ref={altTextRef} className="font-bold text-[#3f6e15]">
               2,860 m
             </span>
           </div>
           <button
             type="button"
             onClick={startAnimation}
-            className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#3f6e15] hover:text-[#f05e25] cursor-pointer px-2 py-1 -mr-1 rounded-md hover:bg-[#f8fafc]"
+            className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#3f6e15] hover:text-[#315710] cursor-pointer px-2 py-1 -mr-1 rounded-md hover:bg-[#faf9f6]"
           >
             <RotateCcw className="h-3 w-3" />
             <span>Replay</span>
@@ -208,7 +208,7 @@ export default function TopographicSurveyProfile({ active }: { active?: boolean 
       {/* Main Dual Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 mt-5 items-stretch">
         {/* LEFT COLUMN: Grounded Expedition Camp Photo */}
-        <div className="lg:col-span-5 flex flex-col justify-between bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs group">
+        <div className="lg:col-span-5 flex flex-col justify-between bg-white rounded-2xl border border-[#e7e3dc] overflow-hidden shadow-xs group">
           <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#071526]">
             <Image
               src="/images/home-camp.jpg"
@@ -221,7 +221,7 @@ export default function TopographicSurveyProfile({ active }: { active?: boolean 
               <span className="bg-[#071526]/85 text-white px-3 py-1 rounded-md border border-white/15 tabular-nums">
                 Base Camp · 5,364 m
               </span>
-              <span className="bg-[#f05e25] text-white px-2.5 py-0.5 rounded-md font-semibold text-[10px] uppercase tracking-wider">
+              <span className="bg-[#3f6e15] text-white px-2.5 py-0.5 rounded-md font-semibold text-[10px] uppercase tracking-wider">
                 Khumbu
               </span>
             </div>
@@ -239,7 +239,7 @@ export default function TopographicSurveyProfile({ active }: { active?: boolean 
             </div>
           </div>
 
-          <div className="p-4 bg-[#f8fafc] text-xs text-[#374151] space-y-2.5 border-t border-slate-200">
+          <div className="p-4 bg-[#faf9f6] text-xs text-[#374151] space-y-2.5 border-t border-[#e7e3dc]">
             <p className="leading-relaxed">
               <strong className="text-[#111827] font-semibold">
                 Acclimatization Plan:
@@ -247,7 +247,7 @@ export default function TopographicSurveyProfile({ active }: { active?: boolean 
               Two rest days built in at Namche Bazaar and Dingboche before
               crossing Cho La Pass (5,420 m) toward the Gokyo lakes valley.
             </p>
-            <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200 text-[11px] text-[#374151] tabular-nums">
+            <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#e7e3dc] text-[11px] text-[#374151] tabular-nums">
               <div>
                 Night low:{" "}
                 <span className="text-[#111827] font-semibold">-14°C avg</span>
@@ -261,8 +261,8 @@ export default function TopographicSurveyProfile({ active }: { active?: boolean 
         </div>
 
         {/* RIGHT COLUMN: Elevation Profile Card */}
-        <div className="lg:col-span-7 flex flex-col justify-between bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
+        <div className="lg:col-span-7 flex flex-col justify-between bg-white rounded-2xl border border-[#e7e3dc] p-4 sm:p-5 shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#e7e3dc]">
             <div className="text-xs font-medium text-[#111827]">
               <span>Route Profile: </span>
               <span className="text-[#3f6e15] font-semibold">
@@ -276,7 +276,7 @@ export default function TopographicSurveyProfile({ active }: { active?: boolean 
                 <span>Main Trail</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="w-3.5 h-0.5 bg-[#f05e25] rounded-full inline-block" />
+                <span className="w-3.5 h-0.5 bg-[#558b1f] rounded-full inline-block" />
                 <span>High Pass / Apex</span>
               </div>
               <div className="flex items-center gap-1.5">
@@ -296,12 +296,12 @@ export default function TopographicSurveyProfile({ active }: { active?: boolean 
                 <linearGradient id="transectStrokeStone" x1="0%" y1="0%" x2="100%" y2="0%">
                   <stop offset="0%" stopColor="#3f6e15" />
                   <stop offset="38%" stopColor="#3f6e15" />
-                  <stop offset="46%" stopColor="#f05e25" />
-                  <stop offset="56%" stopColor="#f05e25" />
+                  <stop offset="46%" stopColor="#558b1f" />
+                  <stop offset="56%" stopColor="#558b1f" />
                   <stop offset="62%" stopColor="#3f6e15" />
                   <stop offset="82%" stopColor="#3f6e15" />
-                  <stop offset="88%" stopColor="#f05e25" />
-                  <stop offset="100%" stopColor="#f05e25" />
+                  <stop offset="88%" stopColor="#315710" />
+                  <stop offset="100%" stopColor="#315710" />
                 </linearGradient>
 
                 <linearGradient id="transectAreaStone" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -311,10 +311,10 @@ export default function TopographicSurveyProfile({ active }: { active?: boolean 
                 </linearGradient>
               </defs>
 
-              <line x1="30" y1="38" x2="970" y2="38" stroke="#e2e8f0" strokeWidth="1" strokeDasharray="3 3" />
-              <line x1="30" y1="71" x2="970" y2="71" stroke="#e2e8f0" strokeWidth="1" strokeDasharray="3 3" />
-              <line x1="30" y1="104" x2="970" y2="104" stroke="#e2e8f0" strokeWidth="1" strokeDasharray="3 3" />
-              <line x1="30" y1="136" x2="970" y2="136" stroke="#e2e8f0" strokeWidth="1" strokeDasharray="3 3" />
+              <line x1="30" y1="38" x2="970" y2="38" stroke="#e7e3dc" strokeWidth="1" strokeDasharray="3 3" />
+              <line x1="30" y1="71" x2="970" y2="71" stroke="#e7e3dc" strokeWidth="1" strokeDasharray="3 3" />
+              <line x1="30" y1="104" x2="970" y2="104" stroke="#e7e3dc" strokeWidth="1" strokeDasharray="3 3" />
+              <line x1="30" y1="136" x2="970" y2="136" stroke="#e7e3dc" strokeWidth="1" strokeDasharray="3 3" />
 
               <clipPath id="transectClipStone">
                 <rect ref={clipRectRef} x="0" y="0" width="0" height="170" />
@@ -358,14 +358,14 @@ export default function TopographicSurveyProfile({ active }: { active?: boolean 
               ))}
 
               <g ref={tracerRef} transform="translate(50, 133)" opacity="0">
-                <circle r="5" fill="#f05e25" opacity="0.45" />
+                <circle r="5" fill="#558b1f" opacity="0.45" />
                 <circle r="3" fill="#ffffff" stroke="#3f6e15" strokeWidth="1.5" />
               </g>
             </svg>
           </div>
 
           {/* X-Axis Waypoints */}
-          <div className="hidden sm:block relative w-full mt-2 h-6 border-t border-slate-200 pt-2 text-[10px] tracking-wide text-[#374151] uppercase tabular-nums">
+          <div className="hidden sm:block relative w-full mt-2 h-6 border-t border-[#e7e3dc] pt-2 text-[10px] tracking-wide text-[#374151] uppercase tabular-nums">
             <div className="absolute left-1 whitespace-nowrap">
               <span className="font-semibold text-[#111827]">Lukla</span>{" "}
               <span className="text-[#374151]">2,860m</span>
@@ -375,7 +375,7 @@ export default function TopographicSurveyProfile({ active }: { active?: boolean 
               <span className="text-[#374151]">3,440m</span>
             </div>
             <div className="absolute left-[48%] -translate-x-1/2 whitespace-nowrap">
-              <span className="font-semibold text-[#f05e25]">Cho La</span>{" "}
+              <span className="font-semibold text-[#3f6e15]">Cho La</span>{" "}
               <span className="text-[#374151]">5,420m</span>
             </div>
             <div className="absolute left-[71%] -translate-x-1/2 whitespace-nowrap">
@@ -383,32 +383,32 @@ export default function TopographicSurveyProfile({ active }: { active?: boolean 
               <span className="text-[#374151]">5,357m</span>
             </div>
             <div className="absolute right-1 whitespace-nowrap">
-              <span className="font-semibold text-[#f05e25]">Kala Patthar</span>{" "}
+              <span className="font-semibold text-[#3f6e15]">Kala Patthar</span>{" "}
               <span className="text-[#374151]">5,644m</span>
             </div>
           </div>
 
           {/* Mobile X-Axis Waypoints (overlap-free) */}
-          <div className="flex flex-wrap items-center gap-1.5 mt-2 pt-2.5 border-t border-slate-200 text-[10px] tracking-wide uppercase tabular-nums sm:hidden">
-            <span className="rounded-md bg-[#f8fafc] px-2 py-0.5 text-[#111827] font-semibold">
+          <div className="flex flex-wrap items-center gap-1.5 mt-2 pt-2.5 border-t border-[#e7e3dc] text-[10px] tracking-wide uppercase tabular-nums sm:hidden">
+            <span className="rounded-md bg-[#faf9f6] px-2 py-0.5 text-[#111827] font-semibold">
               Lukla <span className="font-normal text-[#374151]">2,860m</span>
             </span>
-            <span className="rounded-md bg-[#f8fafc] px-2 py-0.5 text-[#111827] font-semibold">
+            <span className="rounded-md bg-[#faf9f6] px-2 py-0.5 text-[#111827] font-semibold">
               Namche <span className="font-normal text-[#374151]">3,440m</span>
             </span>
-            <span className="rounded-md bg-[#f8fafc] px-2 py-0.5 text-[#f05e25] font-semibold">
+            <span className="rounded-md bg-[#faf9f6] px-2 py-0.5 text-[#3f6e15] font-semibold">
               Cho La <span className="font-normal text-[#374151]">5,420m</span>
             </span>
-            <span className="rounded-md bg-[#f8fafc] px-2 py-0.5 text-[#3f6e15] font-semibold">
+            <span className="rounded-md bg-[#faf9f6] px-2 py-0.5 text-[#3f6e15] font-semibold">
               Gokyo Ri <span className="font-normal text-[#374151]">5,357m</span>
             </span>
-            <span className="rounded-md bg-[#f8fafc] px-2 py-0.5 text-[#f05e25] font-semibold">
+            <span className="rounded-md bg-[#faf9f6] px-2 py-0.5 text-[#3f6e15] font-semibold">
               Kala Patthar <span className="font-normal text-[#374151]">5,644m</span>
             </span>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-3 mt-3 border-t border-slate-200 text-center tabular-nums">
-            <div className="p-2 rounded-lg bg-[#f8fafc]">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-3 mt-3 border-t border-[#e7e3dc] text-center tabular-nums">
+            <div className="p-2 rounded-lg bg-[#faf9f6]">
               <p className="text-[#374151] text-[10px] uppercase tracking-wider">
                 Distance
               </p>
@@ -416,7 +416,7 @@ export default function TopographicSurveyProfile({ active }: { active?: boolean 
                 68.4 km
               </p>
             </div>
-            <div className="p-2 rounded-lg bg-[#f8fafc]">
+            <div className="p-2 rounded-lg bg-[#faf9f6]">
               <p className="text-[#374151] text-[10px] uppercase tracking-wider">
                 Elevation Gain
               </p>
@@ -424,15 +424,15 @@ export default function TopographicSurveyProfile({ active }: { active?: boolean 
                 +3,820 m
               </p>
             </div>
-            <div className="p-2 rounded-lg bg-[#f8fafc]">
+            <div className="p-2 rounded-lg bg-[#faf9f6]">
               <p className="text-[#374151] text-[10px] uppercase tracking-wider">
                 Highest Pass
               </p>
-              <p className="font-semibold text-[#f05e25] text-sm mt-0.5">
+              <p className="font-semibold text-[#3f6e15] text-sm mt-0.5">
                 5,420 m
               </p>
             </div>
-            <div className="p-2 rounded-lg bg-[#f8fafc]">
+            <div className="p-2 rounded-lg bg-[#faf9f6]">
               <p className="text-[#374151] text-[10px] uppercase tracking-wider">
                 Viewpoint
               </p>

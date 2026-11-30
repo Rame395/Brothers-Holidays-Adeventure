@@ -88,14 +88,14 @@ export default function CustomerMfaVerifyClient({ email }: { email: string }) {
             value={code}
             onChange={(e) => setCode(e.target.value)}
             placeholder={useBackupCode ? "XXXX-XXXX-XXXX" : "000000"}
-            className="w-full h-14 rounded-xl bg-[#faf9f7] border border-stone-200 px-4 text-center font-mono text-2xl tracking-[0.35em] text-[#1c1917] placeholder:text-stone-300 focus:bg-white focus:border-[#1c1917] focus:ring-2 focus:ring-[#f05e25]/20 focus:outline-none transition-all duration-200"
+            className="w-full h-14 rounded-xl bg-[#faf9f7] border border-stone-200 px-4 text-center font-mono text-2xl tracking-[0.35em] text-[#1c1917] placeholder:text-stone-300 focus:bg-white focus:border-[#3f6e15] focus:ring-2 focus:ring-[#3f6e15]/20 focus:outline-none transition-all duration-200"
           />
         </div>
 
         <button
           type="submit"
           disabled={submitting}
-          className="w-full h-12 flex items-center justify-center gap-2 rounded-xl bg-[#1c1917] hover:bg-[#f05e25] text-white text-xs font-semibold uppercase tracking-[0.16em] transition-all duration-200 shadow-md shadow-stone-900/10 hover:shadow-[#f05e25]/20 disabled:opacity-60 cursor-pointer active:scale-[0.99]"
+          className="w-full h-12 flex items-center justify-center gap-2 rounded-xl bg-[#3f6e15] hover:bg-[#315710] text-white text-xs font-semibold uppercase tracking-[0.16em] transition-all duration-200 shadow-md shadow-[#3f6e15]/15 hover:shadow-[#3f6e15]/25 disabled:opacity-60 cursor-pointer active:scale-[0.99]"
         >
           <span>{submitting ? "Verifying..." : "Verify & Continue"}</span>
         </button>
@@ -109,7 +109,7 @@ export default function CustomerMfaVerifyClient({ email }: { email: string }) {
             setCode("");
             setError("");
           }}
-          className="inline-flex items-center gap-1.5 font-medium text-[#f05e25] hover:underline cursor-pointer"
+          className="inline-flex items-center gap-1.5 font-medium text-[#3f6e15] hover:underline cursor-pointer"
         >
           <KeyRound className="h-3.5 w-3.5" />
           {useBackupCode ? "Use 6-digit app code" : "Use backup code"}

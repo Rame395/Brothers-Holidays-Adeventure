@@ -188,7 +188,7 @@ export default function AdminShell({
               >
                 <Icon
                   className={`h-4 w-4 shrink-0 ${
-                    isActive ? "text-[#ff8a50]" : "text-white/60"
+                    isActive ? "text-[#a3cf75]" : "text-white/60"
                   }`}
                 />
                 <span className="truncate">{item.label}</span>
@@ -204,7 +204,7 @@ export default function AdminShell({
             <span className="text-sm font-semibold text-white truncate">
               {admin.name}
             </span>
-            <span className="shrink-0 rounded-full border border-[#f05e25]/40 bg-[#f05e25]/20 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#ff8a50]">
+            <span className="shrink-0 rounded-full border border-[#3f6e15]/50 bg-[#3f6e15]/25 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#a3cf75]">
               {admin.role}
             </span>
           </div>
@@ -216,14 +216,14 @@ export default function AdminShell({
           className="flex w-full items-center justify-between rounded-xl border border-white/15 px-3.5 py-2.5 text-sm font-medium text-white/85 hover:bg-white/10 hover:text-white transition-colors"
         >
           <span>View Live Site</span>
-          <ArrowUpRight className="h-4 w-4 text-[#7dd3fc]" />
+          <ArrowUpRight className="h-4 w-4 text-[#a3cf75]" />
         </Link>
 
         <button
           type="button"
           onClick={handleLogout}
           disabled={signingOut}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#f05e25] hover:bg-[#d94e18] px-3.5 py-2.5 text-sm font-semibold text-white disabled:opacity-60 cursor-pointer transition-colors shadow-sm"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#3f6e15] hover:bg-[#315710] px-3.5 py-2.5 text-sm font-semibold text-white disabled:opacity-60 cursor-pointer transition-colors shadow-sm"
         >
           <LogOut className="h-4 w-4" />
           <span>{signingOut ? "Signing Out..." : "Sign Out"}</span>
@@ -233,7 +233,7 @@ export default function AdminShell({
   );
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] font-sans text-[#1c1917] flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-[#f8f7f4] font-sans text-[#1c1917] flex flex-col lg:flex-row">
       {/* Desktop Sticky Sidebar */}
       <aside className="hidden lg:flex lg:w-68 lg:shrink-0 lg:flex-col border-r border-white/10 bg-[#071526] p-4 lg:sticky lg:top-0 lg:h-screen">
         {sidebarContent}
@@ -259,7 +259,7 @@ export default function AdminShell({
           className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white cursor-pointer"
         >
           {mobileNavOpen ? (
-            <X className="h-4 w-4 text-[#ff8a50]" />
+            <X className="h-4 w-4 text-[#a3cf75]" />
           ) : (
             <Menu className="h-4 w-4" />
           )}
@@ -278,7 +278,7 @@ export default function AdminShell({
         <header className="border-b border-slate-200 bg-white px-5 sm:px-8 py-6">
           <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#f05e25]">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#3f6e15]">
                 Operations &amp; Catalog Control
               </p>
               <h1 className="mt-1 font-heading font-bold text-2xl sm:text-3xl text-[#1c1917] tracking-tight">

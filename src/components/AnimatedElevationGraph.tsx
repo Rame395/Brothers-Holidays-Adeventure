@@ -98,7 +98,7 @@ export default function AnimatedElevationGraph({
               cx={peakCoords.x}
               cy={peakCoords.y}
               r="3.2"
-              fill="#f05e25"
+              fill="#3f6e15"
               stroke={peakStrokeColor}
               strokeWidth="1.4"
               opacity={revealed ? 1 : 0}

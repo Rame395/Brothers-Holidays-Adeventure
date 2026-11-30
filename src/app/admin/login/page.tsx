@@ -136,7 +136,7 @@ function AdminLoginForm() {
       <button
         type="submit"
         disabled={submitting}
-        className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#f05e25] hover:bg-[#d94e18] px-5 py-3 text-sm font-semibold text-white transition-colors disabled:opacity-60 cursor-pointer shadow-sm"
+        className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#3f6e15] hover:bg-[#315710] px-5 py-3 text-sm font-semibold text-white transition-colors disabled:opacity-60 cursor-pointer shadow-sm"
       >
         <Lock className="h-4 w-4" />
         <span>{submitting ? "Verifying..." : "Authenticate to Command"}</span>
@@ -147,7 +147,7 @@ function AdminLoginForm() {
 
 export default function AdminLoginPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-12 bg-[#f8fafc] bg-[radial-gradient(ellipse_at_top,_rgba(16,75,135,0.08),_transparent_55%)]">
+    <div className="min-h-screen flex items-center justify-center px-4 py-12 bg-[#f8f7f4] bg-[radial-gradient(ellipse_at_top,_rgba(63,110,21,0.08),_transparent_55%)]">
       <div className="w-full max-w-md space-y-6">
         <div className="text-center space-y-2.5">
           <div className="mx-auto inline-flex items-center justify-center rounded-xl bg-[#071526] px-4 py-2.5 shadow-md">
@@ -158,7 +158,7 @@ export default function AdminLoginPage() {
               className="h-8 w-auto object-contain"
             />
           </div>
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#f05e25]">
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#3f6e15]">
             BROTHERS Holidays · Operations
           </p>
           <h1 className="font-heading font-bold text-3xl text-[#1c1917] tracking-tight">

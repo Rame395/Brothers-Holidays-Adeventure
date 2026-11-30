@@ -556,7 +556,7 @@ export function TripVoiceoverPlayer({
           aria-label={isPlaying ? "Pause audio guide" : "Play audio guide"}
           className={`grid h-9 w-9 shrink-0 place-items-center rounded-full text-white shadow-xs transition-all cursor-pointer active:scale-95 ${
             isPlaying
-              ? "bg-[#f05e25] hover:bg-[#d94e18]"
+              ? "bg-[#315710] hover:bg-[#1f3a09] ring-2 ring-[#3f6e15]/30"
               : "bg-[#3f6e15] hover:bg-[#315710]"
           }`}
         >
@@ -590,7 +590,7 @@ export function TripVoiceoverPlayer({
                   style={{ height: `${heightPct}%` }}
                   className={`block w-[2.5px] rounded-full transition-colors duration-200 ${
                     isHead
-                      ? "bg-[#f05e25]"
+                      ? "bg-[#558b1f] scale-y-110"
                       : isPast
                       ? "bg-[#3f6e15]"
                       : "bg-stone-300 group-hover:bg-[#3f6e15]/50"

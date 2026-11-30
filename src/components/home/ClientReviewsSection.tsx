@@ -2,8 +2,11 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Check, Globe, Star } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Globe, PenLine, Star } from "lucide-react";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
+import WriteReviewModal, {
+  type ReviewTripChoice,
+} from "@/components/reviews/WriteReviewModal";
 import { getReviewerInitials } from "@/lib/review-utils";
 import type { ReviewSource, TripReviewDTO } from "@/lib/types";
 
@@ -151,14 +154,23 @@ function ReviewCommentBody({ comment }: { comment: string }) {
 
 export default function ClientReviewsSection({
   reviews,
+  tripOptions,
 }: {
   reviews: TripReviewDTO[];
+  tripOptions?: ReviewTripChoice[];
 }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [activeSource, setActiveSource] = useState<"all" | ReviewSource>("all");
   const [activeIndex, setActiveIndex] = useState(0);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(reviews.length > 1);
+  const [reviewModalOpen, setReviewModalOpen] = useState(false);
+
+  const averageRating = useMemo(() => {
+    if (reviews.length === 0) return null;
+    const sum = reviews.reduce((acc, r) => acc + (r.rating || 5), 0);
+    return sum / reviews.length;
+  }, [reviews]);
 
   const sourceCounts = useMemo(() => {
     const counts = { all: reviews.length, google: 0, tripadvisor: 0, website: 0 };
@@ -254,10 +266,6 @@ export default function ClientReviewsSection({
     });
   };
 
-  if (reviews.length === 0) {
-    return null;
-  }
-
   return (
     <section
       aria-label="Traveller Reviews"
@@ -279,9 +287,49 @@ export default function ClientReviewsSection({
             Verified stories from guests who trekked Nepal with our Kathmandu
             and Sherpa team across Google, TripAdvisor, and direct bookings.
           </p>
+
+          <div className="pt-3 flex flex-wrap items-center justify-center gap-3">
+            {averageRating !== null && (
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#e7e3dc] bg-white px-4 py-2 text-xs text-[#374151] shadow-xs">
+                <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
+                <span className="font-bold text-[#111827] tabular-nums">
+                  {averageRating.toFixed(1)}
+                </span>
+                <span>
+                  / 5.0 · {reviews.length}{" "}
+                  {reviews.length === 1 ? "review" : "reviews"}
+                </span>
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={() => setReviewModalOpen(true)}
+              className="inline-flex items-center gap-2 rounded-full bg-[#3f6e15] hover:bg-[#315710] px-5 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-sm transition-colors cursor-pointer"
+            >
+              <PenLine className="w-4 h-4" />
+              <span>Write a Review</span>
+            </button>
+          </div>
         </ScrollReveal>
 
-        {/* Source Tab Rail + Controls */}
+        {reviews.length === 0 ? (
+          <div className="max-w-xl mx-auto rounded-[16px] border border-[#e7e3dc] bg-white p-8 text-center space-y-3">
+            <p className="text-sm text-[#374151]">
+              Be the first traveler to share your rating and trek experience with
+              Brothers Holidays Adventure.
+            </p>
+            <button
+              type="button"
+              onClick={() => setReviewModalOpen(true)}
+              className="inline-flex items-center gap-2 rounded-full border border-[#3f6e15] px-5 py-2 text-xs font-semibold text-[#3f6e15] hover:bg-[#3f6e15] hover:text-white transition-colors cursor-pointer"
+            >
+              <PenLine className="w-3.5 h-3.5" />
+              <span>Share Your Story</span>
+            </button>
+          </div>
+        ) : (
+          <>
+            {/* Source Tab Rail + Controls */}
         <ScrollReveal distance={16} delay={40}>
           <div className="mb-8 flex items-end justify-between gap-4 border-b border-[#e7e3dc]">
             <div
@@ -498,7 +546,15 @@ export default function ClientReviewsSection({
             </div>
           )}
         </ScrollReveal>
+          </>
+        )}
       </div>
+
+      <WriteReviewModal
+        open={reviewModalOpen}
+        onClose={() => setReviewModalOpen(false)}
+        trips={tripOptions}
+      />
     </section>
   );
 }

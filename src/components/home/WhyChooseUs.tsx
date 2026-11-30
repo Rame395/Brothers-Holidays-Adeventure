@@ -36,7 +36,7 @@ function SherpaPeaksIcon({ className }: { className: string }) {
       />
       <path
         d="M9.2 8.2V4.5m0 0 3.2 1.2L9.2 7"
-        stroke="#f05e25"
+        stroke="#3f6e15"
         strokeWidth={1.6}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -55,7 +55,7 @@ function AlpineSafetyIcon({ className }: { className: string }) {
     >
       <path
         d="M12 3 4.8 6.3v5.4c0 4.6 3.1 8.5 7.2 9.5 4.1-1 7.2-4.9 7.2-9.5V6.3L12 3Z"
-        fill="#f05e25"
+        fill="#3f6e15"
         fillOpacity="0.09"
         stroke="#1c1917"
         strokeWidth={1.6}
@@ -64,7 +64,7 @@ function AlpineSafetyIcon({ className }: { className: string }) {
       />
       <path
         d="M7.8 12.2h2.1l1.3-2.6 1.7 5 1.4-2.4h2.1"
-        stroke="#f05e25"
+        stroke="#3f6e15"
         strokeWidth={1.7}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -138,7 +138,7 @@ function TrailMapIcon({ className }: { className: string }) {
       />
       <path
         d="M6.8 14.5c1.8-2.8 3.5-4.5 5.6-3.2 1.8 1.1 3.3-.4 4.8-2.6"
-        stroke="#f05e25"
+        stroke="#3f6e15"
         strokeWidth={1.6}
         strokeLinecap="round"
       />
@@ -206,9 +206,9 @@ function SummitLeadIcon({ className }: { className: string }) {
       />
       <path
         d="m15 9-1.9 4.5L8.6 15l1.9-4.5L15 9Z"
-        fill="#f05e25"
+        fill="#3f6e15"
         fillOpacity="0.2"
-        stroke="#f05e25"
+        stroke="#3f6e15"
         strokeWidth={1.5}
         strokeLinejoin="round"
       />
@@ -272,16 +272,17 @@ export default function WhyChooseUs() {
     }
 
     let rafId = 0;
+    let inView = false;
 
     const updateWatermark = () => {
       rafId = 0;
       const section = sectionRef.current;
       const watermark = watermarkRef.current;
-      if (!section || !watermark) return;
+      if (!section || !watermark || !inView) return;
 
       const rect = section.getBoundingClientRect();
       const viewportH = window.innerHeight || 900;
-      if (rect.bottom < -120 || rect.top > viewportH + 120) return;
+      if (rect.bottom < -160 || rect.top > viewportH + 160) return;
 
       const progress = Math.min(
         Math.max((viewportH - rect.top) / (viewportH + rect.height), 0),
@@ -292,15 +293,29 @@ export default function WhyChooseUs() {
     };
 
     const onScroll = () => {
-      if (rafId) return;
+      if (!inView || rafId) return;
       rafId = window.requestAnimationFrame(updateWatermark);
     };
 
-    updateWatermark();
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        inView = entry?.isIntersecting ?? false;
+        if (inView) {
+          updateWatermark();
+        }
+      },
+      { rootMargin: "160px 0px 160px 0px", threshold: 0 }
+    );
+
+    const sectionEl = sectionRef.current;
+    if (sectionEl) {
+      observer.observe(sectionEl);
+    }
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll, { passive: true });
 
     return () => {
+      observer.disconnect();
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
@@ -317,7 +332,7 @@ export default function WhyChooseUs() {
       <div
         ref={watermarkRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 -bottom-5 z-0 select-none will-change-transform transition-transform duration-150 ease-out"
+        className="pointer-events-none absolute inset-x-0 -bottom-5 z-0 select-none md:will-change-transform"
       >
         <svg
           viewBox="0 0 1440 340"

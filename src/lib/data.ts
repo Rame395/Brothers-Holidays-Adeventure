@@ -487,33 +487,51 @@ export async function getRelatedTrips(
   cacheLife("hours");
   cacheTag("trips");
 
-  const orFilters: Array<Record<string, unknown>> = [];
-  if (region) orFilters.push({ region });
-  if (categories.length > 0) orFilters.push({ categories: { hasSome: categories } });
+  const includeRelations = {
+    itinerary: { orderBy: { dayOrder: "asc" as const } },
+    departures: {
+      where: { status: { not: "CANCELLED" as const } },
+      orderBy: { startDate: "asc" as const },
+    },
+    faqs: { orderBy: { sortOrder: "asc" as const } },
+    reviews: {
+      where: { isPublished: true },
+      orderBy: { createdAt: "desc" as const },
+    },
+  };
 
-  const rows = await prisma.trip.findMany({
+  const regionRows = region
+    ? await prisma.trip.findMany({
+        where: {
+          isPublished: true,
+          slug: { not: slug },
+          region,
+        },
+        take: limit,
+        orderBy: [{ isFeatured: "desc" }, { featuredOrder: "asc" }],
+        include: includeRelations,
+      })
+    : [];
+
+  if (regionRows.length >= limit || categories.length === 0) {
+    return regionRows.map(serializeTrip);
+  }
+
+  const excludedSlugs = [slug, ...regionRows.map((r) => r.slug)];
+  const remaining = limit - regionRows.length;
+
+  const categoryRows = await prisma.trip.findMany({
     where: {
       isPublished: true,
-      slug: { not: slug },
-      ...(orFilters.length > 0 ? { OR: orFilters } : {}),
+      slug: { notIn: excludedSlugs },
+      categories: { hasSome: categories },
     },
-    take: limit,
+    take: remaining,
     orderBy: [{ isFeatured: "desc" }, { featuredOrder: "asc" }],
-    include: {
-      itinerary: { orderBy: { dayOrder: "asc" } },
-      departures: {
-        where: { status: { not: "CANCELLED" } },
-        orderBy: { startDate: "asc" },
-      },
-      faqs: { orderBy: { sortOrder: "asc" } },
-      reviews: {
-        where: { isPublished: true },
-        orderBy: { createdAt: "desc" },
-      },
-    },
+    include: includeRelations,
   });
 
-  return rows.map(serializeTrip);
+  return [...regionRows, ...categoryRows].map(serializeTrip);
 }
 
 export async function getPublishedTrekRoutes(): Promise<TrekRouteDTO[]> {

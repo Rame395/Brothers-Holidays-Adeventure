@@ -156,7 +156,7 @@ export default function CustomerSignupClient() {
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
             placeholder="Pemba Sherpa"
-            className="w-full h-11 rounded-xl bg-[#faf9f7] border border-stone-200 px-4 text-sm text-[#1c1917] placeholder:text-stone-400 focus:bg-white focus:border-[#1c1917] focus:ring-2 focus:ring-[#f05e25]/20 focus:outline-none transition-all duration-200"
+            className="w-full h-11 rounded-xl bg-[#faf9f7] border border-stone-200 px-4 text-sm text-[#1c1917] placeholder:text-stone-400 focus:bg-white focus:border-[#3f6e15] focus:ring-2 focus:ring-[#3f6e15]/20 focus:outline-none transition-all duration-200"
           />
         </div>
 
@@ -175,7 +175,7 @@ export default function CustomerSignupClient() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@example.com"
-            className="w-full h-11 rounded-xl bg-[#faf9f7] border border-stone-200 px-4 text-sm text-[#1c1917] placeholder:text-stone-400 focus:bg-white focus:border-[#1c1917] focus:ring-2 focus:ring-[#f05e25]/20 focus:outline-none transition-all duration-200"
+            className="w-full h-11 rounded-xl bg-[#faf9f7] border border-stone-200 px-4 text-sm text-[#1c1917] placeholder:text-stone-400 focus:bg-white focus:border-[#3f6e15] focus:ring-2 focus:ring-[#3f6e15]/20 focus:outline-none transition-all duration-200"
           />
         </div>
 
@@ -194,7 +194,7 @@ export default function CustomerSignupClient() {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="+977 98..."
-              className="w-full h-10 rounded-xl bg-[#faf9f7] border border-stone-200 px-3 text-xs text-[#1c1917] placeholder:text-stone-400 focus:bg-white focus:border-[#1c1917] focus:ring-2 focus:ring-[#f05e25]/20 focus:outline-none transition-all duration-200"
+              className="w-full h-10 rounded-xl bg-[#faf9f7] border border-stone-200 px-3 text-xs text-[#1c1917] placeholder:text-stone-400 focus:bg-white focus:border-[#3f6e15] focus:ring-2 focus:ring-[#3f6e15]/20 focus:outline-none transition-all duration-200"
             />
           </div>
           <div className="space-y-1.5">
@@ -211,7 +211,7 @@ export default function CustomerSignupClient() {
               value={country}
               onChange={(e) => setCountry(e.target.value)}
               placeholder="Nepal / Australia / USA"
-              className="w-full h-10 rounded-xl bg-[#faf9f7] border border-stone-200 px-3 text-xs text-[#1c1917] placeholder:text-stone-400 focus:bg-white focus:border-[#1c1917] focus:ring-2 focus:ring-[#f05e25]/20 focus:outline-none transition-all duration-200"
+              className="w-full h-10 rounded-xl bg-[#faf9f7] border border-stone-200 px-3 text-xs text-[#1c1917] placeholder:text-stone-400 focus:bg-white focus:border-[#3f6e15] focus:ring-2 focus:ring-[#3f6e15]/20 focus:outline-none transition-all duration-200"
             />
           </div>
         </div>
@@ -233,7 +233,7 @@ export default function CustomerSignupClient() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Use a memorable 12+ character password"
-              className="w-full h-11 rounded-xl bg-[#faf9f7] border border-stone-200 px-4 pr-11 text-sm text-[#1c1917] placeholder:text-stone-400 focus:bg-white focus:border-[#1c1917] focus:ring-2 focus:ring-[#f05e25]/20 focus:outline-none transition-all duration-200"
+              className="w-full h-11 rounded-xl bg-[#faf9f7] border border-stone-200 px-4 pr-11 text-sm text-[#1c1917] placeholder:text-stone-400 focus:bg-white focus:border-[#3f6e15] focus:ring-2 focus:ring-[#3f6e15]/20 focus:outline-none transition-all duration-200"
             />
             <button
               type="button"
@@ -281,7 +281,7 @@ export default function CustomerSignupClient() {
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             placeholder="Repeat your password"
-            className="w-full h-11 rounded-xl bg-[#faf9f7] border border-stone-200 px-4 text-sm text-[#1c1917] placeholder:text-stone-400 focus:bg-white focus:border-[#1c1917] focus:ring-2 focus:ring-[#f05e25]/20 focus:outline-none transition-all duration-200"
+            className="w-full h-11 rounded-xl bg-[#faf9f7] border border-stone-200 px-4 text-sm text-[#1c1917] placeholder:text-stone-400 focus:bg-white focus:border-[#3f6e15] focus:ring-2 focus:ring-[#3f6e15]/20 focus:outline-none transition-all duration-200"
           />
         </div>
 
@@ -294,7 +294,7 @@ export default function CustomerSignupClient() {
         <button
           type="submit"
           disabled={submitting || !strength.meetsMinLength}
-          className="w-full h-12 flex items-center justify-center gap-2 rounded-xl bg-[#1c1917] hover:bg-[#f05e25] text-white text-xs font-semibold uppercase tracking-[0.16em] transition-all duration-200 shadow-md shadow-stone-900/10 hover:shadow-[#f05e25]/20 disabled:opacity-60 cursor-pointer active:scale-[0.99]"
+          className="w-full h-12 flex items-center justify-center gap-2 rounded-xl bg-[#3f6e15] hover:bg-[#315710] text-white text-xs font-semibold uppercase tracking-[0.16em] transition-all duration-200 shadow-md shadow-[#3f6e15]/15 hover:shadow-[#3f6e15]/25 disabled:opacity-60 cursor-pointer active:scale-[0.99]"
         >
           <UserPlus className="h-4 w-4" />
           <span>{submitting ? "Creating Account..." : "Create Traveler Account"}</span>

@@ -585,7 +585,7 @@ export default function AdminTaxonomyClient({
 
                   {/* SEO Meta Fields */}
                   <div className="rounded-xl border border-slate-200 bg-[#f8fafc] p-4 space-y-3">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#f05e25]">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#3f6e15]">
                       Region SEO Metadata
                     </p>
 
@@ -603,7 +603,7 @@ export default function AdminTaxonomyClient({
                             focusKeyword: e.target.value,
                           }))
                         }
-                        className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-[#1c1917] placeholder:text-slate-400 focus:border-[#f05e25] focus:outline-none focus:ring-2 focus:ring-[#f05e25]/15"
+                        className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-[#1c1917] placeholder:text-slate-400 focus:border-[#3f6e15] focus:outline-none focus:ring-2 focus:ring-[#3f6e15]/15"
                       />
                     </div>
 
@@ -627,7 +627,7 @@ export default function AdminTaxonomyClient({
                             metaTitle: e.target.value,
                           }))
                         }
-                        className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-[#1c1917] placeholder:text-slate-400 focus:border-[#f05e25] focus:outline-none focus:ring-2 focus:ring-[#f05e25]/15"
+                        className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-[#1c1917] placeholder:text-slate-400 focus:border-[#3f6e15] focus:outline-none focus:ring-2 focus:ring-[#3f6e15]/15"
                       />
                     </div>
 
@@ -651,7 +651,7 @@ export default function AdminTaxonomyClient({
                             metaDescription: e.target.value,
                           }))
                         }
-                        className="w-full resize-none rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-[#1c1917] placeholder:text-slate-400 focus:border-[#f05e25] focus:outline-none focus:ring-2 focus:ring-[#f05e25]/15"
+                        className="w-full resize-none rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-[#1c1917] placeholder:text-slate-400 focus:border-[#3f6e15] focus:outline-none focus:ring-2 focus:ring-[#3f6e15]/15"
                       />
                     </div>
                   </div>
@@ -708,7 +708,7 @@ export default function AdminTaxonomyClient({
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <label className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-700">
-                    <span className="h-2 w-2 rounded-full bg-[#f05e25]" />
+                    <span className="h-2 w-2 rounded-full bg-[#3f6e15]" />
                     <span>Region Guide Content (Displayed Below Trip Cards)</span>
                   </label>
                   <span className="text-xs text-slate-500">
@@ -738,7 +738,7 @@ export default function AdminTaxonomyClient({
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#f05e25] hover:bg-[#d94e18] px-6 py-3 text-sm font-semibold text-white disabled:opacity-60 cursor-pointer transition-colors shadow-xs"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#3f6e15] hover:bg-[#315710] px-6 py-3 text-sm font-semibold text-white disabled:opacity-60 cursor-pointer transition-colors shadow-xs"
                 >
                   {form.id ? (
                     <Check className="h-4 w-4" />
@@ -915,7 +915,7 @@ export default function AdminTaxonomyClient({
               <button
                 type="submit"
                 disabled={saving}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#f05e25] hover:bg-[#d94e18] px-4 py-3 text-sm font-semibold text-white disabled:opacity-60 cursor-pointer transition-colors shadow-xs"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#3f6e15] hover:bg-[#315710] px-4 py-3 text-sm font-semibold text-white disabled:opacity-60 cursor-pointer transition-colors shadow-xs"
               >
                 {form.id ? (
                   <Check className="h-4 w-4" />
@@ -1142,7 +1142,7 @@ export default function AdminTaxonomyClient({
                       : seoAnalysis.score >= 60
                       ? "border-amber-200 bg-amber-50 text-amber-800"
                       : seoAnalysis.score >= 35
-                      ? "border-orange-200 bg-orange-50 text-[#d94e18]"
+                      ? "border-amber-300 bg-amber-100/80 text-amber-900"
                       : "border-rose-200 bg-rose-50 text-rose-700";
 
                     return (

@@ -149,8 +149,8 @@ export default function AdminCompanyClient({
           label: "Needs More Social Signals",
         }
       : {
-          badge: "border-orange-200 bg-orange-50 text-[#d94e18]",
-          bar: "bg-[#f05e25]",
+          badge: "border-rose-200 bg-rose-50 text-rose-700",
+          bar: "bg-rose-500",
           label: "Incomplete Local SEO Profile",
         };
 
@@ -328,7 +328,7 @@ export default function AdminCompanyClient({
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#f05e25] hover:bg-[#d94e18] disabled:opacity-60 px-5 py-2 text-xs font-bold uppercase tracking-wider text-white shadow-xs transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#3f6e15] hover:bg-[#315710] disabled:opacity-60 px-5 py-2 text-xs font-bold uppercase tracking-wider text-white shadow-xs transition-colors cursor-pointer"
               >
                 <Save className="h-3.5 w-3.5" />
                 <span>{saving ? "Saving..." : "Save All Changes"}</span>
@@ -413,7 +413,7 @@ export default function AdminCompanyClient({
         {/* Section 2: Head Office & Direct Contact */}
         <section className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-7 shadow-xs space-y-5">
           <div className="flex items-center gap-2.5 border-b border-slate-100 pb-4">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#f05e25]/10 text-[#f05e25]">
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#3f6e15]/10 text-[#3f6e15]">
               <MapPin className="h-4.5 w-4.5" />
             </span>
             <div>
@@ -700,7 +700,7 @@ export default function AdminCompanyClient({
             <div className="md:col-span-2 rounded-xl border border-slate-200 bg-[#f8fafc] p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <Megaphone className="h-4 w-4 text-[#f05e25]" />
+                  <Megaphone className="h-4 w-4 text-[#3f6e15]" />
                   <span className="text-xs font-bold uppercase tracking-wider text-[#1c1917]">
                     Optional Site-wide Announcement Notice
                   </span>

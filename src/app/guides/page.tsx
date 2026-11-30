@@ -24,7 +24,7 @@ export default async function GuidesIndexPage() {
     <div className="min-h-screen bg-[#faf9f7] text-[#111827] py-10 px-4 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl space-y-10">
         <div className="text-center max-w-2xl mx-auto space-y-3">
-          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#f05e25]">
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#3f6e15]">
             Trail Encyclopaedia
           </p>
           <h1 className="font-heading text-3xl sm:text-5xl font-bold text-[#3f6e15] tracking-tight">
@@ -43,7 +43,7 @@ export default async function GuidesIndexPage() {
             </p>
             <Link
               href="/destinations"
-              className="inline-flex items-center gap-2 rounded-full bg-[#f05e25] hover:bg-[#d94e18] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition-colors"
+              className="inline-flex items-center gap-2 rounded-full bg-[#3f6e15] hover:bg-[#315710] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition-colors"
             >
               <span>Browse All Treks</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -68,7 +68,7 @@ export default async function GuidesIndexPage() {
                   </div>
                   <div className="p-5 space-y-2.5">
                     <span className="inline-flex items-center gap-1 rounded-full bg-[#3f6e15]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#3f6e15]">
-                      <MapPin className="h-3 w-3 text-[#f05e25]" />
+                      <MapPin className="h-3 w-3 text-[#3f6e15]" />
                       <span>{g.location}</span>
                     </span>
                     <h2 className="font-heading text-xl font-bold text-[#111827] group-hover:text-[#3f6e15] transition-colors leading-snug">
@@ -81,7 +81,7 @@ export default async function GuidesIndexPage() {
                     )}
                   </div>
                 </div>
-                <div className="px-5 pb-5 pt-2 flex items-center gap-1 text-xs font-bold text-[#f05e25]">
+                <div className="px-5 pb-5 pt-2 flex items-center gap-1 text-xs font-bold text-[#3f6e15]">
                   <span>Read Full Guide</span>
                   <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
                 </div>

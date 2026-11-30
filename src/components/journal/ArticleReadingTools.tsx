@@ -44,7 +44,7 @@ export function ArticleReadingProgress() {
       className="fixed top-0 left-0 right-0 z-50 h-[3px] pointer-events-none bg-transparent"
     >
       <div
-        className="h-full w-full origin-left bg-gradient-to-r from-[#3f6e15] via-[#558b1f] to-[#f05e25] transition-transform duration-75 ease-out"
+        className="h-full w-full origin-left bg-gradient-to-r from-[#3f6e15] via-[#558b1f] to-[#8bc34a] transition-transform duration-75 ease-out"
         style={{ transform: `scaleX(${progress})` }}
       />
     </div>

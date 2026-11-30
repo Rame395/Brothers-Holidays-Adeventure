@@ -211,7 +211,7 @@ export default function Footer({ settings }: { settings?: SiteSettingDTO }) {
             {/* Col 2: Kathmandu Office */}
             <div className="lg:col-span-3 lg:border-l lg:border-white/10 lg:pl-7 space-y-2.5">
               <div className="flex items-center gap-2 text-white">
-                <MapPin className="w-4 h-4 text-[#ff8a50]" aria-hidden="true" />
+                <MapPin className="w-4 h-4 text-[#a3cf75]" aria-hidden="true" />
                 <h4 className="text-xs font-bold uppercase tracking-[0.16em]">
                   Kathmandu Office
                 </h4>
@@ -223,7 +223,7 @@ export default function Footer({ settings }: { settings?: SiteSettingDTO }) {
                 <p className="tabular-nums">
                   <a
                     href={`tel:${contactPhone.replace(/[^+\d]/g, "")}`}
-                    className="inline-flex items-center gap-2 hover:text-[#ff8a50] transition-colors"
+                    className="inline-flex items-center gap-2 hover:text-[#a3cf75] transition-colors"
                   >
                     <Phone className="w-3.5 h-3.5 text-[#34E0A1]" aria-hidden="true" />
                     <span>{contactPhone}</span>
@@ -232,7 +232,7 @@ export default function Footer({ settings }: { settings?: SiteSettingDTO }) {
                 <p>
                   <a
                     href={`mailto:${contactEmail}`}
-                    className="inline-flex items-center gap-2 hover:text-[#ff8a50] transition-colors"
+                    className="inline-flex items-center gap-2 hover:text-[#a3cf75] transition-colors"
                   >
                     <Mail className="w-3.5 h-3.5 text-[#34E0A1]" aria-hidden="true" />
                     <span>{contactEmail}</span>
@@ -278,7 +278,7 @@ export default function Footer({ settings }: { settings?: SiteSettingDTO }) {
                       href={trek.href}
                       className="group inline-flex items-center gap-1.5 hover:text-white transition-colors"
                     >
-                      <span className="h-1 w-1 rounded-full bg-[#ff8a50] opacity-0 group-hover:opacity-100 transition-opacity" />
+                      <span className="h-1 w-1 rounded-full bg-[#a3cf75] opacity-0 group-hover:opacity-100 transition-opacity" />
                       <span className="transition-transform duration-200 group-hover:translate-x-0.5">
                         {trek.name}
                       </span>
@@ -342,7 +342,7 @@ export default function Footer({ settings }: { settings?: SiteSettingDTO }) {
               type="button"
               onClick={scrollToTop}
               aria-label="Back to top"
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/5 hover:bg-[#f05e25] hover:border-[#f05e25] text-white px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/5 hover:bg-[#3f6e15] hover:border-[#3f6e15] text-white px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider transition-all cursor-pointer"
             >
               <span>Top</span>
               <ArrowUp className="w-3 h-3" aria-hidden="true" />

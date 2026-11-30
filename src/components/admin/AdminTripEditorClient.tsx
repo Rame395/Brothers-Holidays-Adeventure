@@ -51,8 +51,10 @@ import {
   DEFAULT_INCLUDE_GROUPS_TEMPLATE,
   HERO_IMAGE_PRESETS,
   KNOW_BEFORE_YOU_GO_PRESETS,
+  WHY_CHOOSE_PRESET,
   slugifyClient,
 } from "@/lib/admin-presets";
+import { detectEssentialTopic } from "@/lib/trip-seo-sections";
 import AdminShell, { type AdminIdentityDTO } from "./AdminShell";
 
 export type EditorTabKey =
@@ -585,7 +587,7 @@ function ChecklistBuilder({
       : accentColor === "rose"
       ? "text-rose-700"
       : accentColor === "orange"
-      ? "text-[#f05e25]"
+      ? "text-[#3f6e15]"
       : "text-[#3f6e15]";
 
   return (
@@ -603,7 +605,7 @@ function ChecklistBuilder({
             onClick={loadTemplate}
             className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-[#f8fafc] px-3.5 py-2 text-xs font-semibold text-[#3f6e15] hover:border-[#3f6e15] hover:bg-sky-50 cursor-pointer transition-colors"
           >
-            <Sparkles className="h-3.5 w-3.5 text-[#f05e25]" />
+            <Sparkles className="h-3.5 w-3.5 text-[#3f6e15]" />
             <span>{templateLabel ?? "Load Template"}</span>
           </button>
         )}
@@ -686,7 +688,7 @@ function ChecklistBuilder({
           <button
             type="button"
             onClick={addItem}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#f05e25] hover:bg-[#d94e18] px-4 py-2.5 text-sm font-semibold text-white cursor-pointer transition-colors shrink-0 shadow-xs"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#3f6e15] hover:bg-[#315710] px-4 py-2.5 text-sm font-semibold text-white cursor-pointer transition-colors shrink-0 shadow-xs"
           >
             <Plus className="h-4 w-4" />
             <span>Add</span>
@@ -795,7 +797,7 @@ function ServiceGroupBuilder({
               onClick={loadTemplate}
               className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-[#f8fafc] px-3.5 py-2 text-xs font-semibold text-[#3f6e15] hover:border-[#3f6e15] hover:bg-sky-50 cursor-pointer transition-colors"
             >
-              <Sparkles className="h-3.5 w-3.5 text-[#f05e25]" />
+              <Sparkles className="h-3.5 w-3.5 text-[#3f6e15]" />
               <span>{templateLabel}</span>
             </button>
             <button
@@ -1038,7 +1040,7 @@ function ImageUploadZone({
           disabled
             ? "border-slate-200 bg-slate-50 opacity-60 cursor-not-allowed"
             : dragging
-            ? "border-[#f05e25] bg-orange-50/50 cursor-pointer"
+            ? "border-[#3f6e15] bg-[#e9f5dc]/45 cursor-pointer"
             : "border-slate-300 bg-[#f8fafc] hover:border-[#3f6e15] hover:bg-sky-50/40 cursor-pointer"
         }`}
       >
@@ -1052,7 +1054,7 @@ function ImageUploadZone({
           className="hidden"
         />
         {uploading ? (
-          <Loader2 className="h-6 w-6 animate-spin text-[#f05e25]" />
+          <Loader2 className="h-6 w-6 animate-spin text-[#3f6e15]" />
         ) : (
           <UploadCloud className="h-6 w-6 text-[#3f6e15]" />
         )}
@@ -1676,6 +1678,66 @@ export default function AdminTripEditorClient({
     }));
   }
 
+  function applyIdealSeoTemplate() {
+    let addedCount = 0;
+    setForm((prev) => {
+      const nextSections = [...prev.customSections];
+      const now = Date.now();
+
+      const hasWhyChoose = nextSections.some(
+        (s) => s.placement === "overview" && /why\s+choose/i.test(s.title)
+      );
+      if (!hasWhyChoose) {
+        nextSections.unshift({
+          id: `sec-${now}-why-choose`,
+          title: WHY_CHOOSE_PRESET.title,
+          content: WHY_CHOOSE_PRESET.content,
+          style: WHY_CHOOSE_PRESET.style,
+          placement: WHY_CHOOSE_PRESET.placement,
+        });
+        addedCount += 1;
+      }
+
+      const existingTopics = new Set(
+        nextSections
+          .filter((s) => s.placement === "know_before_you_go")
+          .map((s) => detectEssentialTopic(s.title))
+          .filter((k) => k !== "custom")
+      );
+
+      KNOW_BEFORE_YOU_GO_PRESETS.forEach((preset, idx) => {
+        if (!existingTopics.has(preset.topicKey)) {
+          nextSections.push({
+            id: `sec-${now}-${idx}-${preset.topicKey}`,
+            title: preset.title,
+            content: preset.content,
+            style: "article",
+            placement: "know_before_you_go",
+          });
+          addedCount += 1;
+        }
+      });
+
+      const nextGear =
+        prev.gearList.length === 0 ? [...DEFAULT_GEAR_TEMPLATE] : prev.gearList;
+      if (prev.gearList.length === 0) addedCount += 1;
+
+      return {
+        ...prev,
+        customSections: nextSections,
+        gearList: nextGear,
+      };
+    });
+
+    setStatusMsg({
+      type: "ok",
+      text:
+        addedCount > 0
+          ? "Loaded missing 24-section SEO template blocks (Why Choose, 8 Essential Guides, and Gear List). Review & click Save."
+          : "All 24-section SEO template guides and gear checklist items are already present.",
+    });
+  }
+
   const tabs: {
     key: EditorTabKey;
     label: string;
@@ -1788,7 +1850,7 @@ export default function AdminTripEditorClient({
                 type="button"
                 disabled={saving}
                 onClick={() => void saveTrip(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#f05e25] hover:bg-[#d94e18] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60 cursor-pointer shadow-xs"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#3f6e15] hover:bg-[#315710] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60 cursor-pointer shadow-xs"
               >
                 {saving ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -1933,7 +1995,7 @@ export default function AdminTripEditorClient({
                       setQuickCatOpen((v) => !v);
                       setQuickCatError(null);
                     }}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[#f05e25]/40 bg-orange-50 px-3 py-1.5 text-xs font-semibold text-[#f05e25] hover:bg-orange-100 cursor-pointer transition-colors"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#3f6e15]/35 bg-[#e9f5dc]/60 px-3 py-1.5 text-xs font-semibold text-[#315710] hover:bg-[#e9f5dc] cursor-pointer transition-colors"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     <span>
@@ -1974,7 +2036,7 @@ export default function AdminTripEditorClient({
                       type="button"
                       disabled={quickCatSaving}
                       onClick={() => void handleQuickCreateCategory()}
-                      className="inline-flex items-center gap-1 rounded-xl bg-[#f05e25] hover:bg-[#d94e18] px-3.5 py-2 text-xs font-semibold text-white disabled:opacity-60 cursor-pointer transition-colors"
+                      className="inline-flex items-center gap-1 rounded-xl bg-[#3f6e15] hover:bg-[#315710] px-3.5 py-2 text-xs font-semibold text-white disabled:opacity-60 cursor-pointer transition-colors"
                     >
                       <Check className="h-3.5 w-3.5" />
                       <span>{quickCatSaving ? "Adding..." : "Add"}</span>
@@ -2229,7 +2291,7 @@ export default function AdminTripEditorClient({
                       isFeatured: e.target.checked,
                     }))
                   }
-                  className="h-4 w-4 accent-[#f05e25]"
+                  className="h-4 w-4 accent-[#3f6e15]"
                 />
                 <span>Feature on Homepage</span>
               </label>
@@ -2512,7 +2574,7 @@ export default function AdminTripEditorClient({
                         <p className="text-sm font-semibold text-[#1c1917]">
                           {place.name}
                           {place.elevation !== null && (
-                            <span className="ml-1.5 text-xs font-medium text-[#f05e25]">
+                            <span className="ml-1.5 text-xs font-medium text-[#3f6e15]">
                               ({place.elevation}m)
                             </span>
                           )}
@@ -2568,7 +2630,7 @@ export default function AdminTripEditorClient({
                   alt="Cover preview"
                   className="h-full w-full object-cover"
                 />
-                <span className="absolute left-2.5 top-2.5 rounded-full bg-[#f05e25] px-2.5 py-0.5 text-[11px] font-bold uppercase text-white shadow-xs">
+                <span className="absolute left-2.5 top-2.5 rounded-full bg-[#3f6e15] px-2.5 py-0.5 text-[11px] font-bold uppercase text-white shadow-xs">
                   Active Cover
                 </span>
               </div>
@@ -2697,7 +2759,7 @@ export default function AdminTripEditorClient({
                   <div
                     key={`${photoUrl}-${idx}`}
                     className={`rounded-xl border overflow-hidden bg-[#f8fafc] ${
-                      isCover ? "border-[#f05e25] ring-2 ring-[#f05e25]/20" : "border-slate-200"
+                      isCover ? "border-[#3f6e15] ring-2 ring-[#3f6e15]/20" : "border-slate-200"
                     }`}
                   >
                     <div className="relative aspect-[4/3] bg-slate-100">
@@ -2710,7 +2772,7 @@ export default function AdminTripEditorClient({
                       <span
                         className={`absolute left-2 top-2 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                           isCover
-                            ? "bg-[#f05e25] text-white"
+                            ? "bg-[#3f6e15] text-white"
                             : "bg-slate-900/75 text-white"
                         }`}
                       >
@@ -2885,7 +2947,7 @@ export default function AdminTripEditorClient({
               <button
                 type="button"
                 onClick={addItineraryDay}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#f05e25] hover:bg-[#d94e18] px-4 py-2 text-sm font-semibold text-white cursor-pointer shadow-xs"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#3f6e15] hover:bg-[#315710] px-4 py-2 text-sm font-semibold text-white cursor-pointer shadow-xs"
               >
                 <Plus className="h-4 w-4" />
                 <span>Add Day</span>
@@ -2934,7 +2996,7 @@ export default function AdminTripEditorClient({
                       <span className="text-sm font-semibold text-[#1c1917] truncate">
                         {day.title || "(Untitled stage)"}
                       </span>
-                      <span className="font-mono text-xs font-semibold text-[#f05e25] shrink-0">
+                      <span className="font-mono text-xs font-semibold text-[#3f6e15] shrink-0">
                         {day.altitude || "0"}m
                       </span>
                       {isOpen ? (
@@ -3544,7 +3606,7 @@ export default function AdminTripEditorClient({
                     }}
                     className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-[#f8fafc] px-3.5 py-2 text-xs font-semibold text-[#3f6e15] hover:border-[#3f6e15] hover:bg-sky-50 cursor-pointer transition-colors"
                   >
-                    <Sparkles className="h-3.5 w-3.5 text-[#f05e25]" />
+                    <Sparkles className="h-3.5 w-3.5 text-[#3f6e15]" />
                     <span>Generate Standard Tiers</span>
                   </button>
                   <button
@@ -3717,7 +3779,7 @@ export default function AdminTripEditorClient({
                       ],
                     }))
                   }
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#f05e25] hover:bg-[#d94e18] px-4 py-2 text-sm font-semibold text-white cursor-pointer shadow-xs"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#3f6e15] hover:bg-[#315710] px-4 py-2 text-sm font-semibold text-white cursor-pointer shadow-xs"
                 >
                   <Plus className="h-4 w-4" />
                   <span>Add Departure Date</span>
@@ -3916,21 +3978,31 @@ export default function AdminTripEditorClient({
                 </p>
               </div>
               {canWrite && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    addCustomSectionItem({
-                      title: "",
-                      content: "",
-                      style: "article",
-                      placement: "know_before_you_go",
-                    })
-                  }
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#3f6e15] hover:bg-[#315710] px-3.5 py-2 text-xs font-semibold text-white cursor-pointer"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  <span>Add Topic</span>
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={applyIdealSeoTemplate}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#3f6e15]/35 bg-[#3f6e15]/10 hover:bg-[#3f6e15] px-3.5 py-2 text-xs font-semibold text-[#3f6e15] hover:text-white cursor-pointer transition-colors"
+                  >
+                    <Sparkles className="h-3.5 w-3.5" />
+                    <span>Load 24-Section SEO Template</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      addCustomSectionItem({
+                        title: "",
+                        content: "",
+                        style: "article",
+                        placement: "know_before_you_go",
+                      })
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#3f6e15] hover:bg-[#315710] px-3.5 py-2 text-xs font-semibold text-white cursor-pointer"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>Add Topic</span>
+                  </button>
+                </div>
               )}
             </div>
 
@@ -4090,6 +4162,7 @@ export default function AdminTripEditorClient({
                 </span>
                 {(
                   [
+                    WHY_CHOOSE_PRESET,
                     {
                       label: "Lukla Flight Info",
                       title: "Lukla Flight Information",
@@ -4233,8 +4306,8 @@ export default function AdminTripEditorClient({
                           }
                           className={INPUT_CLS}
                         >
-                          <option value="callout">Blue Info Callout</option>
-                          <option value="note">Important Note (Orange Accent)</option>
+                          <option value="callout">Info Callout</option>
+                          <option value="note">Important Note (Forest Accent)</option>
                           <option value="warning">Safety Warning (Amber)</option>
                           <option value="article">Full Article Card</option>
                         </select>
@@ -4328,7 +4401,7 @@ export default function AdminTripEditorClient({
                   }
                   className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-[#f8fafc] px-3.5 py-2 text-xs font-semibold text-[#3f6e15] hover:border-[#3f6e15] hover:bg-sky-50 cursor-pointer"
                 >
-                  <Sparkles className="h-3.5 w-3.5 text-[#f05e25]" />
+                  <Sparkles className="h-3.5 w-3.5 text-[#3f6e15]" />
                   <span>Load Common Trek FAQs</span>
                 </button>
                 <button
@@ -4339,7 +4412,7 @@ export default function AdminTripEditorClient({
                       faqs: [...prev.faqs, { question: "", answer: "" }],
                     }))
                   }
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#f05e25] hover:bg-[#d94e18] px-4 py-2 text-sm font-semibold text-white cursor-pointer shadow-xs"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#3f6e15] hover:bg-[#315710] px-4 py-2 text-sm font-semibold text-white cursor-pointer shadow-xs"
                 >
                   <Plus className="h-4 w-4" />
                   <span>Add FAQ</span>
@@ -4478,7 +4551,7 @@ export default function AdminTripEditorClient({
                     ],
                   }))
                 }
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#f05e25] hover:bg-[#d94e18] px-4 py-2 text-sm font-semibold text-white cursor-pointer shadow-xs"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#3f6e15] hover:bg-[#315710] px-4 py-2 text-sm font-semibold text-white cursor-pointer shadow-xs"
               >
                 <Plus className="h-4 w-4" />
                 <span>Add Review</span>

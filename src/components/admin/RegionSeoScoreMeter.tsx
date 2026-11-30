@@ -51,8 +51,8 @@ export default function RegionSeoScoreMeter({
         }
       : analysis.score >= 35
       ? {
-          stroke: "#f05e25",
-          badge: "bg-orange-50 text-[#d94e18] border-orange-200",
+          stroke: "#b45309",
+          badge: "bg-amber-100/80 text-amber-900 border-amber-300",
         }
       : {
           stroke: "#e11d48",
@@ -159,7 +159,7 @@ export default function RegionSeoScoreMeter({
       {/* Google SERP Preview */}
       <div className="rounded-xl border border-slate-200 bg-[#f8fafc] p-3.5 space-y-1">
         <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-          <Search className="h-3 w-3 text-[#f05e25]" />
+          <Search className="h-3 w-3 text-[#3f6e15]" />
           <span>Google Search Preview</span>
         </div>
         <div className="flex items-center gap-1.5 text-[11px] text-emerald-700 truncate">

@@ -9,7 +9,7 @@ import { mulberry32, ridged, smoothstep, valueNoise } from "./terrain";
 
 /* ---------- camera & world constants ---------- */
 const CAM_START = new THREE.Vector3(0, 2.6, 16);
-const FLY_DISTANCE = 34;
+const FLY_DISTANCE = 44;
 const MOUSE_SHIFT_X = 2.4;
 const MOUSE_SHIFT_Y = 0.9;
 const MOUSE_DAMP = 2.2;
@@ -149,6 +149,25 @@ function sampleFrontField(field: RidgeField, x: number, lz: number) {
   return { h, y: baseY + h };
 }
 
+function sampleMinFootprintY(
+  field: RidgeField,
+  cx: number,
+  czWorld: number,
+  halfW: number,
+  halfD: number
+) {
+  const cz = czWorld - FRONT_RIDGE_SPEC.z;
+  const centerY = sampleFrontField(field, cx, cz).y;
+  const minY = Math.min(
+    centerY,
+    sampleFrontField(field, cx - halfW, cz - halfD).y,
+    sampleFrontField(field, cx + halfW, cz - halfD).y,
+    sampleFrontField(field, cx - halfW, cz + halfD).y,
+    sampleFrontField(field, cx + halfW, cz + halfD).y
+  );
+  return { centerY, minY };
+}
+
 /* ---------- geometry merging helpers to slash draw calls ---------- */
 function mergeGeometries(
   geos: THREE.BufferGeometry[],
@@ -252,8 +271,8 @@ function mergeColoredGeometries(
 }
 
 /* ---------- procedural micro-detail terrain & wire-mesh textures ---------- */
-function makeTerrainDetailTextures(withBump: boolean) {
-  const size = 128;
+function makeTerrainDetailTextures(withBump: boolean, compact = false) {
+  const size = compact ? 64 : 128;
   const colorCanvas = document.createElement("canvas");
   colorCanvas.width = size;
   colorCanvas.height = size;
@@ -278,10 +297,11 @@ function makeTerrainDetailTextures(withBump: boolean) {
   const rand = mulberry32(417);
 
   // Broad rock/moss mottling
-  for (let i = 0; i < 40; i++) {
+  const mottleCount = compact ? 18 : 40;
+  for (let i = 0; i < mottleCount; i++) {
     const x = rand() * size;
     const y = rand() * size;
-    const r = 2 + rand() * 7;
+    const r = (compact ? 1.5 : 2) + rand() * (compact ? 4 : 7);
     const shade = Math.round(205 + rand() * 48);
     cCtx.fillStyle = `rgba(${shade}, ${shade}, ${Math.max(198, shade - 2)}, 0.24)`;
     cCtx.beginPath();
@@ -302,7 +322,8 @@ function makeTerrainDetailTextures(withBump: boolean) {
   if (bCtx) {
     bCtx.strokeStyle = "rgba(18, 20, 24, 0.72)";
   }
-  for (let i = 0; i < 28; i++) {
+  const creviceCount = compact ? 12 : 28;
+  for (let i = 0; i < creviceCount; i++) {
     let cx = rand() * size;
     let cy = rand() * size;
     cCtx.lineWidth = 0.7 + rand() * 0.9;
@@ -324,7 +345,8 @@ function makeTerrainDetailTextures(withBump: boolean) {
     if (bCtx) bCtx.stroke();
   }
 
-  for (let i = 0; i < 220; i++) {
+  const speckCount = compact ? 80 : 220;
+  for (let i = 0; i < speckCount; i++) {
     const x = rand() * size;
     const y = rand() * size;
     const w = 1.0 + rand() * 1.8;
@@ -586,12 +608,12 @@ function HillsideDetails({
   }, []);
   const foliageGeo = useMemo(() => buildPineFoliageGeometry(), []);
 
-  const maxBoulders = compact ? 24 : 85;
-  const maxScrubs = compact ? 28 : 100;
-  const maxPines = compact ? 20 : 55;
-  const maxBoulderAttempts = compact ? 250 : 700;
-  const maxScrubAttempts = compact ? 300 : 800;
-  const maxPineAttempts = compact ? 250 : 700;
+  const maxBoulders = compact ? 24 : 45;
+  const maxScrubs = compact ? 28 : 50;
+  const maxPines = compact ? 20 : 32;
+  const maxBoulderAttempts = compact ? 250 : 400;
+  const maxScrubAttempts = compact ? 300 : 450;
+  const maxPineAttempts = compact ? 250 : 400;
 
   const { boulders, scrubs, pines } = useMemo(() => {
     const rand = mulberry32(2028);
@@ -942,9 +964,9 @@ function SuspensionBridge({
   const towerHeight = 2.85;
   const cableSag = 1.72;
   const deckSag = 0.34;
-  const plankCount = compact ? 24 : 36;
-  const hangerPairs = compact ? 10 : 16;
-  const flagCount = compact ? 26 : 48;
+  const plankCount = compact ? 24 : 26;
+  const hangerPairs = compact ? 10 : 12;
+  const flagCount = compact ? 26 : 32;
 
   const flagMatRef = useRef<THREE.ShaderMaterial>(null);
   const deckRef = useRef<THREE.InstancedMesh>(null);
@@ -957,9 +979,7 @@ function SuspensionBridge({
   );
 
   const {
-    steelGeo,
-    stoneGeo,
-    cableGeo,
+    staticBridgeGeo,
     meshSideGeo,
     deckData,
     hangerData,
@@ -988,6 +1008,13 @@ function SuspensionBridge({
 
     const zOffsets = [-deckHalfW, deckHalfW];
 
+    const leftAnchorX = -halfSpan - 4.4;
+    const rightAnchorX = halfSpan + 4.4;
+    const leftAnchorFootprint = sampleMinFootprintY(frontField, leftAnchorX, bridgeZ, 0.55, 0.72);
+    const rightAnchorFootprint = sampleMinFootprintY(frontField, rightAnchorX, bridgeZ, 0.55, 0.72);
+    const leftAnchorY = leftAnchorFootprint.centerY - 0.08;
+    const rightAnchorY = rightAnchorFootprint.centerY - 0.08;
+
     const cableParts: THREE.BufferGeometry[] = [];
     const meshSides: THREE.BufferGeometry[] = [];
     const steelParts: THREE.BufferGeometry[] = [];
@@ -1007,7 +1034,7 @@ function SuspensionBridge({
       const railPts: THREE.Vector3[] = [];
       const lowerCurbPts: THREE.Vector3[] = [];
 
-      const steps = compact ? 18 : 26;
+      const steps = compact ? 18 : 20;
       for (let i = 0; i <= steps; i++) {
         const t = i / steps;
         const x = -halfSpan + t * (halfSpan * 2);
@@ -1017,10 +1044,11 @@ function SuspensionBridge({
         lowerCurbPts.push(new THREE.Vector3(x, baseDeckY + 0.05 - deckSag * sag, zPos));
       }
 
+      const radialSegs = compact ? 3 : 4;
       cableParts.push(
-        new THREE.TubeGeometry(new THREE.CatmullRomCurve3(mainPts), compact ? 16 : 24, 0.038, compact ? 4 : 5, false),
-        new THREE.TubeGeometry(new THREE.CatmullRomCurve3(railPts), compact ? 14 : 20, 0.02, 4, false),
-        new THREE.TubeGeometry(new THREE.CatmullRomCurve3(lowerCurbPts), compact ? 14 : 20, 0.022, 4, false)
+        new THREE.TubeGeometry(new THREE.CatmullRomCurve3(mainPts), compact ? 12 : 20, 0.038, radialSegs, false),
+        new THREE.TubeGeometry(new THREE.CatmullRomCurve3(railPts), compact ? 10 : 16, 0.02, radialSegs, false),
+        new THREE.TubeGeometry(new THREE.CatmullRomCurve3(lowerCurbPts), compact ? 10 : 16, 0.022, radialSegs, false)
       );
 
       if (!compact) {
@@ -1029,11 +1057,7 @@ function SuspensionBridge({
         );
       }
 
-      // Anchor back-stays embedded into stone hill shoulders
-      const leftAnchorX = -halfSpan - 4.4;
-      const leftAnchorY =
-        sampleFrontField(frontField, leftAnchorX, bridgeZ - FRONT_RIDGE_SPEC.z).y -
-        0.15;
+      // Anchor back-stays embedded into grounded concrete anchor blocks
       cableParts.push(
         new THREE.TubeGeometry(
           new THREE.CatmullRomCurve3([
@@ -1042,15 +1066,11 @@ function SuspensionBridge({
           ]),
           6,
           0.032,
-          4,
+          radialSegs,
           false
         )
       );
 
-      const rightAnchorX = halfSpan + 4.4;
-      const rightAnchorY =
-        sampleFrontField(frontField, rightAnchorX, bridgeZ - FRONT_RIDGE_SPEC.z).y -
-        0.15;
       cableParts.push(
         new THREE.TubeGeometry(
           new THREE.CatmullRomCurve3([
@@ -1059,7 +1079,7 @@ function SuspensionBridge({
           ]),
           6,
           0.032,
-          4,
+          radialSegs,
           false
         )
       );
@@ -1150,11 +1170,51 @@ function SuspensionBridge({
       );
     }
 
-    // Stone-masonry pier abutments
-    const lStone = new THREE.BoxGeometry(1.45, 1.5, 1.55);
-    lStone.translate(-halfSpan - 0.4, baseDeckY - 0.6, bridgeZ);
-    const rStone = new THREE.BoxGeometry(1.45, 1.5, 1.55);
-    rStone.translate(halfSpan + 0.4, baseDeckY - 0.6, bridgeZ);
+    // Stone-masonry pier abutments & back-stay anchor blocks deeply embedded below lowest slope corner
+    const makeGroundedBlock = (
+      cx: number,
+      width: number,
+      depth: number,
+      topYVal: number,
+      minYVal: number
+    ) => {
+      const h = Math.max(1.5, topYVal - minYVal);
+      const geo = new THREE.BoxGeometry(width, h, depth);
+      geo.translate(cx, minYVal + h / 2, bridgeZ);
+      return geo;
+    };
+
+    const stoneTopY = baseDeckY + 0.15;
+    const lStoneFootprint = sampleMinFootprintY(frontField, -halfSpan - 0.4, bridgeZ, 0.725, 0.775);
+    const rStoneFootprint = sampleMinFootprintY(frontField, halfSpan + 0.4, bridgeZ, 0.725, 0.775);
+    const lStone = makeGroundedBlock(
+      -halfSpan - 0.4,
+      1.45,
+      1.55,
+      stoneTopY,
+      Math.min(lStoneFootprint.minY - 2.2, baseDeckY - 3.0)
+    );
+    const rStone = makeGroundedBlock(
+      halfSpan + 0.4,
+      1.45,
+      1.55,
+      stoneTopY,
+      Math.min(rStoneFootprint.minY - 2.2, baseDeckY - 3.0)
+    );
+    const lAnchorBlock = makeGroundedBlock(
+      leftAnchorX,
+      1.05,
+      1.45,
+      leftAnchorFootprint.centerY + 0.16,
+      leftAnchorFootprint.minY - 1.8
+    );
+    const rAnchorBlock = makeGroundedBlock(
+      rightAnchorX,
+      1.05,
+      1.45,
+      rightAnchorFootprint.centerY + 0.16,
+      rightAnchorFootprint.minY - 1.8
+    );
 
     // Corrugated galvanized steel walkway grating panels
     const decks: { pos: THREE.Vector3; rotZ: number }[] = [];
@@ -1238,10 +1298,17 @@ function SuspensionBridge({
     fGeo.setAttribute("aColor", new THREE.BufferAttribute(fColor, 3));
     fGeo.setAttribute("aPhase", new THREE.BufferAttribute(fPhase, 1));
 
+    const staticParts = [
+      ...steelParts.map((geo) => ({ geo, color: "#8f9ca6" })),
+      { geo: lStone, color: "#5c6268" },
+      { geo: rStone, color: "#5c6268" },
+      { geo: lAnchorBlock, color: "#5c6268" },
+      { geo: rAnchorBlock, color: "#5c6268" },
+      ...cableParts.map((geo) => ({ geo, color: "#6e7c86" })),
+    ];
+
     return {
-      steelGeo: mergeGeometries(steelParts),
-      stoneGeo: mergeGeometries([lStone, rStone]),
-      cableGeo: mergeGeometries(cableParts),
+      staticBridgeGeo: mergeColoredGeometries(staticParts),
       meshSideGeo: meshSides.length > 0 ? mergeGeometries(meshSides, true) : null,
       deckData: decks,
       hangerData: hangers,
@@ -1303,37 +1370,29 @@ function SuspensionBridge({
   });
 
   const bridgeMats = useMemo(() => {
-    const makeMetal = (color: string, roughness: number, metalness: number) =>
-      compact
-        ? new THREE.MeshLambertMaterial({ color })
-        : new THREE.MeshStandardMaterial({ color, roughness, metalness });
+    const makeMetal = (color: string) =>
+      new THREE.MeshLambertMaterial({ color });
 
     return {
-      steelMat: makeMetal("#8f9ca6", 0.35, 0.68),
-      stoneMat: new THREE.MeshLambertMaterial({ color: "#5c6268" }),
-      cableMat: makeMetal("#6e7c86", 0.4, 0.72),
+      staticBridgeMat: new THREE.MeshLambertMaterial({ vertexColors: true }),
       meshSideMat:
         !compact && wireMeshTex
-          ? new THREE.MeshStandardMaterial({
+          ? new THREE.MeshLambertMaterial({
               map: wireMeshTex,
               transparent: true,
               alphaTest: 0.12,
               side: THREE.DoubleSide,
-              roughness: 0.45,
-              metalness: 0.55,
             })
           : null,
-      deckMat: makeMetal("#7b8690", 0.45, 0.58),
-      hangerMat: makeMetal("#7d8a94", 0.4, 0.65),
+      deckMat: makeMetal("#7b8690"),
+      hangerMat: makeMetal("#7d8a94"),
     };
   }, [wireMeshTex, compact]);
 
   useEffect(() => {
     return () => {
       wireMeshTex?.dispose();
-      steelGeo.dispose();
-      stoneGeo.dispose();
-      cableGeo.dispose();
+      staticBridgeGeo.dispose();
       meshSideGeo?.dispose();
       deckPanelGeo.dispose();
       hangerGeo.dispose();
@@ -1342,9 +1401,7 @@ function SuspensionBridge({
     };
   }, [
     wireMeshTex,
-    steelGeo,
-    stoneGeo,
-    cableGeo,
+    staticBridgeGeo,
     meshSideGeo,
     deckPanelGeo,
     hangerGeo,
@@ -1354,14 +1411,8 @@ function SuspensionBridge({
 
   return (
     <group>
-      {/* Galvanized Steel Portal Towers & Bracing */}
-      <mesh geometry={steelGeo} material={bridgeMats.steelMat} />
-
-      {/* Stone-Masonry Pier Abutments */}
-      <mesh geometry={stoneGeo} material={bridgeMats.stoneMat} />
-
-      {/* Main Steel Cables, Handrails, Back-stays & Wind Guys */}
-      <mesh geometry={cableGeo} material={bridgeMats.cableMat} />
+      {/* Galvanized Steel Portal Towers, Stone Pier Abutments & Steel Cables (Merged) */}
+      <mesh geometry={staticBridgeGeo} material={bridgeMats.staticBridgeMat} />
 
       {/* Galvanized Wire-Mesh Safety Sides */}
       {!compact && meshSideGeo && bridgeMats.meshSideMat && (
@@ -1386,8 +1437,8 @@ function SuspensionBridge({
   );
 }
 
-/* ---------- procedural cloud texture ---------- */
-function makeCloudTexture(seed: number) {
+/* ---------- procedural volumetric cumulus cloud texture ---------- */
+function makeCompactCloudTexture(seed: number) {
   const size = 96;
   const canvas = document.createElement("canvas");
   canvas.width = size;
@@ -1410,9 +1461,64 @@ function makeCloudTexture(seed: number) {
   return tex;
 }
 
-/* ---------- valley mist clouds ---------- */
+function makeCloudTexture(seed: number) {
+  const size = 192;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d")!;
+  const rand = mulberry32(seed);
+
+  // Pass 1: Underside cool alpine-blue shadow puffs for 3D volume
+  for (let i = 0; i < 12; i++) {
+    const x = size * (0.24 + rand() * 0.52);
+    const y = size * (0.56 + rand() * 0.16);
+    const r = size * (0.14 + rand() * 0.14);
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, "rgba(168, 190, 214, 0.42)");
+    g.addColorStop(0.55, "rgba(186, 206, 226, 0.18)");
+    g.addColorStop(1, "rgba(186, 206, 226, 0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+  }
+
+  // Pass 2: Dense soft mid-body cumulus billows
+  for (let i = 0; i < 16; i++) {
+    const x = size * (0.2 + rand() * 0.6);
+    const y = size * (0.4 + rand() * 0.24);
+    const r = size * (0.12 + rand() * 0.15);
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, "rgba(238, 245, 252, 0.62)");
+    g.addColorStop(0.52, "rgba(245, 249, 255, 0.28)");
+    g.addColorStop(1, "rgba(245, 249, 255, 0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+  }
+
+  // Pass 3: Bright sunlit upper cloud crests
+  for (let i = 0; i < 14; i++) {
+    const x = size * (0.24 + rand() * 0.52);
+    const y = size * (0.27 + rand() * 0.2);
+    const r = size * (0.09 + rand() * 0.12);
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, "rgba(255, 255, 255, 0.88)");
+    g.addColorStop(0.48, "rgba(255, 255, 255, 0.42)");
+    g.addColorStop(1, "rgba(255, 255, 255, 0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/* ---------- volumetric valley sea, flanking billows & mountain-gap cloud gate ---------- */
+type CloudRole = "valley" | "flank" | "gate";
+
 type CloudSpec = {
   x: number;
+  baseX: number;
   y: number;
   z: number;
   s: number;
@@ -1420,46 +1526,113 @@ type CloudSpec = {
   speed: number;
   rot: number;
   tex: number;
+  role: CloudRole;
 };
 
-function buildClouds(count: number): CloudSpec[] {
+function buildClouds(compact: boolean): CloudSpec[] {
   const rand = mulberry32(42);
   const list: CloudSpec[] = [];
-  const farCount = Math.max(1, Math.round(count * 0.7));
-  const nearCount = Math.max(1, count - farCount);
 
-  for (let i = 0; i < farCount; i++) {
+  if (compact) {
+    // Exact lightweight 2-cloud valley mist for small devices
     list.push({
       x: (rand() - 0.5) * 96,
+      baseX: 0,
       y: -2.2 + rand() * 3.8,
       z: -72 + rand() * 64,
       s: (12 + rand() * 16) * 1.22,
       o: 0.34 + rand() * 0.36,
       speed: 0.14 + rand() * 0.28,
       rot: (rand() - 0.5) * 0.3,
-      tex: i % 2,
+      tex: 0,
+      role: "valley",
     });
-  }
-  for (let i = 0; i < nearCount; i++) {
     list.push({
       x: (rand() - 0.5) * 20,
+      baseX: 0,
       y: -0.4 + rand() * 4.0,
       z: -30 + rand() * 14,
       s: (8.5 + rand() * 9) * 1.22,
       o: 0.48 + rand() * 0.3,
       speed: 0.1 + rand() * 0.18,
       rot: rand() * Math.PI * 2,
-      tex: i % 2,
+      tex: 1,
+      role: "valley",
+    });
+    return list;
+  }
+
+  // 1. Valley floor cloud sea (4 sprites)
+  for (let i = 0; i < 4; i++) {
+    const x = -28 + (i / 3) * 56 + (rand() - 0.5) * 6;
+    list.push({
+      x,
+      baseX: x,
+      y: -1.4 + rand() * 3.0,
+      z: -8 - rand() * 34,
+      s: 12 + rand() * 6,
+      o: 0.58 + rand() * 0.24,
+      speed: 0.16 + rand() * 0.2,
+      rot: (rand() - 0.5) * 0.22,
+      tex: i % 3,
+      role: "valley",
     });
   }
+
+  // 2. Mountain pass flanking cumulus billows (4 sprites)
+  for (let i = 0; i < 4; i++) {
+    const side = i % 2 === 0 ? -1 : 1;
+    const x = side * (5 + rand() * 9);
+    list.push({
+      x,
+      baseX: x,
+      y: 2.3 + rand() * 4.4,
+      z: -11 - rand() * 22,
+      s: 11 + rand() * 5,
+      o: 0.72 + rand() * 0.18,
+      speed: 0.18 + rand() * 0.16,
+      rot: (rand() - 0.5) * 0.24,
+      tex: i % 3,
+      role: "flank",
+    });
+  }
+
+  // 3. Sunlit mountain-gap cloud gate (4 sprites)
+  for (let i = 0; i < 4; i++) {
+    const x = -9 + (i / 3) * 18 + (rand() - 0.5) * 2.2;
+    list.push({
+      x,
+      baseX: x,
+      y: 2.8 + rand() * 5.0,
+      z: -24 - rand() * 12,
+      s: 12 + rand() * 6,
+      o: 0.78 + rand() * 0.16,
+      speed: 0.14 + rand() * 0.16,
+      rot: (rand() - 0.5) * 0.22,
+      tex: i % 3,
+      role: "gate",
+    });
+  }
+
   return list;
 }
 
 function Clouds({ compact }: { compact: boolean }) {
-  const textures = useMemo(() => [makeCloudTexture(1), makeCloudTexture(7)], []);
-  const specs = useMemo(() => buildClouds(compact ? 2 : 8), [compact]);
+  const textures = useMemo(
+    () =>
+      compact
+        ? [makeCompactCloudTexture(1), makeCompactCloudTexture(7)]
+        : [
+            makeCloudTexture(1),
+            makeCloudTexture(7),
+            makeCloudTexture(19),
+          ],
+    [compact]
+  );
+  const specs = useMemo(() => buildClouds(compact), [compact]);
   const refs = useRef<(THREE.Sprite | null)[]>([]);
   const lastCamPosRef = useRef(new THREE.Vector3(Infinity, Infinity, Infinity));
+  const elapsedRef = useRef(0);
   const camera = useThree((s) => s.camera);
 
   useEffect(() => () => textures.forEach((t) => t.dispose()), [textures]);
@@ -1467,22 +1640,40 @@ function Clouds({ compact }: { compact: boolean }) {
   useFrame((_, rawDelta) => {
     if (!heroState.inView) return;
     const dt = Math.min(rawDelta, 0.05);
-    const camMoved = camera.position.distanceToSquared(lastCamPosRef.current) > 0.01;
+    elapsedRef.current += dt;
+    const camMoved =
+      camera.position.distanceToSquared(lastCamPosRef.current) > 0.01;
     if (camMoved) {
       lastCamPosRef.current.copy(camera.position);
     }
+    const partAmt =
+      compact || heroState.reducedMotion
+        ? 0
+        : smoothstep(0.55, 1.0, heroState.progress) * 4.5;
+
     for (let i = 0; i < specs.length; i++) {
       const c = specs[i]!;
       const sprite = refs.current[i];
       if (!sprite) continue;
-      if (!heroState.reducedMotion) {
-        sprite.position.x += c.speed * dt;
-        if (sprite.position.x > 55) sprite.position.x -= 110;
+
+      if (compact || c.role === "valley") {
+        if (!heroState.reducedMotion) {
+          sprite.position.x += c.speed * dt;
+          if (sprite.position.x > 55) sprite.position.x -= 110;
+        }
+      } else {
+        const side = c.baseX >= 0 ? 1 : -1;
+        const sway = heroState.reducedMotion
+          ? 0
+          : Math.sin(elapsedRef.current * 0.35 + i * 1.3) * 0.6;
+        sprite.position.x = c.baseX + sway + side * partAmt;
       }
+
       if (camMoved) {
         const dSq = sprite.position.distanceToSquared(camera.position);
         const mat = sprite.material as THREE.SpriteMaterial;
-        mat.opacity = c.o * smoothstep(0.36, 25, dSq);
+        mat.opacity =
+          c.o * (compact ? smoothstep(0.36, 25, dSq) : smoothstep(2.5, 14.0, dSq));
       }
     }
   });
@@ -1496,7 +1687,7 @@ function Clouds({ compact }: { compact: boolean }) {
             refs.current[i] = el;
           }}
           position={[c.x, c.y, c.z]}
-          scale={[c.s, c.s * 0.55, 1]}
+          scale={compact ? [c.s, c.s * 0.55, 1] : [c.s, c.s * 0.56, 1]}
         >
           <spriteMaterial
             map={textures[c.tex] ?? null}
@@ -1504,8 +1695,8 @@ function Clouds({ compact }: { compact: boolean }) {
             depthWrite={false}
             opacity={c.o}
             rotation={c.rot}
-            color="#f5f3ee"
-            fog
+            color={compact ? "#f5f3ee" : "#ffffff"}
+            fog={compact}
           />
         </sprite>
       ))}
@@ -1625,8 +1816,8 @@ function Particles({ compact }: { compact: boolean }) {
   const nearMatRef = useRef<THREE.ShaderMaterial>(null);
   const farMatRef = useRef<THREE.ShaderMaterial>(null);
 
-  const nearCount = compact ? 140 : 460;
-  const farCount = compact ? 0 : 280;
+  const nearCount = compact ? 90 : 220;
+  const farCount = 0;
   const maxPointSize = compact ? 7.0 : 11.0;
 
   const { nearGeo, farGeo, nearArgs, farArgs } = useMemo(() => {
@@ -1675,24 +1866,31 @@ function Particles({ compact }: { compact: boolean }) {
 }
 
 /* ---------- camera flight & responsive FOV ---------- */
-function CameraRig() {
+function CameraRig({ compact }: { compact: boolean }) {
   const smooth = useRef({ mx: 0, my: 0, p: 0 });
   const elapsedRef = useRef(0);
+  const baseFovRef = useRef(50);
   const lastAspectBucketRef = useRef(-1);
   const lookTarget = useMemo(() => new THREE.Vector3(), []);
 
   useFrame((state, rawDelta) => {
     const persp = state.camera as THREE.PerspectiveCamera;
     if ("fov" in persp) {
-      const aspect = state.size.width / Math.max(1, state.size.height);
-      const bucket = aspect < 0.85 ? 0 : aspect < 1.15 ? 1 : 2;
-      if (bucket !== lastAspectBucketRef.current) {
-        lastAspectBucketRef.current = bucket;
-        const nextFov = bucket === 0 ? 64 : bucket === 1 ? 56 : 50;
-        if (persp.fov !== nextFov) {
-          persp.fov = nextFov;
-          persp.updateProjectionMatrix();
+      if (compact) {
+        const aspect = state.size.width / Math.max(1, state.size.height);
+        const bucket = aspect < 0.85 ? 0 : aspect < 1.15 ? 1 : 2;
+        if (bucket !== lastAspectBucketRef.current) {
+          lastAspectBucketRef.current = bucket;
+          const nextFov = bucket === 0 ? 64 : bucket === 1 ? 56 : 50;
+          if (persp.fov !== nextFov) {
+            persp.fov = nextFov;
+            persp.updateProjectionMatrix();
+          }
         }
+      } else {
+        const aspect = state.size.width / Math.max(1, state.size.height);
+        const bucket = aspect < 0.85 ? 0 : aspect < 1.15 ? 1 : 2;
+        baseFovRef.current = bucket === 0 ? 64 : bucket === 1 ? 56 : 50;
       }
     }
 
@@ -1704,21 +1902,59 @@ function CameraRig() {
     const k = 1 - Math.exp(-MOUSE_DAMP * dt);
     s.mx += (heroState.mouseX - s.mx) * k;
     s.my += (heroState.mouseY - s.my) * k;
-    s.p += (heroState.progress - s.p) * (1 - Math.exp(-6 * dt));
+
+    if (compact) {
+      s.p += (heroState.progress - s.p) * (1 - Math.exp(-6 * dt));
+      const t = heroState.reducedMotion ? 0 : elapsedRef.current;
+      const fly = 1 - Math.pow(1 - s.p, 1.6);
+
+      cam.position.set(
+        CAM_START.x + Math.sin(t * 0.07) * 0.9 + s.mx * MOUSE_SHIFT_X,
+        CAM_START.y +
+          Math.sin(t * 0.11) * 0.25 +
+          s.my * MOUSE_SHIFT_Y +
+          Math.sin(s.p * Math.PI) * 1.4 -
+          s.p * 0.9,
+        CAM_START.z - fly * 34 - Math.sin(t * 0.05) * 0.6
+      );
+      lookTarget.set(
+        s.mx * 3.5,
+        4.9 + s.my * 1.4 - s.p * 2.8,
+        cam.position.z - 60
+      );
+      cam.lookAt(lookTarget);
+      cam.rotateZ(-s.mx * ROLL + Math.sin(t * 0.09) * 0.005);
+      return;
+    }
+
+    s.p += (heroState.progress - s.p) * (1 - Math.exp(-14 * dt));
 
     const t = heroState.reducedMotion ? 0 : elapsedRef.current;
-    const fly = 1 - Math.pow(1 - s.p, 1.6);
+    const fly = 1 - Math.pow(1 - s.p, 1.35);
+    const postBridge = smoothstep(0.32, 1.0, s.p);
+
+    if ("fov" in persp) {
+      const targetFov = baseFovRef.current + postBridge * 5;
+      if (Math.abs(persp.fov - targetFov) > 0.04) {
+        persp.fov = targetFov;
+        persp.updateProjectionMatrix();
+      }
+    }
 
     cam.position.set(
-      CAM_START.x + Math.sin(t * 0.07) * 0.9 + s.mx * MOUSE_SHIFT_X,
+      CAM_START.x + Math.sin(t * 0.07) * 0.65 + s.mx * MOUSE_SHIFT_X,
       CAM_START.y +
-        Math.sin(t * 0.11) * 0.25 +
+        Math.sin(t * 0.11) * 0.2 +
         s.my * MOUSE_SHIFT_Y +
-        Math.sin(s.p * Math.PI) * 1.4 -
-        s.p * 0.9,
-      CAM_START.z - fly * FLY_DISTANCE - Math.sin(t * 0.05) * 0.6
+        Math.sin(s.p * Math.PI) * 0.55 +
+        postBridge * 2.6,
+      CAM_START.z - fly * FLY_DISTANCE - Math.sin(t * 0.05) * 0.45
     );
-    lookTarget.set(s.mx * 3.5, 4.9 + s.my * 1.4 - s.p * 2.8, cam.position.z - 60);
+    lookTarget.set(
+      s.mx * 2.8,
+      4.9 + s.my * 1.1 + postBridge * 2.1,
+      cam.position.z - 60
+    );
     cam.lookAt(lookTarget);
     cam.rotateZ(-s.mx * ROLL + Math.sin(t * 0.09) * 0.005);
   });
@@ -1738,7 +1974,7 @@ function ReadySignal({ onReady }: { onReady?: () => void }) {
   return null;
 }
 
-/* ---------- smart frame pacer (60fps active / 30fps idle on mobile, 60fps cap on desktop) ---------- */
+/* ---------- smart frame pacer (desktop 60fps; mobile 40fps active / 0fps idle) ---------- */
 function FrameScheduler({
   active,
   compact,
@@ -1753,6 +1989,7 @@ function FrameScheduler({
 
     let raf = 0;
     let lastRender = 0;
+    const mountAt = performance.now();
 
     const tick = (now: number) => {
       if (document.hidden || !heroState.inView) {
@@ -1765,10 +2002,18 @@ function FrameScheduler({
           lastRender = now;
           invalidate();
         }
-      } else {
+      } else if (compact) {
         const isActiveInput = now - heroState.lastActivityAt < 450;
-        const minInterval = !compact || isActiveInput ? 15 : 31;
+        const minInterval = isActiveInput ? 16 : 50;
         if (now - lastRender >= minInterval) {
+          lastRender = now;
+          invalidate();
+        }
+      } else {
+        const isActive =
+          now - heroState.lastActivityAt < 700 || now - mountAt < 700;
+        const interval = isActive ? 16 : 40;
+        if (now - lastRender >= interval) {
           lastRender = now;
           invalidate();
         }
@@ -1808,10 +2053,65 @@ function FrameScheduler({
   return null;
 }
 
+function PerformanceGuard({
+  compact,
+  onPerformanceDrop,
+}: {
+  compact: boolean;
+  onPerformanceDrop?: () => void;
+}) {
+  const statsRef = useRef({
+    lastNow: 0,
+    warmup: 0,
+    samples: 0,
+    accumDt: 0,
+    triggered: false,
+  });
+
+  useFrame(() => {
+    if (!compact || !onPerformanceDrop) return;
+    const st = statsRef.current;
+    if (st.triggered || !heroState.inView || document.hidden) {
+      st.lastNow = 0;
+      return;
+    }
+
+    const now = performance.now();
+    if (now - heroState.lastActivityAt >= 450) {
+      st.lastNow = 0;
+      return;
+    }
+
+    if (st.lastNow > 0) {
+      const dt = now - st.lastNow;
+      if (dt <= 120) {
+        if (st.warmup < 8) {
+          st.warmup += 1;
+        } else {
+          st.accumDt += dt;
+          st.samples += 1;
+          if (st.samples >= 18) {
+            const avg = st.accumDt / st.samples;
+            st.accumDt = 0;
+            st.samples = 0;
+            if (avg > 36) {
+              st.triggered = true;
+              onPerformanceDrop();
+            }
+          }
+        }
+      }
+    }
+    st.lastNow = now;
+  });
+
+  return null;
+}
+
 /* ---------- glacial Dudh Koshi river underneath the bridge ---------- */
-function makeRiverTextures(withFoam: boolean) {
-  const w = 128;
-  const h = 256;
+function makeRiverTextures(withFoam: boolean, compact = false) {
+  const w = compact ? 64 : 128;
+  const h = compact ? 128 : 256;
 
   const waterCanvas = document.createElement("canvas");
   waterCanvas.width = w;
@@ -1830,7 +2130,8 @@ function makeRiverTextures(withFoam: boolean) {
 
   // Seamless vertical glacial current ribbons (periodic over H)
   const rand = mulberry32(909);
-  for (let i = 0; i < 16; i++) {
+  const ribbonCount = compact ? 8 : 16;
+  for (let i = 0; i < ribbonCount; i++) {
     const baseX = (0.08 + rand() * 0.84) * w;
     const amp = 2 + rand() * 7;
     const cycles = 1 + Math.floor(rand() * 3);
@@ -1856,7 +2157,8 @@ function makeRiverTextures(withFoam: boolean) {
 
   // Wrapped turbulent whitewater streaks baked into water surface
   wCtx.lineCap = "round";
-  for (let i = 0; i < 100; i++) {
+  const streakCount = compact ? 40 : 100;
+  for (let i = 0; i < streakCount; i++) {
     const sx = (0.1 + rand() * 0.8) * w;
     const sy = rand() * h;
     const len = 8 + rand() * 24;
@@ -1935,8 +2237,8 @@ function makeRiverTextures(withFoam: boolean) {
 function buildRiverRibbonGeometry(compact: boolean) {
   const zMin = -38;
   const zMax = 18;
-  const segZ = compact ? 40 : 84;
-  const segX = compact ? 2 : 4;
+  const segZ = compact ? 40 : 52;
+  const segX = compact ? 2 : 3;
   const cols = segX + 1;
   const rows = segZ + 1;
 
@@ -2016,12 +2318,15 @@ function GlacialRiver({
   const waterMatRef = useRef<THREE.MeshLambertMaterial | THREE.MeshStandardMaterial>(null);
   const foamMatRef = useRef<THREE.MeshLambertMaterial>(null);
 
-  const { waterMap, foamMap } = useMemo(() => makeRiverTextures(!compact), [compact]);
+  const { waterMap, foamMap } = useMemo(
+    () => makeRiverTextures(!compact, compact),
+    [compact]
+  );
   const riverGeo = useMemo(() => buildRiverRibbonGeometry(compact), [compact]);
   const boulderGeo = useMemo(() => buildAngularBoulderGeometry(), []);
 
-  const maxBankRocks = compact ? 18 : 48;
-  const maxRapidRocks = compact ? 6 : 10;
+  const maxBankRocks = compact ? 18 : 24;
+  const maxRapidRocks = 6;
 
   const { bankRocks, rapidRocks } = useMemo(() => {
     const rand = mulberry32(314);
@@ -2154,17 +2459,7 @@ function GlacialRiver({
     <group>
       {/* Flowing glacial Dudh Koshi water ribbon */}
       <mesh geometry={riverGeo}>
-        {compact ? (
-          <meshLambertMaterial ref={waterMatRef} map={waterMap} color="#d5eef2" />
-        ) : (
-          <meshStandardMaterial
-            ref={waterMatRef}
-            map={waterMap}
-            color="#d5eef2"
-            roughness={0.22}
-            metalness={0.14}
-          />
-        )}
+        <meshLambertMaterial ref={waterMatRef} map={waterMap} color="#d5eef2" />
       </mesh>
 
       {/* Faster scrolling whitewater foam & rapids overlay (desktop only) */}
@@ -2199,9 +2494,12 @@ function GlacialRiver({
 }
 
 function KhumbuLandscape({ compact }: { compact: boolean }) {
-  const segX = compact ? 36 : 76;
-  const segZ = compact ? 20 : 40;
-  const { map, bumpMap } = useMemo(() => makeTerrainDetailTextures(!compact), [compact]);
+  const segX = compact ? 28 : 56;
+  const segZ = compact ? 16 : 28;
+  const { map, bumpMap } = useMemo(
+    () => makeTerrainDetailTextures(false, compact),
+    [compact]
+  );
   const frontField = useMemo(
     () => buildFrontRidgeField(segX, segZ, compact),
     [segX, segZ, compact]
@@ -2220,8 +2518,8 @@ function KhumbuLandscape({ compact }: { compact: boolean }) {
       <Ridge
         {...BACK_RIDGE_SPEC}
         snowLine={0.26}
-        segX={compact ? 28 : 56}
-        segZ={compact ? 10 : 20}
+        segX={compact ? 22 : 40}
+        segZ={compact ? 8 : 14}
         terrainStyle="alpine"
         detailMap={map}
         simplified
@@ -2235,7 +2533,7 @@ function KhumbuLandscape({ compact }: { compact: boolean }) {
         segZ={segZ}
         terrainStyle="foothill"
         detailMap={map}
-        bumpMap={compact ? null : bumpMap}
+        bumpMap={null}
         field={frontField}
         simplified={compact}
       />
@@ -2251,19 +2549,22 @@ export default function HeroScene({
   active = true,
   compact = false,
   onReady,
+  onPerformanceDrop,
 }: {
   active?: boolean;
   compact?: boolean;
   onReady?: () => void;
+  onPerformanceDrop?: () => void;
 }) {
   return (
     <Canvas
       frameloop="demand"
-      dpr={compact ? 0.75 : [1, 1.25]}
+      dpr={1}
       gl={{
         alpha: true,
         antialias: false,
         stencil: false,
+        preserveDrawingBuffer: false,
         powerPreference: compact ? "default" : "high-performance",
       }}
       camera={{ fov: compact ? 64 : 50, near: 0.1, far: 320, position: CAM_START.toArray() }}
@@ -2277,8 +2578,9 @@ export default function HeroScene({
       <KhumbuLandscape compact={compact} />
       <Clouds compact={compact} />
       <Particles compact={compact} />
-      <CameraRig />
+      <CameraRig compact={compact} />
       <FrameScheduler active={active} compact={compact} />
+      <PerformanceGuard compact={compact} onPerformanceDrop={onPerformanceDrop} />
       <ReadySignal onReady={onReady} />
     </Canvas>
   );

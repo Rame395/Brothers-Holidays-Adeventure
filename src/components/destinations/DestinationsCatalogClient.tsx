@@ -64,7 +64,7 @@ function FilterChip({
   const stateClass =
     variant === "region"
       ? active
-        ? "bg-[#f05e25]/10 text-[#c2410c] border border-[#f05e25]/35 font-semibold"
+        ? "bg-[#3f6e15]/10 text-[#315710] border border-[#3f6e15]/35 font-semibold"
         : "bg-white text-stone-600 border border-stone-200/80 hover:border-stone-300 hover:bg-stone-50 hover:text-[#111827]"
       : active
       ? "bg-[#1c1917] text-white border border-[#1c1917] shadow-xs"
@@ -73,10 +73,10 @@ function FilterChip({
   const countClass =
     variant === "region"
       ? active
-        ? "text-[#f05e25] font-semibold tabular-nums text-[11px]"
+        ? "text-[#3f6e15] font-semibold tabular-nums text-[11px]"
         : "text-stone-400 group-hover:text-stone-600 tabular-nums text-[11px]"
       : active
-      ? "text-[#ff8a50] font-semibold tabular-nums text-[11px]"
+      ? "text-[#a3cf75] font-semibold tabular-nums text-[11px]"
       : "text-stone-400 group-hover:text-stone-600 tabular-nums text-[11px]";
 
   return (
@@ -86,7 +86,7 @@ function FilterChip({
       className={`${baseClass} ${stateClass}`}
     >
       {variant === "region" && active && (
-        <span className="h-1.5 w-1.5 rounded-full bg-[#f05e25] shrink-0" />
+        <span className="h-1.5 w-1.5 rounded-full bg-[#3f6e15] shrink-0" />
       )}
       <span>{children}</span>
       {typeof count === "number" && <span className={countClass}>{count}</span>}
@@ -398,7 +398,7 @@ export function DestinationsCatalogClient({
           className="relative z-10 mx-auto w-full max-w-7xl px-5 pb-14 sm:pb-16 lg:pb-20 pt-32 lg:px-8 will-change-transform"
         >
           <nav className="animate-rise font-heading text-xs uppercase tracking-[0.22em] font-semibold flex flex-wrap items-center gap-2 text-white/75">
-            <Link href="/" className="hover:text-[#ff8a50] transition-colors">
+            <Link href="/" className="hover:text-[#a3cf75] transition-colors">
               Home
             </Link>
             <span className="text-white/40">/</span>
@@ -406,8 +406,8 @@ export function DestinationsCatalogClient({
               href="/destinations?view=all"
               className={
                 activeCountryObj || activeRegionObj || activeCategoryObj
-                  ? "hover:text-[#ff8a50] transition-colors"
-                  : "text-[#ff8a50]"
+                  ? "hover:text-[#a3cf75] transition-colors"
+                  : "text-[#a3cf75]"
               }
             >
               Destinations
@@ -415,7 +415,7 @@ export function DestinationsCatalogClient({
             {activeCountryObj && (
               <>
                 <span className="text-white/40">/</span>
-                <span className={activeRegionObj ? "text-white/80" : "text-[#ff8a50]"}>
+                <span className={activeRegionObj ? "text-white/80" : "text-[#a3cf75]"}>
                   {activeCountryObj.name}
                 </span>
               </>
@@ -423,7 +423,7 @@ export function DestinationsCatalogClient({
             {activeRegionObj && (
               <>
                 <span className="text-white/40">/</span>
-                <span className="text-[#ff8a50]">{activeRegionObj.name}</span>
+                <span className="text-[#a3cf75]">{activeRegionObj.name}</span>
               </>
             )}
           </nav>
@@ -438,7 +438,7 @@ export function DestinationsCatalogClient({
               </h1>
 
               <div
-                className="animate-rise w-14 h-[3px] rounded-full bg-[#f05e25]"
+                className="animate-rise w-14 h-[3px] rounded-full bg-[#8bc34a]"
                 style={{ animationDelay: "130ms" }}
               />
 
@@ -454,7 +454,7 @@ export function DestinationsCatalogClient({
                 style={{ animationDelay: "230ms" }}
               >
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 backdrop-blur-md px-3.5 py-1.5 text-xs font-medium text-white tabular-nums">
-                  <Compass className="h-3.5 w-3.5 text-[#ff8a50]" />
+                  <Compass className="h-3.5 w-3.5 text-[#a3cf75]" />
                   <span>
                     <strong className="font-semibold">{results.length}</strong>{" "}
                     Curated {results.length === 1 ? "Journey" : "Journeys"}
@@ -463,7 +463,7 @@ export function DestinationsCatalogClient({
 
                 {maxAlt > 0 && (
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 backdrop-blur-md px-3.5 py-1.5 text-xs font-medium text-white tabular-nums">
-                    <Mountain className="h-3.5 w-3.5 text-[#ff8a50]" />
+                    <Mountain className="h-3.5 w-3.5 text-[#a3cf75]" />
                     <span>Up to {maxAlt.toLocaleString("en-US")} m</span>
                   </span>
                 )}
@@ -477,10 +477,10 @@ export function DestinationsCatalogClient({
             <button
               type="button"
               onClick={() => setShowAtlasIndex((v) => !v)}
-              className="animate-rise self-start lg:self-end inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 py-2.5 font-heading font-semibold text-xs uppercase tracking-wider text-white backdrop-blur-md hover:bg-[#f05e25] hover:border-[#f05e25] transition-all cursor-pointer shadow-md shrink-0"
+              className="animate-rise self-start lg:self-end inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 py-2.5 font-heading font-semibold text-xs uppercase tracking-wider text-white backdrop-blur-md hover:bg-[#3f6e15] hover:border-[#3f6e15] transition-all cursor-pointer shadow-md shrink-0"
               style={{ animationDelay: "260ms" }}
             >
-              <Compass className="h-4 w-4 text-[#ff8a50]" />
+              <Compass className="h-4 w-4 text-[#a3cf75]" />
               <span>
                 {showAtlasIndex
                   ? "Hide Regional Directory"
@@ -499,7 +499,7 @@ export function DestinationsCatalogClient({
           <span className="text-[10px] font-heading uppercase tracking-[0.24em]">
             Scroll to explore
           </span>
-          <ChevronDown className="h-4 w-4 text-[#ff8a50] anim-scroll-cue" />
+          <ChevronDown className="h-4 w-4 text-[#a3cf75] anim-scroll-cue" />
         </div>
       </section>
 
@@ -509,7 +509,7 @@ export function DestinationsCatalogClient({
           <div className="mx-auto max-w-7xl px-5 lg:px-8">
             <div className="mb-5 flex items-center justify-between border-b border-stone-200 pb-3">
               <div>
-                <p className="font-heading text-[11px] uppercase tracking-[0.22em] text-[#f05e25] font-bold">
+                <p className="font-heading text-[11px] uppercase tracking-[0.22em] text-[#3f6e15] font-bold">
                   Complete Regional Index
                 </p>
                 <h2 className="font-heading font-bold text-2xl uppercase tracking-tight text-[#111827]">
@@ -551,7 +551,7 @@ export function DestinationsCatalogClient({
                         <li key={t.slug}>
                           <Link
                             href={`/destinations/${t.slug}`}
-                            className="flex items-center justify-between text-xs text-[#374151] hover:text-[#f05e25] font-medium transition-colors py-0.5"
+                            className="flex items-center justify-between text-xs text-[#374151] hover:text-[#3f6e15] font-medium transition-colors py-0.5"
                           >
                             <span className="truncate pr-2">{t.name}</span>
                             <span className="font-sans text-[11px] font-semibold text-stone-400 shrink-0 tabular-nums">
@@ -590,14 +590,14 @@ export function DestinationsCatalogClient({
                 <span
                   className={`font-sans text-[11px] tabular-nums ${
                     !country
-                      ? "font-semibold text-[#f05e25]"
+                      ? "font-semibold text-[#3f6e15]"
                       : "font-medium text-stone-400"
                   }`}
                 >
                   {trips.length}
                 </span>
                 {!country && (
-                  <span className="absolute inset-x-0 bottom-0 h-[2.5px] rounded-full bg-[#f05e25]" />
+                  <span className="absolute inset-x-0 bottom-0 h-[2.5px] rounded-full bg-[#3f6e15]" />
                 )}
               </button>
 
@@ -630,14 +630,14 @@ export function DestinationsCatalogClient({
                     <span
                       className={`font-sans text-[11px] tabular-nums ${
                         isActive
-                          ? "font-semibold text-[#f05e25]"
+                          ? "font-semibold text-[#3f6e15]"
                           : "font-medium text-stone-400"
                       }`}
                     >
                       {count}
                     </span>
                     {isActive && (
-                      <span className="absolute inset-x-0 bottom-0 h-[2.5px] rounded-full bg-[#f05e25]" />
+                      <span className="absolute inset-x-0 bottom-0 h-[2.5px] rounded-full bg-[#3f6e15]" />
                     )}
                   </button>
                 );
@@ -652,7 +652,7 @@ export function DestinationsCatalogClient({
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
                   placeholder="Search a trek, peak or region…"
-                  className="w-full rounded-xl border border-stone-200/90 bg-stone-50/90 hover:bg-stone-100/60 focus:bg-white py-2 pl-9.5 pr-20 text-[13px] font-sans text-[#111827] placeholder:text-stone-400 focus:border-[#f05e25] focus:ring-4 focus:ring-[#f05e25]/10 focus:outline-none transition-all"
+                  className="w-full rounded-xl border border-stone-200/90 bg-stone-50/90 hover:bg-stone-100/60 focus:bg-white py-2 pl-9.5 pr-20 text-[13px] font-sans text-[#111827] placeholder:text-stone-400 focus:border-[#3f6e15] focus:ring-4 focus:ring-[#3f6e15]/10 focus:outline-none transition-all"
                 />
                 {q ? (
                   <button
@@ -676,7 +676,7 @@ export function DestinationsCatalogClient({
           <div className="py-3 space-y-2.5">
             <div className="flex items-center gap-3">
               <span className="hidden sm:inline-flex items-center gap-1.5 w-20 shrink-0 font-sans text-[11px] font-semibold uppercase tracking-[0.14em] text-stone-400">
-                <SlidersHorizontal className="w-3.5 h-3.5 text-[#f05e25]" />
+                <SlidersHorizontal className="w-3.5 h-3.5 text-[#3f6e15]" />
                 <span>Types</span>
               </span>
               <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
@@ -750,7 +750,7 @@ export function DestinationsCatalogClient({
                 </span>
 
                 {country && (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#f05e25]/8 border border-[#f05e25]/25 text-[#111827] font-sans font-medium text-xs">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#3f6e15]/8 border border-[#3f6e15]/25 text-[#111827] font-sans font-medium text-xs">
                     <span>
                       {countries.find((c) => c.slug === country)?.name ?? country}
                     </span>
@@ -759,7 +759,7 @@ export function DestinationsCatalogClient({
                       onClick={() =>
                         setFilter({ country: undefined, region: undefined })
                       }
-                      className="text-stone-400 hover:text-[#f05e25] transition-colors cursor-pointer"
+                      className="text-stone-400 hover:text-[#3f6e15] transition-colors cursor-pointer"
                       aria-label="Remove country filter"
                     >
                       <X className="w-3.5 h-3.5" />
@@ -768,7 +768,7 @@ export function DestinationsCatalogClient({
                 )}
 
                 {category && (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#f05e25]/8 border border-[#f05e25]/25 text-[#111827] font-sans font-medium text-xs">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#3f6e15]/8 border border-[#3f6e15]/25 text-[#111827] font-sans font-medium text-xs">
                     <span>
                       {categories.find((c) => c.slug === category)?.name ??
                         category}
@@ -778,7 +778,7 @@ export function DestinationsCatalogClient({
                       onClick={() =>
                         setFilter({ category: undefined, region: undefined })
                       }
-                      className="text-stone-400 hover:text-[#f05e25] transition-colors cursor-pointer"
+                      className="text-stone-400 hover:text-[#3f6e15] transition-colors cursor-pointer"
                       aria-label="Remove category filter"
                     >
                       <X className="w-3.5 h-3.5" />
@@ -787,14 +787,14 @@ export function DestinationsCatalogClient({
                 )}
 
                 {region && (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#f05e25]/8 border border-[#f05e25]/25 text-[#111827] font-sans font-medium text-xs">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#3f6e15]/8 border border-[#3f6e15]/25 text-[#111827] font-sans font-medium text-xs">
                     <span>
                       {regions.find((r) => r.slug === region)?.name ?? region}
                     </span>
                     <button
                       type="button"
                       onClick={() => setFilter({ region: undefined })}
-                      className="text-stone-400 hover:text-[#f05e25] transition-colors cursor-pointer"
+                      className="text-stone-400 hover:text-[#3f6e15] transition-colors cursor-pointer"
                       aria-label="Remove region filter"
                     >
                       <X className="w-3.5 h-3.5" />
@@ -803,12 +803,12 @@ export function DestinationsCatalogClient({
                 )}
 
                 {peakBand && activePeakBracketObj && (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#f05e25]/8 border border-[#f05e25]/25 text-[#111827] font-sans font-medium text-xs">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#3f6e15]/8 border border-[#3f6e15]/25 text-[#111827] font-sans font-medium text-xs">
                     <span>{activePeakBracketObj.label}</span>
                     <button
                       type="button"
                       onClick={() => setFilter({ peakBand: undefined })}
-                      className="text-stone-400 hover:text-[#f05e25] transition-colors cursor-pointer"
+                      className="text-stone-400 hover:text-[#3f6e15] transition-colors cursor-pointer"
                       aria-label="Remove peak bracket filter"
                     >
                       <X className="w-3.5 h-3.5" />
@@ -817,12 +817,12 @@ export function DestinationsCatalogClient({
                 )}
 
                 {q && (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#f05e25]/8 border border-[#f05e25]/25 text-[#111827] font-sans font-medium text-xs">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#3f6e15]/8 border border-[#3f6e15]/25 text-[#111827] font-sans font-medium text-xs">
                     <span>&ldquo;{q}&rdquo;</span>
                     <button
                       type="button"
                       onClick={() => setQ("")}
-                      className="text-stone-400 hover:text-[#f05e25] transition-colors cursor-pointer"
+                      className="text-stone-400 hover:text-[#3f6e15] transition-colors cursor-pointer"
                       aria-label="Remove search query"
                     >
                       <X className="w-3.5 h-3.5" />
@@ -837,7 +837,7 @@ export function DestinationsCatalogClient({
                   setQ("");
                   router.replace("/destinations?view=all", { scroll: false });
                 }}
-                className="inline-flex items-center gap-1.5 text-[#f05e25] hover:text-[#d94e18] font-sans font-semibold text-xs transition-colors cursor-pointer ml-auto"
+                className="inline-flex items-center gap-1.5 text-[#3f6e15] hover:text-[#315710] font-sans font-semibold text-xs transition-colors cursor-pointer ml-auto"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Reset all filters</span>
@@ -853,7 +853,7 @@ export function DestinationsCatalogClient({
         <section className="border-b border-stone-200/80 bg-white">
           <div className="mx-auto max-w-7xl px-5 lg:px-8 py-4 flex items-center gap-2 sm:gap-3 overflow-x-auto no-scrollbar">
             <span className="hidden sm:inline-flex items-center gap-1.5 shrink-0 font-sans text-[11px] font-bold uppercase tracking-[0.14em] text-[#3f6e15]">
-              <Mountain className="w-3.5 h-3.5 text-[#f05e25]" />
+              <Mountain className="w-3.5 h-3.5 text-[#3f6e15]" />
               <span>Peak Elevation</span>
             </span>
             <FilterChip
@@ -915,7 +915,7 @@ export function DestinationsCatalogClient({
                 setQ("");
                 router.replace("/destinations?view=all", { scroll: false });
               }}
-              className="mt-2 inline-flex items-center gap-2 rounded-xl bg-[#f05e25] px-6 py-3 text-xs font-heading uppercase tracking-wider font-bold text-white hover:bg-[#ff7a45] transition-colors cursor-pointer shadow-sm"
+              className="mt-2 inline-flex items-center gap-2 rounded-xl bg-[#3f6e15] px-6 py-3 text-xs font-heading uppercase tracking-wider font-bold text-white hover:bg-[#315710] transition-colors cursor-pointer shadow-sm"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>{showFilters ? "Clear all filters" : "Browse All Trips"}</span>

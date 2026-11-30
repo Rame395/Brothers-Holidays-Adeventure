@@ -74,11 +74,11 @@ export default function BookingPolicyPage() {
         ])}
       />
 
-      <div className="min-h-screen bg-[#f8fafc] text-[#111827] pb-20">
+      <div className="min-h-screen bg-[#f8f7f4] text-[#111827] pb-20">
         {/* Header */}
         <section className="bg-white border-b border-stone-200/80 py-12 sm:py-16 px-5 lg:px-8">
           <div className="max-w-5xl mx-auto space-y-4">
-            <div className="inline-flex items-center gap-2 rounded-full bg-[#f05e25]/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-[#f05e25]">
+            <div className="inline-flex items-center gap-2 rounded-full bg-[#3f6e15]/10 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-[#3f6e15]">
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>Traveler Protection Promise</span>
             </div>
@@ -148,7 +148,7 @@ export default function BookingPolicyPage() {
           {/* CTA */}
           <div className="rounded-2xl bg-[#162b0c] text-white p-7 sm:p-9 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
             <div className="space-y-1.5">
-              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#ff8a50]">
+              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#a3cf75]">
                 Ready When You Are
               </p>
               <h2 className="font-heading text-2xl sm:text-3xl font-bold">
@@ -162,7 +162,7 @@ export default function BookingPolicyPage() {
             <div className="flex flex-wrap gap-3 shrink-0">
               <Link
                 href="/destinations?view=all"
-                className="inline-flex items-center gap-2 rounded-full bg-[#f05e25] hover:bg-[#d94e18] px-6 py-3 text-xs font-bold uppercase tracking-wider text-white transition-colors"
+                className="inline-flex items-center gap-2 rounded-full bg-[#3f6e15] hover:bg-[#315710] px-6 py-3 text-xs font-bold uppercase tracking-wider text-white transition-colors"
               >
                 <span>Browse Trips</span>
                 <ArrowRight className="w-4 h-4" />

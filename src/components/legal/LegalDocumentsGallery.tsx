@@ -109,7 +109,7 @@ export function LegalDocumentsGallery({
             type="button"
             onClick={() => setActiveIndex(null)}
             aria-label="Close document preview"
-            className="absolute right-4 sm:right-6 top-4 sm:top-6 z-10 grid h-10 w-10 place-items-center rounded-full border border-white/20 bg-white/10 text-white hover:bg-[#f05e25] hover:border-[#f05e25] transition-colors cursor-pointer"
+            className="absolute right-4 sm:right-6 top-4 sm:top-6 z-10 grid h-10 w-10 place-items-center rounded-full border border-white/20 bg-white/10 text-white hover:bg-[#3f6e15] hover:border-[#3f6e15] transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>

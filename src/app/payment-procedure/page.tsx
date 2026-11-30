@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Banknote, Building2, CreditCard, Info } from "lucide-react";
+import { CompanyPageHero } from "@/components/company/CompanyPageHero";
+import { CompanyPagesFooterNav } from "@/components/company/CompanyPagesFooterNav";
+import { RidgeTrekkerWatermark } from "@/components/company/RidgeTrekkerWatermark";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { buildBreadcrumbJsonLd } from "@/lib/seo";
 
@@ -73,30 +76,28 @@ export default function PaymentProcedurePage() {
         ])}
       />
 
-      <main className="min-h-screen bg-[#faf9f6] text-[#111827] pt-24 sm:pt-32 pb-20">
-        <section className="max-w-5xl mx-auto px-5 sm:px-8">
-          <div className="space-y-4 border-b border-[#e7e3dc] pb-9">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#3f6e15]">
-              Company · Settlement Guide
-            </p>
-            <h1 className="font-serif text-3xl sm:text-5xl font-semibold uppercase tracking-wide text-[#111827] leading-tight">
-              Payment Procedure &amp; Details
-            </h1>
-            <p className="text-sm sm:text-base text-[#374151] max-w-3xl leading-relaxed">
-              Reserve your Himalayan departure with a simple 20% deposit and settle the balance comfortably when you arrive in Kathmandu—no hidden fees or unclear exchange surprises.
-            </p>
-          </div>
-        </section>
+      <main className="min-h-screen bg-white text-[#111827]">
+        <CompanyPageHero
+          eyebrow="Company · Settlement Guide"
+          title="Payment Procedure & Details"
+          subtitle="Reserve your Himalayan departure with a simple 20% deposit and settle the balance comfortably when you arrive in Kathmandu—no hidden fees or unclear exchange surprises."
+          imageSrc="/images/trips/langtang.jpg"
+          imageAlt="Langtang Himalayan valley alpine village and snowy ridges in Nepal"
+        />
 
-        {/* 3-Step Settlement Timeline */}
-        <section className="max-w-5xl mx-auto px-5 sm:px-8 mt-10">
+        <div className="relative w-full overflow-hidden bg-white py-12 sm:py-16">
+          <RidgeTrekkerWatermark flip />
+
+          <div className="relative z-10 max-w-5xl mx-auto px-5 sm:px-8 space-y-10">
+            {/* 3-Step Settlement Timeline */}
+            <section>
           <div className="grid sm:grid-cols-3 gap-5">
             {STEPS.map((item) => (
               <div
                 key={item.step}
                 className="rounded-[14px] border border-[#e7e3dc] bg-white p-6 space-y-2.5"
               >
-                <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#f05e25]">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#3f6e15]">
                   {item.step}
                 </span>
                 <h2 className="font-sans text-base font-bold text-[#111827]">
@@ -184,6 +185,10 @@ export default function PaymentProcedurePage() {
             </div>
           </div>
         </section>
+
+        <CompanyPagesFooterNav currentPath="/payment-procedure" />
+          </div>
+        </div>
       </main>
     </>
   );

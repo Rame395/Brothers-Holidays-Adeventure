@@ -111,7 +111,7 @@ function renderArticleBlocks(content: string) {
       return (
         <p
           key={idx}
-          className="border-l-4 border-[#f05e25] bg-[#faf9f7] px-5 py-3.5 rounded-r-xl text-base sm:text-lg italic text-[#1c1917] leading-relaxed"
+          className="border-l-4 border-[#3f6e15] bg-[#faf9f7] px-5 py-3.5 rounded-r-xl text-base sm:text-lg italic text-[#1c1917] leading-relaxed"
         >
           {trimmed.slice(1, -1)}
         </p>
@@ -196,7 +196,7 @@ async function JournalArticleContent({
               {post.category}
             </span>
             {post.isFeatured && (
-              <span className="rounded-full bg-[#f05e25]/10 border border-[#f05e25]/25 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#f05e25]">
+              <span className="rounded-full bg-[#3f6e15]/10 border border-[#3f6e15]/25 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#3f6e15]">
                 Featured
               </span>
             )}
@@ -239,7 +239,7 @@ async function JournalArticleContent({
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Clock
-                  className="h-3.5 w-3.5 text-[#f05e25]"
+                  className="h-3.5 w-3.5 text-[#3f6e15]"
                   aria-hidden="true"
                 />
                 {post.readingTimeMin} min read
@@ -264,14 +264,14 @@ async function JournalArticleContent({
         {/* Paper Editorial Article Body */}
         <article className="max-w-4xl mx-auto rounded-2xl border border-stone-200/85 bg-white p-6 sm:p-10 lg:p-12 shadow-[0_2px_20px_-6px_rgba(28,25,23,0.06)] space-y-8">
           {post.telemetryWarning && (
-            <div className="rounded-xl border border-[#f05e25]/25 bg-[#fffaf7] px-5 py-4 flex items-center gap-3.5">
+            <div className="rounded-xl border border-amber-500/30 bg-amber-50/70 px-5 py-4 flex items-center gap-3.5">
               <FieldIcon
                 name={post.telemetryIcon}
                 fallback="warning"
-                className="h-5 w-5 shrink-0 text-[#f05e25]"
+                className="h-5 w-5 shrink-0 text-amber-700"
               />
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#f05e25] block">
+                <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-amber-800 block">
                   Trail Advisory
                 </span>
                 <span className="text-sm text-[#1c1917] font-medium">
@@ -314,7 +314,7 @@ async function JournalArticleContent({
           <section className="max-w-5xl mx-auto pt-8 border-t border-stone-200/90 space-y-6">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#f05e25]">
+                <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#3f6e15]">
                   Continue Reading
                 </span>
                 <h2 className="font-heading text-2xl sm:text-3xl font-bold text-[#1c1917]">
@@ -370,7 +370,7 @@ async function JournalArticleContent({
                     </div>
                   </div>
 
-                  <div className="px-5 pb-4 pt-1 flex items-center gap-1 text-xs font-bold text-[#f05e25]">
+                  <div className="px-5 pb-4 pt-1 flex items-center gap-1 text-xs font-bold text-[#3f6e15]">
                     <span>Read Article</span>
                     <ArrowRight
                       className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1"

@@ -107,7 +107,7 @@ export default function ProcessPage() {
 
           <h1 className="font-serif text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold uppercase leading-[1.05] tracking-wide text-white">
             Precision planning,{" "}
-            <em className="text-[#f05e25] font-serif not-italic">
+            <em className="text-[#a3cf75] font-serif not-italic">
               uncompromising safety.
             </em>
           </h1>

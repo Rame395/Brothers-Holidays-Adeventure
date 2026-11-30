@@ -20,7 +20,7 @@ export function RegionSeoContentSection({
         <article className="rounded-3xl border border-stone-200/90 bg-white p-6 sm:p-10 lg:p-12 shadow-sm">
           <div className="mb-6 pb-4 border-b border-stone-200/80 flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-1">
-              <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#f05e25]">
+              <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#3f6e15]">
                 <BookOpen className="h-3.5 w-3.5" />
                 <span>Regional Trail Guide</span>
               </p>

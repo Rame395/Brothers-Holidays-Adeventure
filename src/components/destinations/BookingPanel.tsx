@@ -566,7 +566,7 @@ function BookingPanelInner({
                           isPast
                             ? "text-slate-300 cursor-not-allowed"
                             : isSelected
-                            ? "bg-[#f05e25] text-white font-semibold shadow-xs cursor-pointer"
+                            ? "bg-[#3f6e15] text-white font-semibold shadow-xs cursor-pointer"
                             : isToday
                             ? "border border-[#3f6e15]/40 text-[#3f6e15] font-semibold hover:bg-[#3f6e15]/10 cursor-pointer"
                             : "text-[#111827] font-medium hover:bg-[#3f6e15]/10 hover:text-[#3f6e15] cursor-pointer"
@@ -648,7 +648,7 @@ function BookingPanelInner({
             <button
               type="button"
               onClick={handleOpenInquiry}
-              className="rounded-full bg-[#3f6e15] hover:bg-[#315710] px-4 py-3 text-sm font-semibold text-white transition-colors shadow-xs cursor-pointer"
+              className="rounded-full border border-[#3f6e15]/35 bg-white hover:bg-[#3f6e15]/8 px-4 py-3 text-sm font-semibold text-[#3f6e15] transition-colors shadow-xs cursor-pointer"
             >
               Trip Enquiry
             </button>
@@ -656,7 +656,7 @@ function BookingPanelInner({
               type="button"
               onClick={handleProceedToDetails}
               disabled={!activeDateIso}
-              className="rounded-full bg-[#f05e25] hover:bg-[#d94e18] px-4 py-3 text-sm font-semibold text-white transition-colors shadow-xs disabled:opacity-50 cursor-pointer"
+              className="rounded-full bg-[#3f6e15] hover:bg-[#315710] px-4 py-3 text-sm font-semibold text-white transition-colors shadow-xs disabled:opacity-50 cursor-pointer"
             >
               Book Now
             </button>
@@ -742,11 +742,7 @@ function BookingPanelInner({
             <button
               type="submit"
               disabled={submitting}
-              className={`flex-1 rounded-full py-2.5 text-sm font-semibold text-white shadow-xs cursor-pointer transition-colors disabled:opacity-60 ${
-                step === "inquiry"
-                  ? "bg-[#3f6e15] hover:bg-[#315710]"
-                  : "bg-[#f05e25] hover:bg-[#d94e18]"
-              }`}
+              className="flex-1 rounded-full bg-[#3f6e15] hover:bg-[#315710] py-2.5 text-sm font-semibold text-white shadow-xs cursor-pointer transition-colors disabled:opacity-60"
             >
               {submitting
                 ? "Sending..."

@@ -24,6 +24,14 @@ export default function Header({
   const isHeroPage =
     pathname === "/" ||
     pathname === "/about" ||
+    pathname === "/our-team" ||
+    pathname === "/our-vision" ||
+    pathname === "/legal-documents" ||
+    pathname === "/why-brothers-holidays" ||
+    pathname === "/responsible-travel" ||
+    pathname === "/terms-and-conditions" ||
+    pathname === "/payment-procedure" ||
+    pathname === "/privacy-policy" ||
     pathname.startsWith("/destinations") ||
     pathname.startsWith("/route");
 
@@ -36,9 +44,9 @@ export default function Header({
           contactPhone={contactPhone}
         />
       </Suspense>
-      {/* Spacer for non-hero content pages so top bar + navbar never overlap top headings */}
+      {/* Spacer for non-hero content pages so fixed navbar never overlaps top headings */}
       {!isHeroPage && (
-        <div className="h-[104px] sm:h-[116px] w-full shrink-0" aria-hidden="true" />
+        <div className="h-[70px] sm:h-[74px] w-full shrink-0" aria-hidden="true" />
       )}
     </>
   );

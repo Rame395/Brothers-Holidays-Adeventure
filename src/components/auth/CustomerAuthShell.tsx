@@ -22,17 +22,17 @@ export default function CustomerAuthShell({
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
-        <div className="absolute -top-32 left-1/2 -translate-x-1/2 h-96 w-[36rem] rounded-full bg-gradient-to-b from-[#f05e25]/10 via-[#f05e25]/5 to-transparent blur-3xl" />
+        <div className="absolute -top-32 left-1/2 -translate-x-1/2 h-96 w-[36rem] rounded-full bg-gradient-to-b from-[#3f6e15]/10 via-[#3f6e15]/5 to-transparent blur-3xl" />
         <div className="absolute bottom-0 inset-x-0 h-40 bg-gradient-to-t from-stone-100/60 to-transparent" />
       </div>
 
       <div className="relative z-10 w-full max-w-md space-y-6">
         <div className="text-center space-y-2.5">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-stone-200 bg-white text-[#f05e25] shadow-xs">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-stone-200 bg-white text-[#3f6e15] shadow-xs">
             <Mountain className="h-6 w-6 stroke-[2]" />
           </div>
-          <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#f05e25]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#f05e25]" />
+          <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#3f6e15]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#3f6e15]" />
             {eyebrow}
           </p>
           <h1 className="font-heading text-3xl sm:text-4xl font-bold tracking-tight text-[#1c1917]">
@@ -62,7 +62,7 @@ export default function CustomerAuthShell({
           </span>
           <Link
             href="/"
-            className="text-stone-600 hover:text-[#f05e25] transition-colors"
+            className="text-stone-600 hover:text-[#3f6e15] transition-colors"
           >
             ← Explore Treks
           </Link>

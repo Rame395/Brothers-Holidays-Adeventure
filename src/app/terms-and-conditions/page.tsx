@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { CompanyPageHero } from "@/components/company/CompanyPageHero";
+import { CompanyPagesFooterNav } from "@/components/company/CompanyPagesFooterNav";
+import { RidgeTrekkerWatermark } from "@/components/company/RidgeTrekkerWatermark";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { buildBreadcrumbJsonLd } from "@/lib/seo";
 
@@ -87,25 +90,20 @@ export default function TermsAndConditionsPage() {
         ])}
       />
 
-      <main className="min-h-screen bg-[#faf9f6] text-[#111827] pt-24 sm:pt-32 pb-20">
-        <section className="max-w-5xl mx-auto px-5 sm:px-8">
-          <div className="space-y-4 border-b border-[#e7e3dc] pb-8">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#3f6e15]">
-              Company · Booking Agreement
-            </p>
-            <h1 className="font-serif text-3xl sm:text-5xl font-semibold uppercase tracking-wide text-[#111827] leading-tight">
-              Terms and Conditions
-            </h1>
-            <p className="text-sm sm:text-base text-[#374151] max-w-3xl leading-relaxed">
-              Clear, plain-language booking terms for all treks, tours, and mountaineering departures operated by Brothers Holidays Adventure Pvt. Ltd. in Nepal, Tibet, and Bhutan.
-            </p>
-            <p className="text-xs font-medium text-[#374151]">
-              Last updated: November 2026 · Brothers Holidays Adventure Pvt. Ltd., Thamel, Kathmandu
-            </p>
-          </div>
-        </section>
+      <main className="min-h-screen bg-white text-[#111827]">
+        <CompanyPageHero
+          eyebrow="Company · Booking Agreement"
+          title="Terms and Conditions"
+          subtitle="Clear, plain-language booking terms for all treks, tours, and mountaineering departures operated by Brothers Holidays Adventure Pvt. Ltd. in Nepal, Tibet, and Bhutan."
+          imageSrc="/images/trips/gokyo.jpg"
+          imageAlt="Turquoise Gokyo lakes and glacial ridges in the Everest region"
+          metaNote="Last updated: November 2026 · Brothers Holidays Adventure Pvt. Ltd., Thamel, Kathmandu"
+        />
 
-        <section className="max-w-5xl mx-auto px-5 sm:px-8 mt-10">
+        <div className="relative w-full overflow-hidden bg-white py-12 sm:py-16">
+          <RidgeTrekkerWatermark />
+
+          <section className="relative z-10 max-w-5xl mx-auto px-5 sm:px-8 space-y-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Desktop Sticky Quick Jump */}
             <aside className="hidden lg:block lg:col-span-4 sticky top-24 rounded-[14px] border border-[#e7e3dc] bg-white p-5 space-y-3">
@@ -168,7 +166,10 @@ export default function TermsAndConditionsPage() {
               </div>
             </div>
           </div>
+
+          <CompanyPagesFooterNav currentPath="/terms-and-conditions" />
         </section>
+        </div>
       </main>
     </>
   );

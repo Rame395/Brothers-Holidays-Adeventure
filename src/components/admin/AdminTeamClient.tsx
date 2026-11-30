@@ -185,7 +185,7 @@ export default function AdminTeamClient({
         type: "ok",
         text: editingId
           ? "Team member updated."
-          : "Team member added and live on /about#our-team.",
+          : "Team member added and live on /our-team.",
       });
     } catch {
       setFeedback({ type: "err", text: "Network error while saving." });
@@ -253,7 +253,7 @@ export default function AdminTeamClient({
       admin={admin}
       permissions={permissions}
       title="Our Team Members"
-      subtitle="Manage guides, expedition leaders, and operations team members displayed on /about#our-team."
+      subtitle="Manage guides, expedition leaders, and operations team members displayed on /our-team."
       actions={
         canWrite ? (
           <button
@@ -511,7 +511,7 @@ export default function AdminTeamClient({
               No team members added yet
             </h3>
             <p className="text-sm text-[#374151] max-w-md mx-auto">
-              Add your Sherpa guides, operations staff, and mountaineering leaders to showcase them dynamically on /about#our-team.
+              Add your Sherpa guides, operations staff, and mountaineering leaders to showcase them dynamically on /our-team.
             </p>
             {canWrite && (
               <button
@@ -560,7 +560,7 @@ export default function AdminTeamClient({
                     <h3 className="font-heading text-lg font-bold text-[#111827]">
                       {m.name}
                     </h3>
-                    <p className="text-xs font-semibold text-[#f05e25]">
+                    <p className="text-xs font-semibold text-[#3f6e15]">
                       {m.role}
                     </p>
                     {m.quote && (

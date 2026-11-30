@@ -168,15 +168,15 @@ const SPO2_LEVELS = [
     spo2: "80% – 85% SpO₂",
     percent: 82,
     note: "Hypobaric transition · Second acclimatization staging",
-    gradient: "linear-gradient(90deg, #d97706, #f05e25)",
-    tone: "text-[#c2410c]",
+    gradient: "linear-gradient(90deg, #d97706, #b45309)",
+    tone: "text-amber-700",
   },
   {
     altitude: "5,164m · Gorak Shep",
     spo2: "75% – 80% SpO₂",
     percent: 77,
     note: "Extreme threshold · Gamow bag & supplemental O₂ standby",
-    gradient: "linear-gradient(90deg, #f05e25, #b91c1c)",
+    gradient: "linear-gradient(90deg, #b45309, #b91c1c)",
     tone: "text-[#b91c1c]",
   },
 ];
@@ -378,8 +378,8 @@ export function JournalClient({ stories }: { stories: JournalPostDTO[] }) {
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-20 sm:pt-20 sm:pb-24">
           <div className="max-w-3xl space-y-5 animate-blog-fade-up">
-            <div className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/10 backdrop-blur-md px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#ff9d74]">
-              <span className="h-2 w-2 rounded-full bg-[#f05e25] animate-pulse" />
+            <div className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/10 backdrop-blur-md px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-[#a3cf75]">
+              <span className="h-2 w-2 rounded-full bg-[#8bc34a] animate-pulse" />
               <span>Alpine Field Journal · Himalayan Dispatches</span>
             </div>
 
@@ -401,7 +401,7 @@ export function JournalClient({ stories }: { stories: JournalPostDTO[] }) {
                 {stories.length === 1 ? "Published Article" : "Published Articles"}
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Sparkles className="h-4 w-4 text-[#f05e25]" />
+                <Sparkles className="h-4 w-4 text-[#a3cf75]" />
                 Sherpa &amp; Expedition Lead Authored
               </span>
               <span className="inline-flex items-center gap-1.5">
@@ -499,7 +499,7 @@ export function JournalClient({ stories }: { stories: JournalPostDTO[] }) {
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/15" />
 
                     <div className="absolute top-5 left-5 flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f05e25] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-sm">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#3f6e15] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-sm">
                         <Sparkles className="h-3 w-3" aria-hidden="true" />
                         Featured Story
                       </span>
@@ -523,7 +523,7 @@ export function JournalClient({ stories }: { stories: JournalPostDTO[] }) {
                         <span aria-hidden="true">·</span>
                         <span className="inline-flex items-center gap-1.5">
                           <Clock
-                            className="h-3.5 w-3.5 text-[#f05e25]"
+                            className="h-3.5 w-3.5 text-[#3f6e15]"
                             aria-hidden="true"
                           />
                           {featuredStory.readingTimeMin} min read
@@ -551,7 +551,7 @@ export function JournalClient({ stories }: { stories: JournalPostDTO[] }) {
                           {featuredStory.tags.slice(0, 3).map((tag) => (
                             <span
                               key={tag}
-                              className="rounded-full bg-[#f1f5f9] px-2.5 py-0.5 text-[11px] font-medium text-[#475569]"
+                              className="rounded-full bg-[#faf9f6] border border-stone-200/70 px-2.5 py-0.5 text-[11px] font-medium text-[#475569]"
                             >
                               #{tag}
                             </span>
@@ -589,7 +589,7 @@ export function JournalClient({ stories }: { stories: JournalPostDTO[] }) {
                         <button
                           type="button"
                           onClick={() => setActiveStory(featuredStory)}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-[#f8fafc] hover:border-[#3f6e15]/40 hover:text-[#3f6e15] px-4 py-2.5 text-xs font-semibold text-[#111827] transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-stone-200 bg-[#faf9f6] hover:border-[#3f6e15]/40 hover:text-[#3f6e15] px-4 py-2.5 text-xs font-semibold text-[#111827] transition-colors cursor-pointer"
                         >
                           <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>Quick Preview</span>
@@ -607,7 +607,7 @@ export function JournalClient({ stories }: { stories: JournalPostDTO[] }) {
         <section aria-label="Field Journal Articles" className="space-y-8">
           <div className="flex flex-wrap items-end justify-between gap-4 border-b border-stone-200/80 pb-4">
             <div>
-              <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#f05e25]">
+              <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#3f6e15]">
                 {selectedCategory === "All" && !searchQuery.trim()
                   ? "Latest Dispatches"
                   : "Filtered Articles"}
@@ -704,7 +704,7 @@ export function JournalClient({ stories }: { stories: JournalPostDTO[] }) {
                     <div className="px-6 pb-5 pt-3 border-t border-stone-100 flex items-center justify-between gap-3">
                       <Link
                         href={`/journal/${story.slug}`}
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#3f6e15] group-hover:text-[#f05e25] transition-colors"
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#3f6e15] group-hover:text-[#315710] transition-colors"
                       >
                         <span>Read Article</span>
                         <ArrowRight
@@ -716,7 +716,7 @@ export function JournalClient({ stories }: { stories: JournalPostDTO[] }) {
                       <button
                         type="button"
                         onClick={() => setActiveStory(story)}
-                        className="inline-flex items-center gap-1 rounded-full bg-[#f8fafc] hover:bg-[#f1f5f9] border border-stone-200/80 px-3 py-1 text-[11px] font-semibold text-[#475569] hover:text-[#111827] transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 rounded-full bg-[#faf9f6] hover:bg-[#f1efe9] border border-stone-200/80 px-3 py-1 text-[11px] font-semibold text-[#475569] hover:text-[#111827] transition-colors cursor-pointer"
                       >
                         <Eye className="h-3 w-3" aria-hidden="true" />
                         <span>Preview</span>
@@ -736,7 +736,7 @@ export function JournalClient({ stories }: { stories: JournalPostDTO[] }) {
         >
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-stone-200/80 pb-6">
             <div className="space-y-2 max-w-2xl">
-              <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#f05e25]">
+              <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#3f6e15]">
                 Clinical Field Monograph
               </span>
               <h2 className="font-heading text-3xl sm:text-4xl font-bold text-[#111827] tracking-tight">
@@ -767,9 +767,9 @@ export function JournalClient({ stories }: { stories: JournalPostDTO[] }) {
             {/* Left Essay + Protocols */}
             <div className="lg:col-span-7 space-y-8">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <div className="rounded-2xl bg-[#f8fafc] border border-stone-100 p-5 space-y-2.5">
+                <div className="rounded-2xl bg-[#faf9f6] border border-stone-200/70 p-5 space-y-2.5">
                   <div className="flex items-center gap-2.5">
-                    <span className="font-heading text-2xl font-bold text-[#f05e25]/70 leading-none">
+                    <span className="font-heading text-2xl font-bold text-[#3f6e15]/75 leading-none">
                       01
                     </span>
                     <h3 className="font-heading text-xl font-bold text-[#111827]">
@@ -784,9 +784,9 @@ export function JournalClient({ stories }: { stories: JournalPostDTO[] }) {
                   </p>
                 </div>
 
-                <div className="rounded-2xl bg-[#f8fafc] border border-stone-100 p-5 space-y-2.5">
+                <div className="rounded-2xl bg-[#faf9f6] border border-stone-200/70 p-5 space-y-2.5">
                   <div className="flex items-center gap-2.5">
-                    <span className="font-heading text-2xl font-bold text-[#f05e25]/70 leading-none">
+                    <span className="font-heading text-2xl font-bold text-[#3f6e15]/75 leading-none">
                       02
                     </span>
                     <h3 className="font-heading text-xl font-bold text-[#111827]">
@@ -878,14 +878,14 @@ export function JournalClient({ stories }: { stories: JournalPostDTO[] }) {
                       className="w-full rounded-full border border-white/20 bg-white/10 px-4 py-2.5 text-sm text-white placeholder:text-white/50 focus:border-[#a3cf75] focus:bg-white/15 focus:outline-none"
                     />
                     {subscribeError && (
-                      <p className="text-xs font-medium text-[#ff9d74]">
+                      <p className="text-xs font-medium text-red-300">
                         {subscribeError}
                       </p>
                     )}
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="w-full rounded-full bg-[#f05e25] hover:bg-[#d94e18] py-2.5 text-xs font-bold uppercase tracking-wider text-white transition-colors cursor-pointer disabled:opacity-60"
+                      className="w-full rounded-full bg-[#3f6e15] hover:bg-[#315710] py-2.5 text-xs font-bold uppercase tracking-wider text-white transition-colors cursor-pointer disabled:opacity-60"
                     >
                       {submitting ? "Subscribing..." : "Subscribe"}
                     </button>

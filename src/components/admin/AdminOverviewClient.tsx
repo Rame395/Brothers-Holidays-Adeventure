@@ -98,7 +98,7 @@ export default function AdminOverviewClient({
           {canReadTrips && (
             <Link
               href="/admin/trips"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#f05e25] hover:bg-[#d94e18] px-4 py-2 text-sm font-semibold text-white transition-colors shadow-xs"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#3f6e15] hover:bg-[#315710] px-4 py-2 text-sm font-semibold text-white transition-colors shadow-xs"
             >
               <Mountain className="h-4 w-4" />
               <span>Manage Trips</span>
@@ -134,7 +134,7 @@ export default function AdminOverviewClient({
             <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#57534d]">
               Published Trips
             </span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-50 text-[#f05e25]">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#3f6e15]/10 text-[#3f6e15]">
               <Mountain className="h-4 w-4" />
             </span>
           </div>
@@ -218,10 +218,10 @@ export default function AdminOverviewClient({
             className="group rounded-2xl border border-slate-200 bg-white p-6 shadow-xs transition-all hover:border-[#3f6e15] hover:shadow-md"
           >
             <div className="flex items-center justify-between">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 text-[#f05e25]">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#3f6e15]/10 text-[#3f6e15]">
                 <Layers className="h-5 w-5" />
               </span>
-              <ArrowRight className="h-4 w-4 text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-[#f05e25]" />
+              <ArrowRight className="h-4 w-4 text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-[#3f6e15]" />
             </div>
             <h2 className="mt-4 font-heading font-bold text-xl text-[#1c1917]">
               Trip Categories
@@ -278,7 +278,7 @@ export default function AdminOverviewClient({
             <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
               <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                 <div className="flex items-center gap-2 text-[#3f6e15]">
-                  <CalendarClock className="h-4 w-4 text-[#f05e25]" />
+                  <CalendarClock className="h-4 w-4 text-[#3f6e15]" />
                   <h2 className="font-heading font-bold text-lg text-[#1c1917]">
                     Recent Bookings
                   </h2>

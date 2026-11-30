@@ -44,7 +44,7 @@ function WeatherConditionIcon({
   className?: string;
 }) {
   if (code === 0) {
-    return <Sun className={`${className} text-[#f05e25]`} />;
+    return <Sun className={`${className} text-amber-500`} />;
   }
   if (code <= 2) {
     return <CloudSun className={`${className} text-[#3f6e15]`} />;
@@ -59,7 +59,7 @@ function WeatherConditionIcon({
     return <CloudSnow className={`${className} text-[#3f6e15]`} />;
   }
   if (code >= 95) {
-    return <CloudLightning className={`${className} text-[#f05e25]`} />;
+    return <CloudLightning className={`${className} text-[#3f6e15]`} />;
   }
   if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) {
     return <CloudRain className={`${className} text-[#3f6e15]`} />;

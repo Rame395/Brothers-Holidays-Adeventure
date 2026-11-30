@@ -167,7 +167,7 @@ export default function AdminSecurityOverviewClient({
               {admin.email}
             </code>
             ) is authenticated via Argon2id, mandatory TOTP MFA, strict{" "}
-            <code className="font-mono text-xs text-[#f05e25]">
+            <code className="font-mono text-xs text-[#3f6e15]">
               SameSite=Strict
             </code>{" "}
             server-side session rotation, and full audit logging.
@@ -176,7 +176,7 @@ export default function AdminSecurityOverviewClient({
             {permissions.map((perm) => (
               <span
                 key={perm}
-                className="rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-1 font-mono text-xs font-medium text-[#3f6e15]"
+                className="rounded-lg border border-[#3f6e15]/20 bg-[#f8f7f4] px-2.5 py-1 font-mono text-xs font-medium text-[#3f6e15]"
               >
                 {perm}
               </span>
@@ -187,7 +187,7 @@ export default function AdminSecurityOverviewClient({
         {/* Change Passphrase */}
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
           <div className="flex items-center gap-2 text-[#3f6e15]">
-            <KeyRound className="h-4 w-4 text-[#f05e25]" />
+            <KeyRound className="h-4 w-4 text-[#3f6e15]" />
             <h3 className="font-heading font-bold text-lg text-[#1c1917]">
               Rotate Admin Passphrase
             </h3>
@@ -238,7 +238,7 @@ export default function AdminSecurityOverviewClient({
             <button
               type="submit"
               disabled={savingPwd || !strength.meetsMinLength}
-              className="w-full rounded-xl bg-[#f05e25] hover:bg-[#d94e18] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60 cursor-pointer transition-colors shadow-xs"
+              className="w-full rounded-xl bg-[#3f6e15] hover:bg-[#315710] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60 cursor-pointer transition-colors shadow-xs"
             >
               {savingPwd ? "Updating..." : "Update Passphrase"}
             </button>
@@ -250,7 +250,7 @@ export default function AdminSecurityOverviewClient({
       <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
         <div className="flex items-center justify-between gap-4 border-b border-slate-100 pb-3">
           <div className="flex items-center gap-2 text-[#3f6e15]">
-            <Laptop className="h-4 w-4 text-[#f05e25]" />
+            <Laptop className="h-4 w-4 text-[#3f6e15]" />
             <h3 className="font-heading font-bold text-xl text-[#1c1917]">
               Active Administrator Sessions ({sessions.length})
             </h3>

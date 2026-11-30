@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { TripDetailView } from "@/components/destinations/TripDetailView";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { REGIONS } from "@/data/trips";
 import prisma from "@/lib/prisma";
 import {
   getAllTripSlugs,
@@ -96,16 +97,28 @@ async function DestinationDetailContent({
     }),
   ]);
 
+  const regionLabel = trip.region
+    ? REGIONS.find((r) => r.id === trip.region)?.label ??
+      trip.region
+        .split("-")
+        .filter(Boolean)
+        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+        .join(" ")
+    : null;
+
+  const breadcrumbItems = [
+    { name: "Home", path: "/" },
+    { name: "Destinations", path: "/destinations" },
+    ...(trip.region && regionLabel
+      ? [{ name: regionLabel, path: `/destinations/region/${trip.region}` }]
+      : []),
+    { name: trip.name, path: `/destinations/${trip.slug}` },
+  ];
+
   return (
     <>
       <JsonLd data={buildTouristTripJsonLd(trip, settings)} />
-      <JsonLd
-        data={buildBreadcrumbJsonLd([
-          { name: "Home", path: "/" },
-          { name: "Destinations", path: "/destinations" },
-          { name: trip.name, path: `/destinations/${trip.slug}` },
-        ])}
-      />
+      <JsonLd data={buildBreadcrumbJsonLd(breadcrumbItems)} />
       {trip.faqs.length > 0 && <JsonLd data={buildFaqJsonLd(trip.faqs)} />}
       <TripDetailView
         trip={trip}

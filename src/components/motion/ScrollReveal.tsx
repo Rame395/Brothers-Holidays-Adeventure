@@ -48,7 +48,7 @@ export function ScrollReveal({
   className = "",
   delay = 0,
   distance = 52,
-  duration = 850,
+  duration = 600,
   direction = "up",
 }: ScrollRevealProps) {
   const ref = useRef<HTMLDivElement | null>(null);
@@ -75,7 +75,7 @@ export function ScrollReveal({
           }
         }
       },
-      { threshold: 0.15, rootMargin: "0px 0px -80px 0px" }
+      { threshold: 0.05, rootMargin: "0px 0px -16px 0px" }
     );
 
     observer.observe(el);

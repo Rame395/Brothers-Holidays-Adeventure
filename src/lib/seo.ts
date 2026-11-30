@@ -334,9 +334,16 @@ export function buildTouristTripJsonLd(
   const tripUrl = absoluteUrl(`/destinations/${trip.slug}`);
   const bookUrl = absoluteUrl(`/destinations/${trip.slug}#book`);
 
+  const lowestUsdPrice =
+    trip.priceTiers && trip.priceTiers.length > 0
+      ? Math.min(
+          ...trip.priceTiers.map((tier) => nprToUsd(tier.price, tier.priceUsd))
+        )
+      : nprToUsd(trip.price, trip.priceUsd);
+
   const offers = {
     "@type": "Offer",
-    price: nprToUsd(trip.price, trip.priceUsd),
+    price: lowestUsdPrice,
     priceCurrency: "USD",
     availability: "https://schema.org/InStock",
     url: bookUrl,
@@ -347,9 +354,13 @@ export function buildTouristTripJsonLd(
     "@type": ["TouristTrip", "Product"],
     name: trip.name,
     description: trip.overview,
+    duration: `P${Math.max(1, trip.days)}D`,
     url: tripUrl,
     image: images,
     touristType: trip.categories,
+    ...(trip.metaKeywords?.length
+      ? { keywords: trip.metaKeywords.join(", ") }
+      : {}),
     brand: {
       "@type": "Organization",
       name: settings.siteName,

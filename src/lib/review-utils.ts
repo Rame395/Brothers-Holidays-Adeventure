@@ -115,6 +115,25 @@ export const createReviewSchema = z.object({
 
 export const patchReviewSchema = createReviewSchema.partial();
 
+export const publicReviewSchema = z.object({
+  rating: z.coerce
+    .number()
+    .int()
+    .min(1, "Please select a rating between 1 and 5.")
+    .max(5, "Rating cannot exceed 5."),
+  authorName: optionalTrimmedString(100),
+  authorCountry: optionalTrimmedString(80),
+  title: optionalTrimmedString(140),
+  comment: z
+    .string()
+    .trim()
+    .min(10, "Please write at least 10 characters about your experience.")
+    .max(1400, "Review comment cannot exceed 1400 characters."),
+  tripId: optionalTrimmedString(64),
+  tripName: optionalTrimmedString(140),
+  tripDate: optionalTripDate,
+});
+
 export function parseReviewDateInput(raw: string | null | undefined): Date | null {
   if (!raw) return null;
   const trimmed = raw.trim();

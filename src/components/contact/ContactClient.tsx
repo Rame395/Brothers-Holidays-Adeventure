@@ -168,8 +168,8 @@ export function ContactClient({ settings }: { settings: SiteSettingDTO }) {
         {/* Top Header Row */}
         <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-stone-200/80 pb-8 mb-10">
           <div className="space-y-2.5">
-            <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#f05e25]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#f05e25]" />
+            <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#3f6e15]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#3f6e15]" />
               Kathmandu Liaison Desk · Nepal
             </span>
             <h1 className="font-serif text-4xl sm:text-5xl font-bold tracking-tight text-[#111827]">
@@ -197,7 +197,7 @@ export function ContactClient({ settings }: { settings: SiteSettingDTO }) {
                     htmlFor="contact-full-name"
                     className="block text-xs font-semibold uppercase tracking-[0.12em] text-stone-700"
                   >
-                    Full Name <span className="text-[#f05e25]">*</span>
+                    Full Name <span className="text-[#3f6e15]">*</span>
                   </label>
                   <input
                     id="contact-full-name"
@@ -208,7 +208,7 @@ export function ContactClient({ settings }: { settings: SiteSettingDTO }) {
                     onChange={(e) =>
                       setFormState({ ...formState, fullName: e.target.value })
                     }
-                    className="w-full h-12 px-4 rounded-xl bg-[#faf9f7] border border-stone-200 text-sm text-[#111827] placeholder:text-stone-400 focus:bg-white focus:border-[#1c1917] focus:ring-2 focus:ring-[#f05e25]/20 outline-none transition"
+                    className="w-full h-12 px-4 rounded-xl bg-[#faf9f7] border border-stone-200 text-sm text-[#111827] placeholder:text-stone-400 focus:bg-white focus:border-[#3f6e15] focus:ring-2 focus:ring-[#3f6e15]/20 outline-none transition"
                   />
                 </div>
 
@@ -218,7 +218,7 @@ export function ContactClient({ settings }: { settings: SiteSettingDTO }) {
                     htmlFor="contact-email"
                     className="block text-xs font-semibold uppercase tracking-[0.12em] text-stone-700"
                   >
-                    Email Address <span className="text-[#f05e25]">*</span>
+                    Email Address <span className="text-[#3f6e15]">*</span>
                   </label>
                   <input
                     id="contact-email"
@@ -229,7 +229,7 @@ export function ContactClient({ settings }: { settings: SiteSettingDTO }) {
                     onChange={(e) =>
                       setFormState({ ...formState, email: e.target.value })
                     }
-                    className="w-full h-12 px-4 rounded-xl bg-[#faf9f7] border border-stone-200 text-sm text-[#111827] placeholder:text-stone-400 focus:bg-white focus:border-[#1c1917] focus:ring-2 focus:ring-[#f05e25]/20 outline-none transition"
+                    className="w-full h-12 px-4 rounded-xl bg-[#faf9f7] border border-stone-200 text-sm text-[#111827] placeholder:text-stone-400 focus:bg-white focus:border-[#3f6e15] focus:ring-2 focus:ring-[#3f6e15]/20 outline-none transition"
                   />
                 </div>
 
@@ -239,9 +239,9 @@ export function ContactClient({ settings }: { settings: SiteSettingDTO }) {
                     htmlFor="contact-phone"
                     className="block text-xs font-semibold uppercase tracking-[0.12em] text-stone-700"
                   >
-                    Phone / WhatsApp <span className="text-[#f05e25]">*</span>
+                    Phone / WhatsApp <span className="text-[#3f6e15]">*</span>
                   </label>
-                  <div className="flex items-center h-12 rounded-xl bg-[#faf9f7] border border-stone-200 focus-within:bg-white focus-within:border-[#1c1917] focus-within:ring-2 focus-within:ring-[#f05e25]/20 transition overflow-hidden">
+                  <div className="flex items-center h-12 rounded-xl bg-[#faf9f7] border border-stone-200 focus-within:bg-white focus-within:border-[#3f6e15] focus-within:ring-2 focus-within:ring-[#3f6e15]/20 transition overflow-hidden">
                     <select
                       aria-label="Country dial code"
                       value={dialCode}
@@ -281,7 +281,7 @@ export function ContactClient({ settings }: { settings: SiteSettingDTO }) {
                     id="contact-interest"
                     value={selectedInterest}
                     onChange={(e) => setSelectedInterest(e.target.value)}
-                    className="w-full h-12 px-4 rounded-xl bg-[#faf9f7] border border-stone-200 text-sm text-[#111827] focus:bg-white focus:border-[#1c1917] focus:ring-2 focus:ring-[#f05e25]/20 outline-none transition cursor-pointer"
+                    className="w-full h-12 px-4 rounded-xl bg-[#faf9f7] border border-stone-200 text-sm text-[#111827] focus:bg-white focus:border-[#3f6e15] focus:ring-2 focus:ring-[#3f6e15]/20 outline-none transition cursor-pointer"
                   >
                     {TREK_INTERESTS.map((interest) => (
                       <option key={interest} value={interest}>
@@ -307,7 +307,7 @@ export function ContactClient({ settings }: { settings: SiteSettingDTO }) {
                     onChange={(e) =>
                       setFormState({ ...formState, city: e.target.value })
                     }
-                    className="w-full h-12 px-4 rounded-xl bg-[#faf9f7] border border-stone-200 text-sm text-[#111827] placeholder:text-stone-400 focus:bg-white focus:border-[#1c1917] focus:ring-2 focus:ring-[#f05e25]/20 outline-none transition"
+                    className="w-full h-12 px-4 rounded-xl bg-[#faf9f7] border border-stone-200 text-sm text-[#111827] placeholder:text-stone-400 focus:bg-white focus:border-[#3f6e15] focus:ring-2 focus:ring-[#3f6e15]/20 outline-none transition"
                   />
                 </div>
 
@@ -327,7 +327,7 @@ export function ContactClient({ settings }: { settings: SiteSettingDTO }) {
                     onChange={(e) =>
                       setFormState({ ...formState, country: e.target.value })
                     }
-                    className="w-full h-12 px-4 rounded-xl bg-[#faf9f7] border border-stone-200 text-sm text-[#111827] placeholder:text-stone-400 focus:bg-white focus:border-[#1c1917] focus:ring-2 focus:ring-[#f05e25]/20 outline-none transition"
+                    className="w-full h-12 px-4 rounded-xl bg-[#faf9f7] border border-stone-200 text-sm text-[#111827] placeholder:text-stone-400 focus:bg-white focus:border-[#3f6e15] focus:ring-2 focus:ring-[#3f6e15]/20 outline-none transition"
                   />
                 </div>
 
@@ -338,7 +338,7 @@ export function ContactClient({ settings }: { settings: SiteSettingDTO }) {
                     className="block text-xs font-semibold uppercase tracking-[0.12em] text-stone-700"
                   >
                     Message / Special Requests{" "}
-                    <span className="text-[#f05e25]">*</span>
+                    <span className="text-[#3f6e15]">*</span>
                   </label>
                   <textarea
                     id="contact-message"
@@ -349,7 +349,7 @@ export function ContactClient({ settings }: { settings: SiteSettingDTO }) {
                     onChange={(e) =>
                       setFormState({ ...formState, message: e.target.value })
                     }
-                    className="w-full p-4 rounded-xl bg-[#faf9f7] border border-stone-200 text-sm text-[#111827] placeholder:text-stone-400 focus:bg-white focus:border-[#1c1917] focus:ring-2 focus:ring-[#f05e25]/20 outline-none transition resize-y"
+                    className="w-full p-4 rounded-xl bg-[#faf9f7] border border-stone-200 text-sm text-[#111827] placeholder:text-stone-400 focus:bg-white focus:border-[#3f6e15] focus:ring-2 focus:ring-[#3f6e15]/20 outline-none transition resize-y"
                   />
                 </div>
 
@@ -364,7 +364,7 @@ export function ContactClient({ settings }: { settings: SiteSettingDTO }) {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="bg-[#1c1917] hover:bg-[#f05e25] text-white rounded-full px-8 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] inline-flex items-center justify-center gap-2.5 transition-colors shadow-sm cursor-pointer disabled:opacity-50"
+                    className="bg-[#3f6e15] hover:bg-[#315710] text-white rounded-full px-8 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] inline-flex items-center justify-center gap-2.5 transition-colors shadow-sm cursor-pointer disabled:opacity-50"
                   >
                     <span>
                       {isSubmitting ? "Sending Enquiry..." : "Send Enquiry"}
@@ -373,7 +373,7 @@ export function ContactClient({ settings }: { settings: SiteSettingDTO }) {
                   </button>
 
                   <div className="inline-flex items-center gap-2 text-xs text-[#374151]">
-                    <Lock className="h-3.5 w-3.5 shrink-0 text-[#f05e25]" aria-hidden="true" />
+                    <Lock className="h-3.5 w-3.5 shrink-0 text-[#3f6e15]" aria-hidden="true" />
                     <span>Direct to our Thamel desk · No booking brokers</span>
                   </div>
                 </div>
@@ -385,7 +385,7 @@ export function ContactClient({ settings }: { settings: SiteSettingDTO }) {
               >
                 <div className="flex items-center gap-3 text-[#111827]">
                   <BadgeCheck
-                    className="h-8 w-8 shrink-0 text-[#f05e25]"
+                    className="h-8 w-8 shrink-0 text-[#3f6e15]"
                     aria-hidden="true"
                   />
                   <h2 className="font-serif text-2xl font-bold">
@@ -394,7 +394,7 @@ export function ContactClient({ settings }: { settings: SiteSettingDTO }) {
                 </div>
 
                 {reference && (
-                  <span className="inline-block rounded-full bg-white px-3.5 py-1 font-mono text-xs font-semibold text-[#f05e25] border border-stone-200">
+                  <span className="inline-block rounded-full bg-white px-3.5 py-1 font-mono text-xs font-semibold text-[#3f6e15] border border-stone-200">
                     Ref · {reference}
                   </span>
                 )}
@@ -409,7 +409,7 @@ export function ContactClient({ settings }: { settings: SiteSettingDTO }) {
                 <button
                   type="button"
                   onClick={resetForm}
-                  className="bg-[#1c1917] hover:bg-[#f05e25] text-white rounded-full px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] transition-colors cursor-pointer"
+                  className="bg-[#3f6e15] hover:bg-[#315710] text-white rounded-full px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.16em] transition-colors cursor-pointer"
                 >
                   Send Another Enquiry
                 </button>
@@ -436,7 +436,7 @@ export function ContactClient({ settings }: { settings: SiteSettingDTO }) {
               {/* Top-right Live Nepal Time Badge */}
               <div className="relative z-10 flex justify-end">
                 <div className="bg-[#0d161b]/65 backdrop-blur-md border border-white/15 rounded-full px-3.5 py-1.5 text-xs text-white flex items-center gap-2 shadow-sm">
-                  <span className="h-2 w-2 rounded-full bg-[#f05e25] animate-pulse" />
+                  <span className="h-2 w-2 rounded-full bg-[#8bc34a] animate-pulse" />
                   <span className="font-medium tracking-wide">
                     Kathmandu · {currentTime || "09:42 AM"} NPT
                   </span>
@@ -446,7 +446,7 @@ export function ContactClient({ settings }: { settings: SiteSettingDTO }) {
               {/* Bottom Editorial Caption & Quick Contact Actions */}
               <div className="relative z-10 space-y-4 pt-20">
                 <div className="space-y-1.5">
-                  <span className="block text-[11px] font-semibold uppercase tracking-[0.22em] text-[#f3ca7e]">
+                  <span className="block text-[11px] font-semibold uppercase tracking-[0.22em] text-[#a3cf75]">
                     Your Himalayan Journey
                   </span>
                   <h2 className="font-serif text-2xl sm:text-3xl font-bold leading-tight text-white">
@@ -460,7 +460,7 @@ export function ContactClient({ settings }: { settings: SiteSettingDTO }) {
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => trackWhatsAppClick("contact_card")}
-                    className="inline-flex items-center gap-2 rounded-full bg-[#f05e25] hover:bg-[#d94d16] px-4 py-2 text-xs font-semibold text-white transition-colors shadow-sm"
+                    className="inline-flex items-center gap-2 rounded-full bg-[#3f6e15] hover:bg-[#315710] px-4 py-2 text-xs font-semibold text-white transition-colors shadow-sm"
                   >
                     <MessageCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span>WhatsApp Chat</span>
@@ -492,7 +492,7 @@ export function ContactClient({ settings }: { settings: SiteSettingDTO }) {
         >
           {/* 1. Kathmandu Office */}
           <div className="rounded-2xl bg-[#faf9f7] border border-stone-200/80 p-6 space-y-2.5">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#f05e25]">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#3f6e15]">
               <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Kathmandu Office</span>
             </div>
@@ -503,7 +503,7 @@ export function ContactClient({ settings }: { settings: SiteSettingDTO }) {
               href="https://maps.google.com/?q=Thamel,Kathmandu,Nepal"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#111827] hover:text-[#f05e25] transition-colors"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#111827] hover:text-[#3f6e15] transition-colors"
             >
               <span>Open in Google Maps</span>
               <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -512,20 +512,20 @@ export function ContactClient({ settings }: { settings: SiteSettingDTO }) {
 
           {/* 2. Direct Line & Hours */}
           <div className="rounded-2xl bg-[#faf9f7] border border-stone-200/80 p-6 space-y-2.5">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#f05e25]">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#3f6e15]">
               <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Direct Line &amp; Hours</span>
             </div>
             <div className="space-y-1 text-sm text-[#111827]">
               <a
                 href={`tel:${cleanPhoneHref}`}
-                className="block font-medium hover:text-[#f05e25] transition-colors"
+                className="block font-medium hover:text-[#3f6e15] transition-colors"
               >
                 {settings.contactPhone}
               </a>
               <a
                 href={`mailto:${settings.contactEmail}`}
-                className="block text-stone-600 hover:text-[#f05e25] transition-colors"
+                className="block text-stone-600 hover:text-[#3f6e15] transition-colors"
               >
                 {settings.contactEmail}
               </a>
@@ -537,7 +537,7 @@ export function ContactClient({ settings }: { settings: SiteSettingDTO }) {
 
           {/* 3. Certified Mountain Team */}
           <div className="rounded-2xl bg-[#faf9f7] border border-stone-200/80 p-6 space-y-2.5">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#f05e25]">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#3f6e15]">
               <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Certified Mountain Team</span>
             </div>

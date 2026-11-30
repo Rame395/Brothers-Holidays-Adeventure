@@ -332,7 +332,7 @@ export default function AdminGuidesClient({
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#f05e25] hover:bg-[#d94e18] disabled:opacity-60 px-5 py-2 text-xs font-bold uppercase tracking-wider text-white shadow-xs transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#3f6e15] hover:bg-[#315710] disabled:opacity-60 px-5 py-2 text-xs font-bold uppercase tracking-wider text-white shadow-xs transition-colors cursor-pointer"
                 >
                   <Save className="h-3.5 w-3.5" />
                   <span>
@@ -477,8 +477,8 @@ export default function AdminGuidesClient({
               </div>
 
               {/* SEO Metadata Panel */}
-              <div className="rounded-2xl border border-[#f05e25]/25 bg-[#fffaf7] p-4 space-y-3.5">
-                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#f05e25]">
+              <div className="rounded-2xl border border-[#3f6e15]/25 bg-[#f8f7f4] p-4 space-y-3.5">
+                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#3f6e15]">
                   Guide SEO Metadata
                 </p>
 
@@ -644,7 +644,7 @@ export default function AdminGuidesClient({
                     ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                     : seo.score >= 60
                     ? "bg-amber-50 text-amber-800 border-amber-200"
-                    : "bg-orange-50 text-[#d94e18] border-orange-200";
+                    : "bg-rose-50 text-rose-700 border-rose-200";
 
                 return (
                   <div

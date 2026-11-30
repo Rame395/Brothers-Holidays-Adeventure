@@ -9,6 +9,9 @@ import {
   Phone,
   ShieldCheck,
 } from "lucide-react";
+import { CompanyPageHero } from "@/components/company/CompanyPageHero";
+import { CompanyPagesFooterNav } from "@/components/company/CompanyPagesFooterNav";
+import { RidgeTrekkerWatermark } from "@/components/company/RidgeTrekkerWatermark";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { LegalDocumentsGallery } from "@/components/legal/LegalDocumentsGallery";
 import { getPublishedLegalDocuments } from "@/lib/data";
@@ -91,28 +94,20 @@ export default async function LegalDocumentsPage() {
         ])}
       />
 
-      <div className="min-h-screen bg-[#faf9f6] text-[#111827] pt-24 sm:pt-32 pb-20">
-        {/* Header */}
-        <section className="max-w-6xl mx-auto px-5 sm:px-8">
-          <div className="space-y-4 border-b border-[#e7e3dc] pb-9">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#3f6e15]">
-              Government Authorized · Nepal
-            </p>
-            <h1 className="font-serif text-3xl sm:text-5xl font-semibold uppercase tracking-wide text-[#111827] leading-tight">
-              Legal Documents &amp; Official Accreditations
-            </h1>
-            <p className="text-sm sm:text-base text-[#374151] max-w-3xl leading-relaxed">
-              Brothers Holidays Adventure Pvt. Ltd. is a 100% locally owned,
-              government-registered trekking and mountaineering company based in
-              Thamel, Kathmandu. Every permit, flight booking, and expedition
-              departure operates under full statutory licensing from Nepal&apos;s
-              tourism authorities.
-            </p>
-          </div>
-        </section>
+      <main className="min-h-screen bg-white text-[#111827]">
+        <CompanyPageHero
+          eyebrow="Government Authorized · Nepal"
+          title="Legal Documents & Official Accreditations"
+          subtitle="100% locally owned, government-registered trekking and mountaineering outfitter based in Thamel, Kathmandu—operating under full statutory licensing."
+          imageSrc="/images/trips/kathmandu.jpg"
+          imageAlt="Kathmandu valley heritage temples and Himalayan foothill skyline"
+        />
 
         {/* Uploaded Certificate Scans + Statutory Credentials */}
-        <section className="max-w-6xl mx-auto px-5 sm:px-8 pt-10 space-y-12">
+        <div className="relative w-full overflow-hidden bg-white py-12 sm:py-16">
+          <RidgeTrekkerWatermark flip />
+
+          <section className="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 space-y-12">
           <LegalDocumentsGallery documents={documents} />
 
           <div className="space-y-5">
@@ -138,7 +133,7 @@ export default async function LegalDocumentsPage() {
                       <div className="w-10 h-10 rounded-xl bg-[#3f6e15]/10 text-[#3f6e15] flex items-center justify-center shrink-0">
                         <Icon className="w-5 h-5" />
                       </div>
-                      <span className="inline-flex items-center rounded-full bg-[#faf9f7] border border-stone-200 px-3 py-1 text-[11px] font-bold text-[#f05e25]">
+                      <span className="inline-flex items-center rounded-full bg-[#faf9f7] border border-stone-200 px-3 py-1 text-[11px] font-bold text-[#3f6e15]">
                         {doc.code}
                       </span>
                     </div>
@@ -169,7 +164,7 @@ export default async function LegalDocumentsPage() {
           {/* Direct Verification CTA */}
           <div className="rounded-2xl border border-[#3f6e15]/20 bg-white p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 shadow-xs">
             <div className="space-y-2 max-w-2xl">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#f05e25]">
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#3f6e15]">
                 Verified Peace of Mind
               </p>
               <h2 className="font-heading text-2xl sm:text-3xl font-bold text-[#111827]">
@@ -184,7 +179,7 @@ export default async function LegalDocumentsPage() {
             <div className="flex flex-wrap items-center gap-3 shrink-0">
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-2 rounded-full bg-[#f05e25] hover:bg-[#d94e18] px-6 py-3 text-xs font-bold uppercase tracking-wider text-white transition-colors"
+                className="inline-flex items-center gap-2 rounded-full bg-[#3f6e15] hover:bg-[#315710] px-6 py-3 text-xs font-bold uppercase tracking-wider text-white transition-colors"
               >
                 <span>Request Document Copies</span>
                 <ArrowRight className="w-4 h-4" />
@@ -198,8 +193,11 @@ export default async function LegalDocumentsPage() {
               </Link>
             </div>
           </div>
+
+          <CompanyPagesFooterNav currentPath="/legal-documents" />
         </section>
-      </div>
+        </div>
+      </main>
     </>
   );
 }

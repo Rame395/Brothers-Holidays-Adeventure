@@ -2,64 +2,48 @@
 
 import {
   ArrowRight,
-  ArrowUpRight,
-  Bell,
   ChevronDown,
   ChevronRight,
-  ChevronsRight,
-  Compass,
-  FileCheck2,
-  MapPin,
   Menu,
-  Mountain,
   Phone,
-  Send,
-  ShieldCheck,
   User,
   X,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CATEGORIES, COUNTRIES, REGIONS } from "@/data/trips";
-import {
-  PEAK_BRACKETS,
-  buildPeakBracketHref,
-  matchesPeakBracket,
-} from "@/lib/peak-brackets";
+import { CATEGORIES, REGIONS } from "@/data/trips";
 import type {
-  DestinationCountryDTO,
   DestinationRegionDTO,
   DestinationTaxonomyDTO,
   NavTripDTO,
   TripCategoryDTO,
 } from "@/lib/types";
 
-type ActiveDesktopMenu =
-  | "destinations"
-  | "activities"
-  | "peaks"
-  | "guides"
-  | "company"
-  | null;
+type ActiveDesktopMenu = "treks" | "activities" | "guides" | "company" | null;
+type MobileSection = "treks" | "activities" | "guides" | "company" | null;
 
-type MobileSection =
-  | "destinations"
-  | "activities"
-  | "peaks"
-  | "guides"
-  | "company"
-  | null;
+const PRIORITY_TREK_ORDER: readonly string[] = [
+  "everest-base-camp-trek",
+  "annapurna-base-camp-trek",
+  "annapurna-circuit-trek",
+  "manaslu-circuit-trek",
+  "upper-mustang-trek",
+  "mardi-himal-trek",
+  "ghorepani-poon-hill-trek",
+  "langtang-valley-trek",
+  "gokyo-valley-trek",
+  "everest-three-high-passes-trek",
+  "everest-base-camp-via-gokyo-trek",
+  "tilicho-lake-trek",
+  "tsum-valley-trek",
+  "kanchenjunga-base-camp-trek",
+  "everest-view-trek",
+];
 
-const FALLBACK_COUNTRIES: DestinationCountryDTO[] = COUNTRIES.map((c, i) => ({
-  id: c.id,
-  slug: c.id,
-  name: c.label,
-  blurb: c.blurb,
-  heroImage: c.image,
-  sortOrder: i + 1,
-  isActive: true,
-}));
+const PRIORITY_TREK_INDEX = new Map(
+  PRIORITY_TREK_ORDER.map((slug, idx) => [slug, idx])
+);
 
 const FALLBACK_CATEGORIES: TripCategoryDTO[] = CATEGORIES.map((c, i) => ({
   id: c.id,
@@ -86,11 +70,11 @@ const FALLBACK_REGIONS: DestinationRegionDTO[] = REGIONS.map((r, i) => ({
 
 const COMPANY_SUB_LINKS = [
   { label: "About Us", href: "/about" },
-  { label: "Our Team", href: "/about#our-team" },
+  { label: "Our Team", href: "/our-team" },
   { label: "Our Vision", href: "/our-vision" },
   { label: "Legal Documents", href: "/legal-documents" },
-  { label: "Why Brothers Holidays", href: "/about#why-travel-with-us" },
-  { label: "Responsible Travel", href: "/about#responsible-travel" },
+  { label: "Why Brothers Holidays", href: "/why-brothers-holidays" },
+  { label: "Responsible Travel", href: "/responsible-travel" },
   { label: "Terms and Conditions", href: "/terms-and-conditions" },
   { label: "Payment Procedure & Details", href: "/payment-procedure" },
   { label: "Privacy Policy", href: "/privacy-policy" },
@@ -100,22 +84,22 @@ const GUIDE_SUB_LINKS = [
   {
     label: "All Travel Guides",
     href: "/guides",
-    desc: "Destination notes, altitude prep & trail advisories",
+    desc: "Destination notes, altitude prep and trail advisories",
   },
   {
     label: "Field Journal & Blog",
     href: "/journal",
-    desc: "Dispatches from Khumbu, Manaslu & Dolpo",
+    desc: "Dispatches from Khumbu, Manaslu and Dolpo",
   },
   {
     label: "Himalayan Trekking Routes",
     href: "/treks",
-    desc: "Classic & high-pass trail directory",
+    desc: "Classic and high-pass trail directory",
   },
   {
     label: "Risk-Free Booking Policy",
     href: "/booking-policy",
-    desc: "Flexible dates, low deposit & weather protection",
+    desc: "Flexible dates, low deposit and weather protection",
   },
 ];
 
@@ -154,34 +138,49 @@ export function Nav({
   taxonomy?: DestinationTaxonomyDTO;
   contactPhone?: string;
 }) {
-  const countries =
-    taxonomy && taxonomy.countries.length > 0
-      ? taxonomy.countries
-      : FALLBACK_COUNTRIES;
   const categories =
     taxonomy && taxonomy.categories.length > 0
       ? taxonomy.categories
       : FALLBACK_CATEGORIES;
   const regions = taxonomy ? taxonomy.regions : FALLBACK_REGIONS;
+  const nepalRegions = useMemo(
+    () => regions.filter((r) => r.countrySlug === "nepal"),
+    [regions]
+  );
 
   const tripsSource = useMemo<NavTripDTO[]>(() => {
     if (navTrips && navTrips.length > 0) return navTrips;
     return [];
   }, [navTrips]);
 
+  const nepalTreks = useMemo(() => {
+    const filtered = tripsSource.filter(
+      (t) =>
+        t.country === "nepal" &&
+        (t.categories.includes("trekking") ||
+          t.categories.includes("short-trek"))
+    );
+    return [...filtered].sort((a, b) => {
+      const rankA = PRIORITY_TREK_INDEX.get(a.slug);
+      const rankB = PRIORITY_TREK_INDEX.get(b.slug);
+      if (rankA !== undefined && rankB !== undefined) return rankA - rankB;
+      if (rankA !== undefined) return -1;
+      if (rankB !== undefined) return 1;
+      return a.name.localeCompare(b.name);
+    });
+  }, [tripsSource]);
+
   const [open, setOpen] = useState(false);
   const [activeMenu, setActiveMenu] = useState<ActiveDesktopMenu>(null);
-  const [selectedCountrySlug, setSelectedCountrySlug] = useState<string | null>(
-    null
-  );
-  const [selectedActivitySlug, setSelectedActivitySlug] = useState<string | null>(
-    null
-  );
-  const [hoverImg, setHoverImg] = useState<string | null>(null);
-  const [mobileSection, setMobileSection] =
-    useState<MobileSection>("destinations");
-  const [mobileCountrySlug, setMobileCountrySlug] = useState<string | null>(
-    "nepal"
+  const [selectedTrekRegion, setSelectedTrekRegion] =
+    useState<string>("popular");
+  const [selectedActivitySlug, setSelectedActivitySlug] = useState<
+    string | null
+  >(null);
+  const [hoveredTrip, setHoveredTrip] = useState<NavTripDTO | null>(null);
+  const [mobileSection, setMobileSection] = useState<MobileSection>("treks");
+  const [mobileRegionSlug, setMobileRegionSlug] = useState<string | null>(
+    "everest"
   );
   const [scrolled, setScrolled] = useState(false);
   const [hideForTripSubnav, setHideForTripSubnav] = useState(false);
@@ -194,6 +193,14 @@ export function Nav({
   const hasDarkHero =
     pathname === "/" ||
     pathname === "/about" ||
+    pathname === "/our-team" ||
+    pathname === "/our-vision" ||
+    pathname === "/legal-documents" ||
+    pathname === "/why-brothers-holidays" ||
+    pathname === "/responsible-travel" ||
+    pathname === "/terms-and-conditions" ||
+    pathname === "/payment-procedure" ||
+    pathname === "/privacy-policy" ||
     pathname === "/destinations" ||
     pathname.startsWith("/destinations/country/") ||
     pathname.startsWith("/destinations/category/") ||
@@ -333,15 +340,19 @@ export function Nav({
     };
   }, []);
 
-  const activeCountry =
-    countries.find((c) => c.slug === selectedCountrySlug) ?? countries[0];
-  const regionsForActiveCountry = regions.filter(
-    (r) => r.countrySlug === activeCountry?.slug
-  );
-  const countryTrips = useMemo(() => {
-    if (!activeCountry) return [];
-    return tripsSource.filter((t) => t.country === activeCountry.slug);
-  }, [activeCountry, tripsSource]);
+  const activeRegion =
+    selectedTrekRegion === "popular"
+      ? null
+      : nepalRegions.find((r) => r.slug === selectedTrekRegion) ?? null;
+
+  const displayedTreks = useMemo(() => {
+    if (!activeRegion) {
+      return nepalTreks.slice(0, 12);
+    }
+    return nepalTreks.filter((t) => t.region === activeRegion.slug);
+  }, [activeRegion, nepalTreks]);
+
+  const previewTrip = hoveredTrip ?? displayedTreks[0] ?? nepalTreks[0] ?? null;
 
   const activeActivity =
     categories.find((c) => c.slug === selectedActivitySlug) ?? categories[0];
@@ -352,49 +363,32 @@ export function Nav({
     );
   }, [activeActivity, tripsSource]);
 
-  const peakGroups = useMemo(
-    () =>
-      PEAK_BRACKETS.map((bracket) => ({
-        bracket,
-        trips: tripsSource
-          .filter((t) => matchesPeakBracket(t, bracket.id))
-          .slice(0, 8),
-      })),
-    [tripsSource]
-  );
-
-  const featureCountryImg =
-    hoverImg ??
-    countryTrips[0]?.image ??
-    activeCountry?.heroImage ??
-    "/images/trips/everest.jpg";
-
   const triggerBtnClass = (isOpen: boolean, isRouteActive = false) =>
-    `inline-flex items-center gap-1.5 rounded-none px-3.5 xl:px-4 h-full text-[11.5px] xl:text-[12px] font-semibold uppercase tracking-[0.09em] xl:tracking-[0.11em] whitespace-nowrap transition-colors cursor-pointer ${
+    `inline-flex items-center gap-1.5 rounded-[8px] px-3.5 py-2 text-[14px] font-medium whitespace-nowrap transition-[background-color,color] duration-150 cursor-pointer ${
       isOpen
-        ? "bg-[#f05e25] text-white"
+        ? "bg-[#f4f2ec] text-[#3f6e15]"
         : isRouteActive
         ? isSolid
-          ? "text-[#3f6e15] border-b-2 border-[#f05e25]"
-          : "text-white border-b-2 border-[#f05e25]"
+          ? "text-[#3f6e15] bg-[#3f6e15]/[0.07]"
+          : "text-white bg-white/15"
         : isSolid
-        ? "text-[#111827] hover:text-[#f05e25]"
-        : "text-white/95 hover:text-[#ff8a50]"
+        ? "text-[#1f2937] hover:bg-[#f6f4ef] hover:text-[#111827]"
+        : "text-white/92 hover:bg-white/12 hover:text-white"
     }`;
 
-  const isDestinationsActive = pathname.startsWith("/destinations");
-  const isPeaksActive =
-    pathname.startsWith("/expeditions") ||
-    pathname === "/destinations/category/peak-climbing";
+  const isTreksActive =
+    pathname.startsWith("/destinations") || pathname.startsWith("/treks");
   const isGuidesActive =
     pathname.startsWith("/guides") ||
     pathname.startsWith("/journal") ||
-    pathname.startsWith("/treks") ||
     pathname === "/booking-policy";
   const isCompanyActive =
     pathname === "/about" ||
+    pathname === "/our-team" ||
     pathname === "/our-vision" ||
     pathname === "/legal-documents" ||
+    pathname === "/why-brothers-holidays" ||
+    pathname === "/responsible-travel" ||
     pathname === "/terms-and-conditions" ||
     pathname === "/payment-procedure" ||
     pathname === "/privacy-policy";
@@ -406,8 +400,8 @@ export function Nav({
       aria-hidden={isHiddenForSubnav}
       className={`fixed inset-x-0 top-0 z-50 w-full transition-[transform,opacity,background-color] duration-300 ${
         isSolid
-          ? "bg-white border-b border-stone-200 shadow-[0_6px_24px_-12px_rgba(15,23,42,0.14)]"
-          : "bg-gradient-to-b from-black/70 via-black/30 to-transparent border-b border-transparent"
+          ? "bg-white/95 backdrop-blur-md border-b border-[#e7e3dc] shadow-[0_4px_20px_-14px_rgba(28,25,23,0.14)]"
+          : "bg-gradient-to-b from-black/60 via-black/25 to-transparent border-b border-transparent"
       } ${
         isHiddenForSubnav
           ? "-translate-y-full opacity-0 pointer-events-none"
@@ -415,58 +409,14 @@ export function Nav({
       }`}
       onMouseLeave={scheduleCloseMenu}
     >
-      {/* Top Risk-Free Booking Policy Bar (collapses smoothly once scrolled) */}
-      <div
-        className={`w-full bg-[#162b0c] text-white transition-all duration-300 overflow-hidden ${
-          scrolled || activeMenu !== null || open
-            ? "max-h-0 opacity-0"
-            : "max-h-12 opacity-100 border-b border-white/10"
-        }`}
-      >
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-9 flex items-center justify-between gap-3 text-[11px] sm:text-xs">
-          <div className="flex items-center justify-center sm:justify-start gap-2 min-w-0 flex-1">
-            <Bell className="w-3.5 h-3.5 text-[#ff8a50] shrink-0" />
-            <span className="truncate font-medium text-white/95">
-              Check Our Risk-Free Booking Policy
-            </span>
-            <Link
-              href="/booking-policy"
-              onClick={closeAllMenus}
-              className="inline-flex items-center gap-1 rounded-[3px] bg-white text-[#162b0c] hover:bg-[#ff8a50] hover:text-white px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider shrink-0 transition-colors"
-            >
-              <span>View Details</span>
-              <ChevronsRight className="w-3 h-3" />
-            </Link>
-          </div>
-
-          <div className="hidden md:flex items-center gap-4 shrink-0 text-[11px] text-white/85">
-            <a
-              href={telHref}
-              className="inline-flex items-center gap-1.5 hover:text-[#ff8a50] transition-colors font-medium"
-            >
-              <Phone className="w-3 h-3 text-[#8bc34a]" />
-              <span>{contactPhone}</span>
-            </a>
-            <Link
-              href="/legal-documents"
-              onClick={closeAllMenus}
-              className="inline-flex items-center gap-1 hover:text-[#ff8a50] transition-colors"
-            >
-              <ShieldCheck className="w-3 h-3 text-[#8bc34a]" />
-              <span>Govt. Licensed · NTB 1509</span>
-            </Link>
-          </div>
-        </div>
-      </div>
-
-      {/* Scroll progress line */}
+      {/* Scroll progress hairline */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] overflow-hidden"
       >
         <div
           ref={progressBarRef}
-          className="h-full w-full origin-left bg-gradient-to-r from-[#3f6e15] via-[#8bc34a] to-[#f05e25] transition-opacity duration-150"
+          className="h-full w-full origin-left bg-[#3f6e15] transition-opacity duration-150"
           style={{
             transform: "scaleX(0)",
             opacity: scrolled && activeMenu === null && !open ? 1 : 0,
@@ -475,8 +425,8 @@ export function Nav({
       </div>
 
       <div className="max-w-7xl mx-auto relative">
-        <nav className="w-full px-4 sm:px-6 lg:px-8 py-2.5 lg:py-0 lg:h-[64px] flex items-center justify-between gap-4">
-          {/* Left: Brand Logo */}
+        <nav className="w-full px-4 sm:px-6 lg:px-8 py-2 lg:py-0 lg:h-[72px] flex items-center justify-between gap-4">
+          {/* Left: Original Company Logo */}
           <Link
             href="/"
             onClick={closeAllMenus}
@@ -486,38 +436,40 @@ export function Nav({
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/images/brothers_logo_navbar.png"
-              alt="BROTHERS Holidays Adventure"
-              className={`h-9 sm:h-10 w-auto max-w-[140px] sm:max-w-[175px] object-contain transition-all duration-300 group-hover:scale-[1.03] ${
+              src={
                 isSolid
-                  ? "brightness-0"
-                  : "drop-shadow-[0_2px_8px_rgba(0,0,0,0.45)]"
+                  ? "/images/brothers_holidays_adventure_logo_8k.png"
+                  : "/images/brothers_logo_navbar.png"
+              }
+              alt="BROTHERS Holidays Adventure"
+              className={`h-11 sm:h-[52px] w-auto max-w-[165px] sm:max-w-[190px] object-contain transition-opacity duration-200 group-hover:opacity-90 ${
+                isSolid
+                  ? ""
+                  : "drop-shadow-[0_2px_10px_rgba(0,0,0,0.55)] brightness-110"
               }`}
             />
           </Link>
 
-          {/* Center: Clean Architectural Rectangular Navigation Tabs */}
-          <div className="hidden lg:flex items-stretch h-full gap-0.5 xl:gap-1">
-            {/* 1. Destinations */}
+          {/* Center: Calm Editorial Navigation */}
+          <div className="hidden lg:flex items-center gap-1">
+            {/* 1. Treks in Nepal */}
             <button
               type="button"
-              onMouseEnter={() => openMenu("destinations")}
-              onFocus={() => openMenu("destinations")}
+              onMouseEnter={() => {
+                setHoveredTrip(null);
+                openMenu("treks");
+              }}
+              onFocus={() => openMenu("treks")}
               onClick={() =>
-                setActiveMenu((m) =>
-                  m === "destinations" ? null : "destinations"
-                )
+                setActiveMenu((m) => (m === "treks" ? null : "treks"))
               }
-              aria-expanded={activeMenu === "destinations"}
-              className={triggerBtnClass(
-                activeMenu === "destinations",
-                isDestinationsActive && !isPeaksActive
-              )}
+              aria-expanded={activeMenu === "treks"}
+              className={triggerBtnClass(activeMenu === "treks", isTreksActive)}
             >
-              <span>Destinations</span>
+              <span>Treks in Nepal</span>
               <ChevronDown
-                className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                  activeMenu === "destinations" ? "rotate-180" : ""
+                className={`w-3.5 h-3.5 opacity-70 transition-transform duration-150 ${
+                  activeMenu === "treks" ? "rotate-180" : ""
                 }`}
               />
             </button>
@@ -528,40 +480,23 @@ export function Nav({
               onMouseEnter={() => openMenu("activities")}
               onFocus={() => openMenu("activities")}
               onClick={() =>
-                setActiveMenu((m) => (m === "activities" ? null : "activities"))
+                setActiveMenu((m) =>
+                  m === "activities" ? null : "activities"
+                )
               }
               aria-expanded={activeMenu === "activities"}
               className={triggerBtnClass(activeMenu === "activities")}
             >
               <span>Activities</span>
               <ChevronDown
-                className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                className={`w-3.5 h-3.5 opacity-70 transition-transform duration-150 ${
                   activeMenu === "activities" ? "rotate-180" : ""
                 }`}
               />
             </button>
 
-            {/* 3. Peak Climbing */}
-            <button
-              type="button"
-              onMouseEnter={() => openMenu("peaks")}
-              onFocus={() => openMenu("peaks")}
-              onClick={() =>
-                setActiveMenu((m) => (m === "peaks" ? null : "peaks"))
-              }
-              aria-expanded={activeMenu === "peaks"}
-              className={triggerBtnClass(activeMenu === "peaks", isPeaksActive)}
-            >
-              <span>Peak Climbing</span>
-              <ChevronDown
-                className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                  activeMenu === "peaks" ? "rotate-180" : ""
-                }`}
-              />
-            </button>
-
-            {/* 4. Travel Guide */}
-            <div className="relative flex items-stretch">
+            {/* 3. Travel Guide */}
+            <div className="relative flex items-center">
               <button
                 type="button"
                 onMouseEnter={() => openMenu("guides")}
@@ -577,7 +512,7 @@ export function Nav({
               >
                 <span>Travel Guide</span>
                 <ChevronDown
-                  className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                  className={`w-3.5 h-3.5 opacity-70 transition-transform duration-150 ${
                     activeMenu === "guides" ? "rotate-180" : ""
                   }`}
                 />
@@ -586,31 +521,33 @@ export function Nav({
               {activeMenu === "guides" && (
                 <div
                   onMouseEnter={() => openMenu("guides")}
-                  className="absolute left-0 top-full mt-0 w-72 rounded-none border border-t-2 border-stone-200 border-t-[#f05e25] bg-white shadow-[0_20px_48px_-16px_rgba(15,23,42,0.22)] overflow-hidden z-50"
+                  className="absolute left-0 top-full pt-2 w-80 z-50"
                 >
-                  <div className="divide-y divide-stone-100">
-                    {GUIDE_SUB_LINKS.map((item) => (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        onClick={closeAllMenus}
-                        className="group block px-5 py-3 hover:bg-[#f8fafc] transition-colors"
-                      >
-                        <div className="text-[13px] font-semibold text-[#111827] group-hover:text-[#f05e25] transition-colors">
-                          {item.label}
-                        </div>
-                        <div className="text-[11px] text-[#374151] mt-0.5">
-                          {item.desc}
-                        </div>
-                      </Link>
-                    ))}
+                  <div className="rounded-[16px] border border-[#e7e3dc] bg-white p-2 shadow-[0_20px_50px_-18px_rgba(28,25,23,0.18)]">
+                    <div className="space-y-0.5">
+                      {GUIDE_SUB_LINKS.map((item) => (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          onClick={closeAllMenus}
+                          className="group block rounded-[10px] px-3.5 py-2.5 hover:bg-[#faf9f6] transition-colors"
+                        >
+                          <div className="text-[13.5px] font-medium text-[#111827] group-hover:text-[#3f6e15] transition-colors">
+                            {item.label}
+                          </div>
+                          <div className="text-[12px] text-[#57534d] mt-0.5 leading-snug">
+                            {item.desc}
+                          </div>
+                        </Link>
+                      ))}
+                    </div>
                   </div>
                 </div>
               )}
             </div>
 
-            {/* 5. Company */}
-            <div className="relative flex items-stretch">
+            {/* 4. Company */}
+            <div className="relative flex items-center">
               <button
                 type="button"
                 onMouseEnter={() => openMenu("company")}
@@ -626,7 +563,7 @@ export function Nav({
               >
                 <span>Company</span>
                 <ChevronDown
-                  className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                  className={`w-3.5 h-3.5 opacity-70 transition-transform duration-150 ${
                     activeMenu === "company" ? "rotate-180" : ""
                   }`}
                 />
@@ -635,64 +572,57 @@ export function Nav({
               {activeMenu === "company" && (
                 <div
                   onMouseEnter={() => openMenu("company")}
-                  className="absolute right-0 xl:left-0 xl:right-auto top-full mt-0 w-72 rounded-[14px] border border-[#e7e3dc] bg-white py-1.5 shadow-[0_18px_40px_-14px_rgba(17,24,39,0.16)] overflow-hidden z-50"
+                  className="absolute right-0 xl:left-0 xl:right-auto top-full pt-2 w-72 z-50"
                 >
-                  <div className="divide-y divide-[#f0ede7]">
-                    {COMPANY_SUB_LINKS.map((item) => (
-                      <Link
-                        key={item.href + item.label}
-                        href={item.href}
-                        onClick={closeAllMenus}
-                        className="group flex items-center justify-between gap-2 px-5 py-2.5 text-[14px] font-medium text-[#1f2937] hover:bg-[#faf9f6] hover:text-[#3f6e15] transition-colors"
-                      >
-                        <span>{item.label}</span>
-                        <ChevronRight className="w-3.5 h-3.5 text-stone-400 group-hover:text-[#3f6e15] shrink-0 transition-colors" />
-                      </Link>
-                    ))}
+                  <div className="rounded-[16px] border border-[#e7e3dc] bg-white p-2 shadow-[0_20px_50px_-18px_rgba(28,25,23,0.18)]">
+                    <div className="space-y-0.5">
+                      {COMPANY_SUB_LINKS.map((item) => (
+                        <Link
+                          key={item.href + item.label}
+                          href={item.href}
+                          onClick={closeAllMenus}
+                          className="group flex items-center justify-between gap-2 rounded-[10px] px-3.5 py-2 text-[13.5px] font-medium text-[#1f2937] hover:bg-[#faf9f6] hover:text-[#3f6e15] transition-colors"
+                        >
+                          <span>{item.label}</span>
+                          <ChevronRight className="w-3.5 h-3.5 text-[#a8a29e] group-hover:text-[#3f6e15] shrink-0 transition-colors" />
+                        </Link>
+                      ))}
+                    </div>
                   </div>
                 </div>
               )}
             </div>
           </div>
 
-          {/* Right Desktop Actions */}
+          {/* Right Desktop Actions: Quiet Sign In Link + Single Grounded CTA */}
           <div className="hidden lg:flex items-center gap-2 shrink-0">
-            <Link
-              href="/contact"
-              onClick={closeAllMenus}
-              onMouseEnter={scheduleCloseMenu}
-              className="group inline-flex items-center gap-1.5 rounded-[4px] bg-[#f05e25] hover:bg-[#d94e18] px-3.5 xl:px-4 py-2 text-[11px] xl:text-[11.5px] font-bold uppercase tracking-[0.1em] text-white shadow-sm transition-colors whitespace-nowrap"
-            >
-              <Send className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              <span>Contact</span>
-            </Link>
-
             <Link
               href={customerName ? "/account" : "/login"}
               onClick={closeAllMenus}
               onMouseEnter={scheduleCloseMenu}
-              className={`inline-flex items-center gap-2 rounded-[4px] border pl-1.5 pr-3 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
+              className={`inline-flex items-center gap-2 rounded-[8px] px-3 py-2 text-[13.5px] font-medium transition-colors whitespace-nowrap ${
                 isSolid
-                  ? "border-stone-200 bg-white hover:border-[#3f6e15]/50 text-[#111827]"
-                  : "border-white/35 bg-[#081318]/55 hover:bg-[#081318]/75 text-white"
+                  ? "text-[#374151] hover:text-[#111827] hover:bg-[#f6f4ef]"
+                  : "text-white/90 hover:text-white hover:bg-white/12"
               }`}
             >
-              <span
-                className={`grid h-6 w-6 place-items-center rounded-[3px] text-[11px] font-bold ${
-                  customerName
-                    ? "bg-[#3f6e15] text-white"
-                    : isSolid
-                    ? "bg-[#3f6e15]/10 text-[#3f6e15]"
-                    : "bg-white/20 text-white"
-                }`}
-              >
-                {customerName ? (
-                  customerName.charAt(0).toUpperCase()
-                ) : (
-                  <User className="h-3.5 w-3.5" />
-                )}
-              </span>
-              <span>{customerName ?? "Sign In"}</span>
+              {customerName ? (
+                <span className="h-2 w-2 rounded-full bg-[#3f6e15] shrink-0" />
+              ) : (
+                <User className="h-4 w-4 stroke-[1.6] opacity-80 shrink-0" />
+              )}
+              <span>{customerName ?? "Sign in"}</span>
+            </Link>
+
+            <Link
+              href="/contact"
+              onClick={closeAllMenus}
+              onMouseEnter={scheduleCloseMenu}
+              className={`inline-flex items-center justify-center rounded-[8px] bg-[#3f6e15] hover:bg-[#315710] active:scale-[0.99] px-4 py-2 text-[13.5px] font-medium text-white transition-[background-color,transform] duration-150 whitespace-nowrap ${
+                !isSolid ? "ring-1 ring-white/20" : ""
+              }`}
+            >
+              <span>Contact us</span>
             </Link>
           </div>
 
@@ -701,37 +631,39 @@ export function Nav({
             <a
               href={telHref}
               aria-label="Call Brothers Holidays Adventure"
-              className={`w-9 h-9 rounded-[4px] border flex items-center justify-center transition-colors ${
+              className={`w-9 h-9 rounded-[8px] border flex items-center justify-center transition-colors ${
                 isSolid
-                  ? "bg-white border-stone-200 text-[#3f6e15] hover:border-[#3f6e15]/50"
-                  : "bg-[#081318]/55 border-white/30 text-white hover:bg-[#081318]/75"
+                  ? "bg-white border-[#e7e3dc] text-[#3f6e15] hover:border-[#3f6e15]/50"
+                  : "bg-black/35 border-white/25 text-white hover:bg-black/55"
               }`}
             >
-              <Phone className="h-3.5 w-3.5" />
+              <Phone className="h-4 w-4 stroke-[1.6]" />
             </a>
 
             <Link
               href="/contact"
               onClick={closeAllMenus}
-              className="flex items-center gap-1.5 rounded-[4px] bg-[#f05e25] hover:bg-[#d94e18] px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-white shadow-sm transition-colors"
+              className="inline-flex items-center justify-center rounded-[8px] bg-[#3f6e15] hover:bg-[#315710] px-3.5 py-2 text-[13px] font-medium text-white transition-colors"
             >
               <span>Contact</span>
             </Link>
 
             <button
               type="button"
-              className={`w-9 h-9 rounded-[4px] border flex items-center justify-center cursor-pointer transition-colors ${
+              className={`w-9 h-9 rounded-[8px] border flex items-center justify-center cursor-pointer transition-colors ${
                 isSolid
-                  ? "bg-white border-stone-200 text-[#111827] hover:border-[#3f6e15]/50"
-                  : "bg-[#081318]/55 border-white/30 text-white hover:bg-[#081318]/75"
+                  ? "bg-white border-[#e7e3dc] text-[#111827] hover:border-[#3f6e15]/50"
+                  : "bg-black/35 border-white/25 text-white hover:bg-black/55"
               }`}
               onClick={() => setOpen((v) => !v)}
-              aria-label={open ? "Close navigation menu" : "Open navigation menu"}
+              aria-label={
+                open ? "Close navigation menu" : "Open navigation menu"
+              }
             >
               {open ? (
                 <X
                   className={`h-4 w-4 ${
-                    isSolid ? "text-[#f05e25]" : "text-white"
+                    isSolid ? "text-[#111827]" : "text-white"
                   }`}
                 />
               ) : (
@@ -741,495 +673,486 @@ export function Nav({
           </div>
         </nav>
 
-        {/* MEGA PANEL 1: DESTINATIONS (Flush Rectangular Mega-Menu) */}
-        {activeMenu === "destinations" && (
+        {/* MEGA PANEL 1: TREKS IN NEPAL */}
+        {activeMenu === "treks" && (
           <div
-            onMouseEnter={() => openMenu("destinations")}
-            className="hidden lg:block mx-4 sm:mx-6 lg:mx-8 mt-0 rounded-none border border-t-2 border-stone-200 border-t-[#f05e25] bg-white shadow-[0_20px_48px_-16px_rgba(15,23,42,0.22)] overflow-hidden"
+            onMouseEnter={() => openMenu("treks")}
+            className="hidden lg:block mx-4 sm:mx-6 lg:mx-8 pt-2"
           >
-            <div className="grid grid-cols-[190px_1fr_240px]">
-              {/* Left: Countries */}
-              <div className="border-r border-stone-200 bg-[#f8fafc] py-3">
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] px-4 text-stone-400 mb-2">
-                  Destinations
-                </p>
-                <div className="divide-y divide-stone-200/70">
-                  {countries.map((c) => {
-                    const isSelected = activeCountry?.slug === c.slug;
-                    return (
+            <div className="rounded-[16px] border border-[#e7e3dc] bg-white shadow-[0_24px_60px_-20px_rgba(28,25,23,0.2)] overflow-hidden">
+              <div className="grid grid-cols-[224px_1fr_268px]">
+                {/* Left Column: Nepal Regions + Cross-border links */}
+                <div className="border-r border-[#efece6] bg-[#faf9f6] p-3 flex flex-col justify-between">
+                  <div>
+                    <p className="px-3 pt-1 pb-2 text-[12px] font-medium text-[#78716c]">
+                      Nepal regions
+                    </p>
+                    <div className="space-y-1">
                       <button
-                        key={c.slug}
                         type="button"
                         onMouseEnter={() => {
-                          setSelectedCountrySlug(c.slug);
-                          setHoverImg(null);
+                          setSelectedTrekRegion("popular");
+                          setHoveredTrip(null);
                         }}
-                        onFocus={() => setSelectedCountrySlug(c.slug)}
-                        onClick={() => setSelectedCountrySlug(c.slug)}
-                        className={`flex w-full items-center justify-between rounded-none px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
-                          isSelected
-                            ? "bg-[#3f6e15] text-white"
-                            : "text-stone-700 hover:bg-white hover:text-[#111827]"
+                        onFocus={() => setSelectedTrekRegion("popular")}
+                        onClick={() => setSelectedTrekRegion("popular")}
+                        className={`flex w-full items-center justify-between rounded-[8px] px-3 py-2 text-left text-[13px] transition-colors cursor-pointer ${
+                          selectedTrekRegion === "popular"
+                            ? "bg-white text-[#111827] font-semibold border border-[#e7e3dc] shadow-[0_1px_2px_rgba(28,25,23,0.05)]"
+                            : "text-[#44403c] font-medium border border-transparent hover:bg-white/75 hover:text-[#111827]"
                         }`}
                       >
-                        <span className="truncate">{c.name}</span>
-                        {isSelected ? (
-                          <ChevronsRight className="h-3.5 w-3.5 shrink-0 text-[#ff8a50]" />
-                        ) : (
-                          <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-40" />
-                        )}
+                        <span className="flex items-center gap-2 truncate">
+                          <span
+                            className={`h-1.5 w-1.5 rounded-full shrink-0 ${
+                              selectedTrekRegion === "popular"
+                                ? "bg-[#3f6e15]"
+                                : "bg-transparent"
+                            }`}
+                          />
+                          <span className="truncate">Popular treks</span>
+                        </span>
+                        <span className="ml-2 text-[11px] text-[#78716c] tabular-nums">
+                          {Math.min(nepalTreks.length, 15)}
+                        </span>
                       </button>
-                    );
-                  })}
-                </div>
-              </div>
 
-              {/* Center: Regions + Popular Journeys in Active Country */}
-              <div className="p-6 space-y-4">
-                {activeCountry && (
-                  <>
-                    <div className="flex items-center justify-between border-b border-stone-200 pb-2.5">
-                      <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#f05e25]">
-                        {activeCountry.name} Expeditions &amp; Treks
-                      </p>
+                      {nepalRegions.map((reg) => {
+                        const isSelected = selectedTrekRegion === reg.slug;
+                        const regionCount = nepalTreks.filter(
+                          (t) => t.region === reg.slug
+                        ).length;
+                        return (
+                          <button
+                            key={reg.slug}
+                            type="button"
+                            onMouseEnter={() => {
+                              setSelectedTrekRegion(reg.slug);
+                              setHoveredTrip(null);
+                            }}
+                            onFocus={() => setSelectedTrekRegion(reg.slug)}
+                            onClick={() => setSelectedTrekRegion(reg.slug)}
+                            className={`flex w-full items-center justify-between rounded-[8px] px-3 py-2 text-left text-[13px] transition-colors cursor-pointer ${
+                              isSelected
+                                ? "bg-white text-[#111827] font-semibold border border-[#e7e3dc] shadow-[0_1px_2px_rgba(28,25,23,0.05)]"
+                                : "text-[#44403c] font-medium border border-transparent hover:bg-white/75 hover:text-[#111827]"
+                            }`}
+                          >
+                            <span className="flex items-center gap-2 truncate">
+                              <span
+                                className={`h-1.5 w-1.5 rounded-full shrink-0 ${
+                                  isSelected
+                                    ? "bg-[#3f6e15]"
+                                    : "bg-transparent"
+                                }`}
+                              />
+                              <span className="truncate">{reg.name}</span>
+                            </span>
+                            <span className="ml-2 text-[11px] text-[#78716c] tabular-nums">
+                              {regionCount}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Secondary Cross-border Links */}
+                  <div className="mt-4 pt-3 border-t border-[#e7e3dc] px-1.5 space-y-1">
+                    <p className="px-1.5 text-[11px] font-medium text-[#78716c]">
+                      Also explore
+                    </p>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-1.5 pt-0.5 text-[12.5px] font-medium text-[#44403c]">
                       <Link
-                        href={`/destinations/country/${encodeURIComponent(
-                          activeCountry.slug
-                        )}`}
+                        href="/destinations/country/tibet"
                         onClick={closeAllMenus}
-                        className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-[#3f6e15] hover:text-[#f05e25]"
+                        className="hover:text-[#3f6e15] transition-colors"
                       >
-                        Explore {activeCountry.name}
-                        <ArrowUpRight className="h-3.5 w-3.5" />
+                        Tibet
+                      </Link>
+                      <span className="text-[#d6d0c4]">·</span>
+                      <Link
+                        href="/destinations/country/bhutan"
+                        onClick={closeAllMenus}
+                        className="hover:text-[#3f6e15] transition-colors"
+                      >
+                        Bhutan
+                      </Link>
+                      <span className="text-[#d6d0c4]">·</span>
+                      <Link
+                        href="/destinations"
+                        onClick={closeAllMenus}
+                        className="hover:text-[#3f6e15] transition-colors"
+                      >
+                        All trips
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Center Column: Clean Two-Column Trek Directory */}
+                <div className="p-6 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between gap-4 border-b border-[#efece6] pb-3.5 mb-4">
+                      <div>
+                        <p className="font-heading text-[18px] font-semibold text-[#111827]">
+                          {activeRegion
+                            ? activeRegion.name
+                            : "Popular treks in Nepal"}
+                        </p>
+                        <p className="text-[12.5px] text-[#57534d] mt-0.5">
+                          {activeRegion
+                            ? `${displayedTreks.length} guided ${displayedTreks.length === 1 ? "route" : "routes"} led by our Kathmandu Sherpa crew`
+                            : "Handpicked routes ranked by seasonal demand across Nepal"}
+                        </p>
+                      </div>
+                      <Link
+                        href={
+                          activeRegion
+                            ? `/destinations/region/${encodeURIComponent(activeRegion.slug)}`
+                            : "/destinations/country/nepal"
+                        }
+                        onClick={closeAllMenus}
+                        className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#3f6e15] hover:underline shrink-0"
+                      >
+                        <span>
+                          {activeRegion ? "Explore region" : "All Nepal treks"}
+                        </span>
+                        <ArrowRight className="h-3.5 w-3.5" />
                       </Link>
                     </div>
 
-                    {regionsForActiveCountry.length > 0 ? (
-                      <div className="grid grid-cols-2 gap-x-6 gap-y-4">
-                        {regionsForActiveCountry.map((region) => {
-                          const regionTrips = countryTrips
-                            .filter((t) => t.region === region.slug)
-                            .slice(0, 6);
-                          return (
-                            <div key={region.slug} className="space-y-1.5">
-                              <Link
-                                href={`/destinations/region/${encodeURIComponent(
-                                  region.slug
-                                )}`}
-                                onClick={closeAllMenus}
-                                className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[#3f6e15] hover:text-[#f05e25]"
-                              >
-                                <span>{region.name}</span>
-                                <ChevronRight className="w-3 h-3" />
-                              </Link>
-                              {regionTrips.length > 0 ? (
-                                <ul className="space-y-1">
-                                  {regionTrips.map((trip) => (
-                                    <li key={trip.slug}>
-                                      <Link
-                                        href={`/destinations/${trip.slug}`}
-                                        onClick={closeAllMenus}
-                                        onMouseEnter={() =>
-                                          setHoverImg(trip.image)
-                                        }
-                                        onMouseLeave={() => setHoverImg(null)}
-                                        className="group flex items-center justify-between text-xs text-stone-600 hover:text-[#111827]"
-                                      >
-                                        <span className="truncate transition-transform group-hover:translate-x-0.5">
-                                          {trip.name}
-                                        </span>
-                                        <span className="ml-2 text-[11px] text-stone-400 tabular-nums group-hover:text-[#f05e25]">
-                                          {trip.days}d
-                                        </span>
-                                      </Link>
-                                    </li>
-                                  ))}
-                                </ul>
-                              ) : (
-                                <p className="text-[11px] text-stone-400 italic">
-                                  Custom routes available
-                                </p>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    ) : countryTrips.length > 0 ? (
-                      <div className="grid grid-cols-2 gap-x-6 gap-y-1.5">
-                        {countryTrips.slice(0, 12).map((trip) => (
+                    {displayedTreks.length > 0 ? (
+                      <div className="grid grid-cols-2 gap-x-4 gap-y-1 max-h-[308px] overflow-y-auto pr-1">
+                        {displayedTreks.map((trip) => (
                           <Link
                             key={trip.slug}
                             href={`/destinations/${trip.slug}`}
                             onClick={closeAllMenus}
-                            onMouseEnter={() => setHoverImg(trip.image)}
-                            onMouseLeave={() => setHoverImg(null)}
-                            className="group flex items-center justify-between rounded-none px-2 py-1.5 text-xs text-stone-600 hover:bg-stone-50 hover:text-[#111827]"
+                            onMouseEnter={() => setHoveredTrip(trip)}
+                            className="group flex items-center justify-between gap-3 rounded-[10px] px-3 py-2 hover:bg-[#faf9f6] transition-colors"
                           >
-                            <span className="truncate group-hover:translate-x-0.5 transition-transform">
+                            <span className="truncate text-[13.5px] font-medium text-[#1f2937] group-hover:text-[#3f6e15]">
                               {trip.name}
                             </span>
-                            <span className="ml-2 text-[11px] text-stone-400 tabular-nums group-hover:text-[#f05e25]">
+                            <span className="ml-2 text-[12px] text-[#78716c] tabular-nums shrink-0 group-hover:text-[#3f6e15]">
+                              {trip.days}d
+                              {trip.maxAltitude > 0
+                                ? ` · ${trip.maxAltitude.toLocaleString("en-US")}m`
+                                : ""}
+                            </span>
+                          </Link>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="rounded-[12px] border border-[#e7e3dc] bg-[#faf9f6] p-5 space-y-2">
+                        <p className="text-[13px] text-[#44403c]">
+                          Private customized treks across Nepal arranged with
+                          licensed guides and full permit handling.
+                        </p>
+                        <Link
+                          href="/contact"
+                          onClick={closeAllMenus}
+                          className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#3f6e15] hover:underline"
+                        >
+                          <span>Request a custom itinerary</span>
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </Link>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="mt-4 pt-3 border-t border-[#efece6] flex items-center justify-between text-[12.5px] text-[#57534d]">
+                    <span>Private &amp; small-group departures from Kathmandu</span>
+                    <Link
+                      href="/treks"
+                      onClick={closeAllMenus}
+                      className="inline-flex items-center gap-1 font-medium text-[#3f6e15] hover:underline"
+                    >
+                      <span>Compare all Nepal routes</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  </div>
+                </div>
+
+                {/* Right Column: Live Hovered Route Preview Card */}
+                <div className="p-4 bg-[#faf9f6] border-l border-[#efece6] flex flex-col">
+                  {previewTrip ? (
+                    <div className="flex flex-col h-full rounded-[12px] border border-[#e7e3dc] bg-white overflow-hidden">
+                      <div className="relative aspect-[4/3] w-full bg-[#e7e3dc] overflow-hidden shrink-0">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={previewTrip.image}
+                          alt={previewTrip.name}
+                          className="h-full w-full object-cover transition-opacity duration-200"
+                        />
+                      </div>
+                      <div className="p-4 flex flex-col justify-between flex-1 gap-3">
+                        <div className="space-y-1">
+                          <p className="text-[11.5px] font-medium text-[#78716c]">
+                            {previewTrip.area}
+                          </p>
+                          <p className="font-heading text-[17px] font-semibold text-[#111827] leading-snug">
+                            {previewTrip.name}
+                          </p>
+                          <p className="text-[12.5px] text-[#57534d] tabular-nums">
+                            {previewTrip.days}{" "}
+                            {previewTrip.days === 1 ? "day" : "days"}
+                            {previewTrip.maxAltitude > 0
+                              ? ` · ${previewTrip.maxAltitude.toLocaleString("en-US")} m`
+                              : ""}
+                          </p>
+                        </div>
+
+                        <Link
+                          href={`/destinations/${previewTrip.slug}`}
+                          onClick={closeAllMenus}
+                          className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#3f6e15] hover:underline"
+                        >
+                          <span>View itinerary</span>
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </Link>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col justify-between h-full rounded-[12px] border border-[#e7e3dc] bg-white p-4">
+                      <div className="space-y-1">
+                        <p className="text-[11.5px] font-medium text-[#78716c]">
+                          Nepal Himalaya
+                        </p>
+                        <p className="font-heading text-[17px] font-semibold text-[#111827] leading-snug">
+                          Tailored Himalayan treks
+                        </p>
+                        <p className="text-[12.5px] text-[#57534d] leading-relaxed">
+                          Certified Sherpa guides, permits included, transparent
+                          USD pricing.
+                        </p>
+                      </div>
+                      <Link
+                        href="/destinations/country/nepal"
+                        onClick={closeAllMenus}
+                        className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#3f6e15] hover:underline"
+                      >
+                        <span>Explore Nepal treks</span>
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </Link>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* MEGA PANEL 2: ACTIVITIES */}
+        {activeMenu === "activities" && (
+          <div
+            onMouseEnter={() => openMenu("activities")}
+            className="hidden lg:block mx-4 sm:mx-6 lg:mx-8 pt-2"
+          >
+            <div className="rounded-[16px] border border-[#e7e3dc] bg-white shadow-[0_24px_60px_-20px_rgba(28,25,23,0.2)] overflow-hidden">
+              <div className="grid grid-cols-[232px_1fr]">
+                {/* Left Vertical Activity Categories */}
+                <div className="border-r border-[#efece6] bg-[#faf9f6] p-3">
+                  <p className="px-3 pt-1 pb-2 text-[12px] font-medium text-[#78716c]">
+                    Activities
+                  </p>
+                  <div className="space-y-1">
+                    {categories.map((cat) => {
+                      const isSelected = activeActivity?.slug === cat.slug;
+                      return (
+                        <button
+                          key={cat.slug}
+                          type="button"
+                          onMouseEnter={() => setSelectedActivitySlug(cat.slug)}
+                          onFocus={() => setSelectedActivitySlug(cat.slug)}
+                          onClick={() => setSelectedActivitySlug(cat.slug)}
+                          className={`flex w-full items-center justify-between rounded-[8px] px-3 py-2 text-left text-[13px] transition-colors cursor-pointer ${
+                            isSelected
+                              ? "bg-white text-[#111827] font-semibold border border-[#e7e3dc] shadow-[0_1px_2px_rgba(28,25,23,0.05)]"
+                              : "text-[#44403c] font-medium border border-transparent hover:bg-white/75 hover:text-[#111827]"
+                          }`}
+                        >
+                          <span className="truncate">{cat.name}</span>
+                          <ChevronRight
+                            className={`w-3.5 h-3.5 shrink-0 ${
+                              isSelected ? "text-[#3f6e15]" : "text-[#a8a29e]"
+                            }`}
+                          />
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Right 2-Column Trips Directory */}
+                <div className="p-6 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center justify-between gap-4 border-b border-[#efece6] pb-3.5 mb-4">
+                      <div>
+                        <p className="font-heading text-[18px] font-semibold text-[#111827]">
+                          {activeActivity?.name ?? "Activities"}
+                        </p>
+                        {activeActivity?.blurb && (
+                          <p className="text-[12.5px] text-[#57534d] mt-0.5">
+                            {activeActivity.blurb}
+                          </p>
+                        )}
+                      </div>
+                      {activeActivity && (
+                        <Link
+                          href={`/destinations/category/${encodeURIComponent(
+                            activeActivity.slug
+                          )}`}
+                          onClick={closeAllMenus}
+                          className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#3f6e15] hover:underline shrink-0"
+                        >
+                          <span>View all</span>
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </Link>
+                      )}
+                    </div>
+
+                    {activityTrips.length > 0 ? (
+                      <div className="grid grid-cols-2 gap-x-4 gap-y-1 max-h-[308px] overflow-y-auto pr-1">
+                        {activityTrips.map((trip) => (
+                          <Link
+                            key={trip.slug}
+                            href={`/destinations/${trip.slug}`}
+                            onClick={closeAllMenus}
+                            className="group flex items-center justify-between rounded-[10px] px-3 py-2 text-[13.5px] text-[#1f2937] hover:bg-[#faf9f6] hover:text-[#3f6e15] transition-colors"
+                          >
+                            <span className="truncate font-medium">
+                              {trip.name}
+                            </span>
+                            <span className="ml-2 text-[12px] text-[#78716c] tabular-nums shrink-0 group-hover:text-[#3f6e15]">
                               {trip.days}d
                             </span>
                           </Link>
                         ))}
                       </div>
                     ) : (
-                      <div className="rounded-none border border-stone-200 bg-stone-50 p-5 space-y-2">
-                        <p className="text-xs text-stone-600 leading-relaxed">
-                          Private customized journeys in {activeCountry.name}{" "}
-                          arranged with licensed regional guides and full permit
-                          handling.
+                      <div className="rounded-[12px] border border-[#e7e3dc] bg-[#faf9f6] p-6 space-y-2">
+                        <p className="text-[13px] text-[#44403c]">
+                          Custom departures for {activeActivity?.name} are
+                          arranged daily from our Thamel, Kathmandu head office.
                         </p>
                         <Link
                           href="/contact"
                           onClick={closeAllMenus}
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#f05e25] hover:underline"
+                          className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#3f6e15] hover:underline"
                         >
-                          <span>Request a {activeCountry.name} itinerary</span>
+                          <span>Customize {activeActivity?.name}</span>
                           <ArrowRight className="h-3.5 w-3.5" />
                         </Link>
                       </div>
                     )}
-                  </>
-                )}
-              </div>
-
-              {/* Right: Featured Photo Block */}
-              <div className="relative overflow-hidden rounded-none border-l border-stone-200 bg-stone-900 min-h-[240px]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={featureCountryImg}
-                  alt=""
-                  className="absolute inset-0 h-full w-full object-cover transition-all duration-300"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
-                <div className="relative z-10 flex h-full flex-col justify-end p-5">
-                  <p className="text-[10px] uppercase tracking-[0.2em] text-[#ff8a50] font-semibold">
-                    {activeCountry?.name ?? "Himalaya"} Dispatch
-                  </p>
-                  <p className="mt-1 font-serif text-sm leading-snug text-white">
-                    {activeCountry?.blurb ||
-                      "Small groups, certified Sherpa guides, transparent tariffs."}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* MEGA PANEL 2: ACTIVITIES (Flush Rectangular Mega-Menu) */}
-        {activeMenu === "activities" && (
-          <div
-            onMouseEnter={() => openMenu("activities")}
-            className="hidden lg:block mx-4 sm:mx-6 lg:mx-8 mt-0 rounded-none border border-t-2 border-stone-200 border-t-[#f05e25] bg-white shadow-[0_20px_48px_-16px_rgba(15,23,42,0.22)] overflow-hidden"
-          >
-            <div className="grid grid-cols-[230px_1fr] xl:grid-cols-[250px_1fr]">
-              {/* Left Vertical Activity Categories */}
-              <div className="border-r border-stone-200 bg-[#f8fafc] py-3">
-                <p className="px-4 pb-2 text-[10px] font-bold uppercase tracking-[0.2em] text-stone-400">
-                  Activities
-                </p>
-                <div className="divide-y divide-stone-200/70">
-                  {categories.map((cat) => {
-                    const isSelected = activeActivity?.slug === cat.slug;
-                    return (
-                      <button
-                        key={cat.slug}
-                        type="button"
-                        onMouseEnter={() => setSelectedActivitySlug(cat.slug)}
-                        onFocus={() => setSelectedActivitySlug(cat.slug)}
-                        onClick={() => setSelectedActivitySlug(cat.slug)}
-                        className={`flex w-full items-center justify-between rounded-none px-4 py-2.5 text-left text-[12.5px] transition-colors cursor-pointer ${
-                          isSelected
-                            ? "bg-white text-[#f05e25] font-semibold border-l-[3px] border-[#f05e25]"
-                            : "text-[#334155] font-medium hover:bg-white hover:text-[#3f6e15]"
-                        }`}
-                      >
-                        <span className="truncate">{cat.name}</span>
-                        <ChevronRight
-                          className={`w-3.5 h-3.5 shrink-0 ${
-                            isSelected ? "text-[#f05e25]" : "text-stone-300"
-                          }`}
-                        />
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Right 2-Column Trips Directory */}
-              <div className="p-6 xl:p-7 flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between border-b border-stone-200 pb-3 mb-4">
-                    <div>
-                      <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#3f6e15]">
-                        {activeActivity?.name ?? "Activities"}
-                      </p>
-                      {activeActivity?.blurb && (
-                        <p className="text-[11px] text-[#374151] mt-0.5">
-                          {activeActivity.blurb}
-                        </p>
-                      )}
-                    </div>
-                    {activeActivity && (
-                      <Link
-                        href={`/destinations/category/${encodeURIComponent(
-                          activeActivity.slug
-                        )}`}
-                        onClick={closeAllMenus}
-                        className="inline-flex items-center gap-1 rounded-[3px] bg-[#3f6e15]/10 hover:bg-[#3f6e15] text-[#3f6e15] hover:text-white px-3 py-1 text-[11px] font-semibold uppercase tracking-wider transition-colors shrink-0"
-                      >
-                        <span>View all</span>
-                        <ArrowUpRight className="h-3.5 w-3.5" />
-                      </Link>
-                    )}
                   </div>
 
-                  {activityTrips.length > 0 ? (
-                    <div className="grid grid-cols-2 gap-x-8 gap-y-1 max-h-[340px] overflow-y-auto pr-1">
-                      {activityTrips.map((trip) => (
-                        <Link
-                          key={trip.slug}
-                          href={`/destinations/${trip.slug}`}
-                          onClick={closeAllMenus}
-                          className="group flex items-center justify-between rounded-none px-2.5 py-1.5 text-[12.5px] text-[#334155] hover:bg-stone-50 hover:text-[#f05e25] transition-colors"
-                        >
-                          <span className="truncate font-medium">
-                            {trip.name}
-                          </span>
-                          <span className="ml-2 text-[11px] text-stone-400 tabular-nums shrink-0 group-hover:text-[#f05e25]">
-                            {trip.days}d
-                          </span>
-                        </Link>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="rounded-none border border-stone-200 bg-stone-50 p-6 space-y-2">
-                      <p className="text-xs text-stone-600">
-                        Custom departures for {activeActivity?.name} are arranged
-                        daily from our Thamel, Kathmandu head office.
-                      </p>
-                      <Link
-                        href="/contact"
-                        onClick={closeAllMenus}
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#f05e25] hover:underline"
-                      >
-                        <span>Customize {activeActivity?.name}</span>
-                        <ArrowRight className="h-3.5 w-3.5" />
-                      </Link>
-                    </div>
-                  )}
-                </div>
-
-                <div className="mt-5 pt-3 border-t border-stone-200/70 flex items-center justify-between text-xs text-[#374151]">
-                  <span>
-                    Showing {activityTrips.length}{" "}
-                    {activityTrips.length === 1 ? "route" : "routes"} in{" "}
-                    {activeActivity?.name}
-                  </span>
-                  <Link
-                    href="/destinations?view=all"
-                    onClick={closeAllMenus}
-                    className="font-semibold text-[#3f6e15] hover:text-[#f05e25] inline-flex items-center gap-1"
-                  >
-                    <span>All Trips &amp; Filters</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* MEGA PANEL 3: PEAK CLIMBING (Flush 4-Column Divided Rectangular Layout) */}
-        {activeMenu === "peaks" && (
-          <div
-            onMouseEnter={() => openMenu("peaks")}
-            className="hidden lg:block mx-4 sm:mx-6 lg:mx-8 mt-0 rounded-none border border-t-2 border-stone-200 border-t-[#f05e25] bg-white shadow-[0_20px_48px_-16px_rgba(15,23,42,0.22)] overflow-hidden"
-          >
-            <div className="grid grid-cols-4 divide-x divide-stone-200">
-              {peakGroups.map(({ bracket, trips }) => (
-                <div
-                  key={bracket.id}
-                  className="p-5 flex flex-col justify-between space-y-3 hover:bg-[#faf9f7]/50 transition-colors"
-                >
-                  <div className="space-y-2.5">
+                  <div className="mt-4 pt-3 border-t border-[#efece6] flex items-center justify-between text-[12.5px] text-[#57534d]">
+                    <span className="tabular-nums">
+                      Showing {activityTrips.length}{" "}
+                      {activityTrips.length === 1 ? "route" : "routes"} in{" "}
+                      {activeActivity?.name}
+                    </span>
                     <Link
-                      href={buildPeakBracketHref(bracket.id)}
+                      href="/destinations?view=all"
                       onClick={closeAllMenus}
-                      className="group flex items-center justify-between text-[13px] font-bold text-[#111827] hover:text-[#f05e25] transition-colors border-b border-stone-200 pb-2"
+                      className="inline-flex items-center gap-1 font-medium text-[#3f6e15] hover:underline"
                     >
-                      <span className="inline-flex items-center gap-1.5">
-                        <Mountain className="w-3.5 h-3.5 text-[#f05e25]" />
-                        <span>{bracket.label}</span>
-                      </span>
-                      <ChevronRight className="w-3.5 h-3.5 text-stone-400 group-hover:text-[#f05e25]" />
+                      <span>All trips &amp; filters</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
-                    <p className="text-[11px] text-[#374151] leading-relaxed">
-                      {bracket.description}
-                    </p>
-
-                    {trips.length > 0 ? (
-                      <ul className="space-y-1 pt-1">
-                        {trips.map((trip) => (
-                          <li key={trip.slug}>
-                            <Link
-                              href={`/destinations/${trip.slug}`}
-                              onClick={closeAllMenus}
-                              className="group flex items-center justify-between text-xs text-stone-700 hover:text-[#f05e25] py-0.5"
-                            >
-                              <span className="truncate font-medium">
-                                {trip.name}
-                              </span>
-                              <span className="ml-2 text-[10px] text-stone-400 tabular-nums shrink-0">
-                                {trip.maxAltitude.toLocaleString()}m
-                              </span>
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <p className="text-[11px] text-stone-400 italic pt-1">
-                        Custom climbing permits available
-                      </p>
-                    )}
                   </div>
-
-                  <Link
-                    href={buildPeakBracketHref(bracket.id)}
-                    onClick={closeAllMenus}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-[#3f6e15] hover:text-[#f05e25] pt-2"
-                  >
-                    <span>View {bracket.shortLabel}</span>
-                    <ArrowRight className="w-3 h-3" />
-                  </Link>
                 </div>
-              ))}
-            </div>
-
-            <div className="px-5 py-3 border-t border-stone-200 bg-[#f8fafc] flex items-center justify-between text-xs">
-              <div className="flex items-center gap-5">
-                <Link
-                  href="/destinations/category/peak-climbing"
-                  onClick={closeAllMenus}
-                  className="font-semibold text-[#3f6e15] hover:text-[#f05e25] inline-flex items-center gap-1"
-                >
-                  <span>All Peak Climbing Packages</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </Link>
-                <Link
-                  href="/expeditions"
-                  onClick={closeAllMenus}
-                  className="font-semibold text-[#334155] hover:text-[#f05e25] inline-flex items-center gap-1"
-                >
-                  <span>High-Altitude Expeditions</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </Link>
               </div>
-              <Link
-                href="/contact"
-                onClick={closeAllMenus}
-                className="font-semibold text-[#f05e25] hover:underline"
-              >
-                Need NMA Permit Advice? Talk to a Guide →
-              </Link>
             </div>
           </div>
         )}
 
-        {/* MOBILE-FRIENDLY ACCORDION DRAWER (Clean Rectangular Architecture) */}
+        {/* MOBILE DRAWER */}
         {open && (
-          <div className="border-t border-stone-200 bg-white text-[#111827] px-4 sm:px-6 py-4 lg:hidden shadow-2xl max-h-[82vh] overflow-y-auto">
-            {/* Quick Booking Policy Banner inside mobile drawer */}
-            <Link
-              href="/booking-policy"
-              onClick={closeAllMenus}
-              className="mb-3 flex items-center justify-between rounded-none bg-[#162b0c] px-3.5 py-2.5 text-white"
-            >
-              <span className="inline-flex items-center gap-2 text-xs font-medium">
-                <ShieldCheck className="w-4 h-4 text-[#8bc34a] shrink-0" />
-                <span>Risk-Free Booking Policy</span>
-              </span>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#ff8a50]">
-                View Details »
-              </span>
-            </Link>
-
-            <div className="divide-y divide-stone-200">
-              {/* Mobile Accordion 1: Destinations (Nepal, Tibet, Bhutan) */}
+          <div className="border-t border-[#e7e3dc] bg-white text-[#111827] px-4 sm:px-6 py-4 lg:hidden shadow-xl max-h-[82vh] overflow-y-auto">
+            <div className="divide-y divide-[#efece6]">
+              {/* Mobile Accordion 1: Treks in Nepal */}
               <div>
                 <button
                   type="button"
                   onClick={() =>
-                    setMobileSection((s) =>
-                      s === "destinations" ? null : "destinations"
-                    )
+                    setMobileSection((s) => (s === "treks" ? null : "treks"))
                   }
-                  className="flex w-full min-h-[44px] items-center justify-between py-2.5 text-left text-xs font-bold uppercase tracking-wider text-[#111827]"
+                  className="flex w-full min-h-[44px] items-center justify-between py-2.5 text-left text-[14px] font-semibold text-[#111827]"
                 >
-                  <span className="inline-flex items-center gap-2">
-                    <MapPin className="w-4 h-4 text-[#f05e25]" />
-                    <span>Destinations (Nepal · Tibet · Bhutan)</span>
-                  </span>
+                  <span>Treks in Nepal</span>
                   <ChevronDown
                     className={`w-4 h-4 transition-transform ${
-                      mobileSection === "destinations"
-                        ? "rotate-180 text-[#f05e25]"
-                        : ""
+                      mobileSection === "treks"
+                        ? "rotate-180 text-[#3f6e15]"
+                        : "text-[#78716c]"
                     }`}
                   />
                 </button>
-                {mobileSection === "destinations" && (
-                  <div className="pb-3 pl-2 space-y-1.5">
-                    {countries.map((country) => {
-                      const cTrips = tripsSource.filter(
-                        (t) => t.country === country.slug
+                {mobileSection === "treks" && (
+                  <div className="pb-3 space-y-2">
+                    <Link
+                      href="/destinations/country/nepal"
+                      onClick={closeAllMenus}
+                      className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#3f6e15] hover:underline"
+                    >
+                      <span>All Nepal treks</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+
+                    {nepalRegions.map((reg) => {
+                      const rTrips = nepalTreks.filter(
+                        (t) => t.region === reg.slug
                       );
-                      const isCountryOpen = mobileCountrySlug === country.slug;
+                      const isRegionOpen = mobileRegionSlug === reg.slug;
                       return (
                         <div
-                          key={country.slug}
-                          className="rounded-none border border-stone-200 bg-stone-50/70"
+                          key={reg.slug}
+                          className="rounded-[10px] border border-[#e7e3dc] bg-[#faf9f6]"
                         >
                           <button
                             type="button"
                             onClick={() =>
-                              setMobileCountrySlug((prev) =>
-                                prev === country.slug ? null : country.slug
+                              setMobileRegionSlug((prev) =>
+                                prev === reg.slug ? null : reg.slug
                               )
                             }
-                            className="flex w-full min-h-[40px] items-center justify-between px-3 py-2 text-left text-xs font-semibold uppercase tracking-wider text-[#3f6e15]"
+                            className="flex w-full min-h-[40px] items-center justify-between px-3 py-2 text-left text-[13px] font-semibold text-[#1f2937]"
                           >
-                            <span>{country.name}</span>
+                            <span>{reg.name}</span>
                             <ChevronDown
                               className={`w-3.5 h-3.5 transition-transform ${
-                                isCountryOpen ? "rotate-180" : ""
+                                isRegionOpen
+                                  ? "rotate-180 text-[#3f6e15]"
+                                  : "text-[#78716c]"
                               }`}
                             />
                           </button>
-                          {isCountryOpen && (
-                            <div className="px-3 pb-2.5 space-y-1.5 border-t border-stone-200/70 pt-2">
+                          {isRegionOpen && (
+                            <div className="px-3 pb-2.5 space-y-1.5 border-t border-[#efece6] pt-2 bg-white rounded-b-[10px]">
                               <Link
-                                href={`/destinations/country/${encodeURIComponent(
-                                  country.slug
+                                href={`/destinations/region/${encodeURIComponent(
+                                  reg.slug
                                 )}`}
                                 onClick={closeAllMenus}
-                                className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[#f05e25]"
+                                className="inline-flex items-center gap-1 text-[12px] font-medium text-[#3f6e15]"
                               >
-                                <span>All {country.name} Packages</span>
-                                <ArrowUpRight className="w-3 h-3" />
+                                <span>View {reg.name}</span>
+                                <ArrowRight className="w-3 h-3" />
                               </Link>
-                              <ul className="space-y-1">
-                                {cTrips.slice(0, 8).map((t) => (
+                              <ul className="space-y-0.5">
+                                {rTrips.map((t) => (
                                   <li key={t.slug}>
                                     <Link
                                       href={`/destinations/${t.slug}`}
                                       onClick={closeAllMenus}
-                                      className="flex items-center justify-between py-1 text-xs text-stone-700 hover:text-[#f05e25]"
+                                      className="flex items-center justify-between py-1.5 text-[13px] text-[#374151] hover:text-[#3f6e15]"
                                     >
                                       <span className="truncate">{t.name}</span>
-                                      <span className="ml-2 text-[10px] text-stone-400 tabular-nums">
+                                      <span className="ml-2 text-[11.5px] text-[#78716c] tabular-nums shrink-0">
                                         {t.days}d
                                       </span>
                                     </Link>
@@ -1241,6 +1164,24 @@ export function Nav({
                         </div>
                       );
                     })}
+
+                    <div className="flex items-center gap-3 pt-1 text-[12.5px] text-[#57534d]">
+                      <span>Also explore:</span>
+                      <Link
+                        href="/destinations/country/tibet"
+                        onClick={closeAllMenus}
+                        className="font-medium text-[#3f6e15]"
+                      >
+                        Tibet
+                      </Link>
+                      <Link
+                        href="/destinations/country/bhutan"
+                        onClick={closeAllMenus}
+                        className="font-medium text-[#3f6e15]"
+                      >
+                        Bhutan
+                      </Link>
+                    </div>
                   </div>
                 )}
               </div>
@@ -1254,22 +1195,19 @@ export function Nav({
                       s === "activities" ? null : "activities"
                     )
                   }
-                  className="flex w-full min-h-[44px] items-center justify-between py-2.5 text-left text-xs font-bold uppercase tracking-wider text-[#111827]"
+                  className="flex w-full min-h-[44px] items-center justify-between py-2.5 text-left text-[14px] font-semibold text-[#111827]"
                 >
-                  <span className="inline-flex items-center gap-2">
-                    <Compass className="w-4 h-4 text-[#3f6e15]" />
-                    <span>Activities</span>
-                  </span>
+                  <span>Activities</span>
                   <ChevronDown
                     className={`w-4 h-4 transition-transform ${
                       mobileSection === "activities"
-                        ? "rotate-180 text-[#f05e25]"
-                        : ""
+                        ? "rotate-180 text-[#3f6e15]"
+                        : "text-[#78716c]"
                     }`}
                   />
                 </button>
                 {mobileSection === "activities" && (
-                  <div className="pb-3 pl-2 grid grid-cols-1 divide-y divide-stone-100">
+                  <div className="pb-3 space-y-0.5">
                     {categories.map((cat) => (
                       <Link
                         key={cat.slug}
@@ -1277,137 +1215,90 @@ export function Nav({
                           cat.slug
                         )}`}
                         onClick={closeAllMenus}
-                        className="flex items-center justify-between rounded-none px-3 py-2 text-xs font-medium text-[#334155] hover:bg-stone-50 hover:text-[#f05e25]"
+                        className="flex items-center justify-between rounded-[8px] px-3 py-2 text-[13.5px] font-medium text-[#374151] hover:bg-[#faf9f6] hover:text-[#3f6e15]"
                       >
                         <span>{cat.name}</span>
-                        <ChevronRight className="w-3.5 h-3.5 text-stone-400" />
+                        <ChevronRight className="w-3.5 h-3.5 text-[#a8a29e]" />
                       </Link>
                     ))}
                     <Link
                       href="/destinations?view=all"
                       onClick={closeAllMenus}
-                      className="mt-1 inline-flex items-center gap-1 px-3 py-2 text-xs font-bold text-[#3f6e15]"
+                      className="mt-1 inline-flex items-center gap-1.5 px-3 py-2 text-[13px] font-medium text-[#3f6e15]"
                     >
-                      <span>Browse All Trips</span>
+                      <span>Browse all trips</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
                   </div>
                 )}
               </div>
 
-              {/* Mobile Accordion 3: Peak Climbing (Altitude Brackets) */}
-              <div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setMobileSection((s) => (s === "peaks" ? null : "peaks"))
-                  }
-                  className="flex w-full min-h-[44px] items-center justify-between py-2.5 text-left text-xs font-bold uppercase tracking-wider text-[#111827]"
-                >
-                  <span className="inline-flex items-center gap-2">
-                    <Mountain className="w-4 h-4 text-[#f05e25]" />
-                    <span>Peak Climbing</span>
-                  </span>
-                  <ChevronDown
-                    className={`w-4 h-4 transition-transform ${
-                      mobileSection === "peaks"
-                        ? "rotate-180 text-[#f05e25]"
-                        : ""
-                    }`}
-                  />
-                </button>
-                {mobileSection === "peaks" && (
-                  <div className="pb-3 pl-2 divide-y divide-stone-100">
-                    {PEAK_BRACKETS.map((b) => (
-                      <Link
-                        key={b.id}
-                        href={buildPeakBracketHref(b.id)}
-                        onClick={closeAllMenus}
-                        className="flex items-center justify-between rounded-none px-3 py-2 text-xs font-medium text-[#334155] hover:bg-stone-50 hover:text-[#f05e25]"
-                      >
-                        <span>{b.label}</span>
-                        <ChevronRight className="w-3.5 h-3.5 text-stone-400" />
-                      </Link>
-                    ))}
-                    <Link
-                      href="/expeditions"
-                      onClick={closeAllMenus}
-                      className="flex items-center justify-between rounded-none px-3 py-2 text-xs font-bold text-[#3f6e15]"
-                    >
-                      <span>8,000m &amp; Technical Expeditions</span>
-                      <ArrowUpRight className="w-3.5 h-3.5" />
-                    </Link>
-                  </div>
-                )}
-              </div>
-
-              {/* Mobile Accordion 4: Travel Guide */}
+              {/* Mobile Accordion 3: Travel Guide */}
               <div>
                 <button
                   type="button"
                   onClick={() =>
                     setMobileSection((s) => (s === "guides" ? null : "guides"))
                   }
-                  className="flex w-full min-h-[44px] items-center justify-between py-2.5 text-left text-xs font-bold uppercase tracking-wider text-[#111827]"
+                  className="flex w-full min-h-[44px] items-center justify-between py-2.5 text-left text-[14px] font-semibold text-[#111827]"
                 >
-                  <span>Travel Guide &amp; Journal</span>
+                  <span>Travel Guide</span>
                   <ChevronDown
                     className={`w-4 h-4 transition-transform ${
                       mobileSection === "guides"
-                        ? "rotate-180 text-[#f05e25]"
-                        : ""
+                        ? "rotate-180 text-[#3f6e15]"
+                        : "text-[#78716c]"
                     }`}
                   />
                 </button>
                 {mobileSection === "guides" && (
-                  <div className="pb-3 pl-2 divide-y divide-stone-100">
+                  <div className="pb-3 space-y-0.5">
                     {GUIDE_SUB_LINKS.map((g) => (
                       <Link
                         key={g.href}
                         href={g.href}
                         onClick={closeAllMenus}
-                        className="flex items-center justify-between rounded-none px-3 py-2 text-xs font-medium text-[#334155] hover:bg-stone-50 hover:text-[#f05e25]"
+                        className="flex items-center justify-between rounded-[8px] px-3 py-2 text-[13.5px] font-medium text-[#374151] hover:bg-[#faf9f6] hover:text-[#3f6e15]"
                       >
                         <span>{g.label}</span>
-                        <ChevronRight className="w-3.5 h-3.5 text-stone-400" />
+                        <ChevronRight className="w-3.5 h-3.5 text-[#a8a29e]" />
                       </Link>
                     ))}
                   </div>
                 )}
               </div>
 
-              {/* Mobile Accordion 5: Company (9 sub-items) */}
+              {/* Mobile Accordion 4: Company */}
               <div>
                 <button
                   type="button"
                   onClick={() =>
-                    setMobileSection((s) => (s === "company" ? null : "company"))
+                    setMobileSection((s) =>
+                      s === "company" ? null : "company"
+                    )
                   }
-                  className="flex w-full min-h-[44px] items-center justify-between py-2.5 text-left text-xs font-bold uppercase tracking-wider text-[#111827]"
+                  className="flex w-full min-h-[44px] items-center justify-between py-2.5 text-left text-[14px] font-semibold text-[#111827]"
                 >
-                  <span className="inline-flex items-center gap-2">
-                    <FileCheck2 className="w-4 h-4 text-[#3f6e15]" />
-                    <span>Company</span>
-                  </span>
+                  <span>Company</span>
                   <ChevronDown
                     className={`w-4 h-4 transition-transform ${
                       mobileSection === "company"
-                        ? "rotate-180 text-[#f05e25]"
-                        : ""
+                        ? "rotate-180 text-[#3f6e15]"
+                        : "text-[#78716c]"
                     }`}
                   />
                 </button>
                 {mobileSection === "company" && (
-                  <div className="pb-3 pl-2 divide-y divide-stone-100">
+                  <div className="pb-3 space-y-0.5">
                     {COMPANY_SUB_LINKS.map((item) => (
                       <Link
                         key={item.href + item.label}
                         href={item.href}
                         onClick={closeAllMenus}
-                        className="flex items-center justify-between rounded-none px-3 py-2 text-xs font-medium text-[#1f2937] hover:bg-[#faf9f6] hover:text-[#3f6e15]"
+                        className="flex items-center justify-between rounded-[8px] px-3 py-2 text-[13.5px] font-medium text-[#374151] hover:bg-[#faf9f6] hover:text-[#3f6e15]"
                       >
                         <span>{item.label}</span>
-                        <ChevronRight className="w-3.5 h-3.5 text-stone-400 shrink-0" />
+                        <ChevronRight className="w-3.5 h-3.5 text-[#a8a29e] shrink-0" />
                       </Link>
                     ))}
                   </div>
@@ -1415,22 +1306,21 @@ export function Nav({
               </div>
             </div>
 
-            <div className="mt-4 pt-3 border-t border-stone-200 grid grid-cols-2 gap-2.5">
+            <div className="mt-4 pt-3 border-t border-[#efece6] grid grid-cols-2 gap-2.5">
               <Link
                 href="/contact"
                 onClick={closeAllMenus}
-                className="flex items-center justify-center gap-1.5 bg-[#f05e25] hover:bg-[#d94e18] text-white py-2.5 rounded-[4px] text-xs font-bold uppercase tracking-wider"
+                className="flex items-center justify-center rounded-[8px] bg-[#3f6e15] hover:bg-[#315710] text-white py-2.5 text-[13.5px] font-medium transition-colors"
               >
-                <Send className="w-3.5 h-3.5" />
-                <span>Contact Us</span>
+                <span>Contact us</span>
               </Link>
               <Link
                 href={customerName ? "/account" : "/login"}
                 onClick={closeAllMenus}
-                className="flex items-center justify-center gap-1.5 border border-stone-200 bg-stone-50 text-[#111827] py-2.5 rounded-[4px] text-xs font-semibold uppercase tracking-wider hover:border-[#3f6e15]"
+                className="flex items-center justify-center gap-2 rounded-[8px] border border-[#e7e3dc] bg-[#faf9f6] text-[#111827] py-2.5 text-[13.5px] font-medium hover:border-[#3f6e15]/40 transition-colors"
               >
-                <User className="w-3.5 h-3.5 text-[#3f6e15]" />
-                <span>{customerName ?? "Sign In"}</span>
+                <User className="w-4 h-4 text-[#57534d]" />
+                <span>{customerName ?? "Sign in"}</span>
               </Link>
             </div>
           </div>

@@ -91,12 +91,12 @@ export function ElevationProfile({
         <defs>
           <linearGradient id={`fill-${gid}`} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#558b1f" stopOpacity="0.22" />
-            <stop offset="65%" stopColor="#f05e25" stopOpacity="0.06" />
+            <stop offset="65%" stopColor="#3f6e15" stopOpacity="0.08" />
             <stop offset="100%" stopColor="#3f6e15" stopOpacity="0" />
           </linearGradient>
           <linearGradient id={`stroke-${gid}`} x1="0" y1="0" x2="1" y2="0">
             <stop offset="0%" stopColor="#558b1f" />
-            <stop offset="52%" stopColor="#f05e25" />
+            <stop offset="52%" stopColor="#315710" />
             <stop offset="100%" stopColor="#3f6e15" />
           </linearGradient>
         </defs>
@@ -108,7 +108,7 @@ export function ElevationProfile({
             x2={W}
             y1={padTop + f * (H - padTop - padBottom)}
             y2={padTop + f * (H - padTop - padBottom)}
-            stroke="#e2e8f0"
+            stroke="#e7e3dc"
             strokeDasharray="4 6"
             vectorEffect="non-scaling-stroke"
           />
@@ -166,7 +166,7 @@ export function ElevationProfile({
             <span
               className={`block rounded-full border-2 border-white transition-transform ${
                 isPeak
-                  ? "h-4 w-4 bg-[#f05e25] shadow-[0_0_12px_rgba(240,94,37,0.65)]"
+                  ? "h-4 w-4 bg-[#315710] shadow-[0_0_12px_rgba(63,110,21,0.45)]"
                   : isHovered
                   ? "h-3.5 w-3.5 scale-110 bg-[#3f6e15] shadow-sm"
                   : "h-2.5 w-2.5 bg-[#558b1f]"
@@ -183,7 +183,7 @@ export function ElevationProfile({
                 {(points[i]!.sub || isPeak) && (
                   <div
                     className={`font-mono text-[9px] font-bold uppercase tracking-widest ${
-                      isDarkTooltip ? "text-[#ff8a50]" : "text-[#f05e25]"
+                      isDarkTooltip ? "text-[#a3cf75]" : "text-[#3f6e15]"
                     }`}
                   >
                     {isPeak ? "PEAK · " : ""}

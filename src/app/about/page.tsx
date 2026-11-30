@@ -11,6 +11,8 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { AboutHeroParallax } from "@/components/about/AboutHeroParallax";
+import { CompanyPagesFooterNav } from "@/components/company/CompanyPagesFooterNav";
+import { RidgeTrekkerWatermark } from "@/components/company/RidgeTrekkerWatermark";
 import { AnimatedCounter } from "@/components/motion/AnimatedCounter";
 import { ImageMaskReveal } from "@/components/motion/ImageMaskReveal";
 import { ParallaxBackdrop } from "@/components/motion/ParallaxBackdrop";
@@ -132,30 +134,30 @@ export default async function AboutPage() {
         ])}
       />
 
-      <div className="flex flex-col w-full bg-white text-[#111827] selection:bg-[#f05e25]/15 selection:text-[#111827]">
-        {/* 1. CINEMATIC MULTI-LAYER PARALLAX HERO */}
+      <div className="flex flex-col w-full bg-white text-[#111827] selection:bg-[#3f6e15]/15 selection:text-[#111827]">
+        {/* 1. CINEMATIC MULTI-LAYER PARALLAX HERO (COMPACT HALF-SCREEN) */}
         <section className="relative w-full overflow-hidden">
           <AboutHeroParallax>
-            <div className="pt-28 sm:pt-36 pb-28 sm:pb-36 px-5 sm:px-6 lg:px-12 max-w-5xl mx-auto text-center space-y-6">
-              <div className="animate-blog-fade-up inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/25 bg-black/40 backdrop-blur-md text-white shadow-sm">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#f05e25] animate-pulse" />
+            <div className="pt-24 sm:pt-28 pb-10 sm:pb-12 px-5 sm:px-6 lg:px-12 max-w-5xl mx-auto text-center space-y-4">
+              <div className="animate-blog-fade-up inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-white/25 bg-black/40 lg:backdrop-blur-md text-white shadow-sm">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#8bc34a] animate-pulse" />
                 <span className="text-[11px] font-semibold uppercase tracking-[0.22em]">
                   Our Heritage · Kathmandu, Nepal
                 </span>
               </div>
 
               <h1
-                className="animate-blog-fade-up font-heading text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold uppercase leading-[1.04] tracking-tight text-white drop-shadow-md"
+                className="animate-blog-fade-up font-heading text-3xl sm:text-4xl lg:text-5xl font-bold uppercase leading-[1.06] tracking-tight text-white drop-shadow-md"
                 style={{ animationDelay: "90ms" }}
               >
                 Rooted in the high passes,{" "}
-                <span className="italic text-[#ff8a50]">
+                <span className="italic text-[#a3cf75]">
                   crafted for the silence.
                 </span>
               </h1>
 
               <p
-                className="animate-blog-fade-up text-white/90 text-base sm:text-lg md:text-xl font-light max-w-2xl mx-auto leading-relaxed drop-shadow-xs"
+                className="animate-blog-fade-up text-white/90 text-sm sm:text-base md:text-lg font-light max-w-2xl mx-auto leading-relaxed drop-shadow-xs"
                 style={{ animationDelay: "180ms" }}
               >
                 Brothers Holidays Adventure was founded by Himalayan mountain
@@ -165,19 +167,19 @@ export default async function AboutPage() {
               </p>
 
               <div
-                className="animate-blog-fade-up pt-3 flex flex-wrap items-center justify-center gap-4"
+                className="animate-blog-fade-up pt-1 flex flex-wrap items-center justify-center gap-3.5"
                 style={{ animationDelay: "260ms" }}
               >
                 <Link
                   href="/destinations"
-                  className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#f05e25] to-[#ff7a45] hover:from-[#d94e18] hover:to-[#f05e25] px-7 py-3.5 text-xs sm:text-sm font-bold uppercase tracking-wider text-white shadow-lg shadow-[#f05e25]/30 transition-all duration-300 hover:-translate-y-0.5 active:scale-95"
+                  className="group inline-flex items-center gap-2 rounded-full bg-[#3f6e15] hover:bg-[#315710] px-6 py-3 text-xs sm:text-sm font-bold uppercase tracking-wider text-white shadow-lg shadow-black/25 transition-all duration-300 hover:-translate-y-0.5 active:scale-95"
                 >
                   <span>Explore Our Routes</span>
                   <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
                 </Link>
                 <Link
                   href="/contact"
-                  className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-black/30 hover:bg-white hover:text-[#111827] px-7 py-3.5 text-xs sm:text-sm font-semibold uppercase tracking-wider text-white backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-black/35 hover:bg-white hover:text-[#111827] px-6 py-3 text-xs sm:text-sm font-semibold uppercase tracking-wider text-white lg:backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5"
                 >
                   <span>Talk With a Lead Guide</span>
                 </Link>
@@ -187,15 +189,16 @@ export default async function AboutPage() {
         </section>
 
         {/* 2. WHO WE ARE + ANIMATED STATISTICS COUNTER */}
-        <section className="relative w-full bg-white py-20 sm:py-28 px-5 sm:px-6 lg:px-12">
-          <div className="max-w-4xl mx-auto text-center space-y-6">
+        <section className="relative w-full overflow-hidden bg-white py-16 sm:py-24 px-5 sm:px-6 lg:px-12">
+          <RidgeTrekkerWatermark />
+          <div className="relative z-10 max-w-4xl mx-auto text-center space-y-6">
             <ScrollReveal delay={0} distance={28} duration={700}>
-              <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#f05e25]">
+              <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#3f6e15]">
                 Who We Are
               </p>
               <h2 className="mt-3 font-heading text-3xl sm:text-4xl lg:text-5xl font-bold text-[#111827] tracking-tight leading-[1.1]">
                 A refusal to turn sacred peaks into{" "}
-                <span className="italic text-[#f05e25]">
+                <span className="italic text-[#3f6e15]">
                   crowded conveyer belts.
                 </span>
               </h2>
@@ -214,7 +217,7 @@ export default async function AboutPage() {
             </ScrollReveal>
           </div>
 
-          <div className="max-w-6xl mx-auto mt-14 sm:mt-16 grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+          <div className="relative z-10 max-w-6xl mx-auto mt-14 sm:mt-16 grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
             {STATS.map((stat, idx) => (
               <ScrollReveal
                 key={stat.label}
@@ -225,7 +228,7 @@ export default async function AboutPage() {
                 <div className="relative overflow-hidden rounded-2xl border border-stone-200/85 bg-[#faf9f7] hover:bg-white p-6 sm:p-7 text-center space-y-2 shadow-2xs hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
                   <span
                     aria-hidden="true"
-                    className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-transparent via-[#f05e25]/70 to-transparent"
+                    className="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-transparent via-[#3f6e15]/70 to-transparent"
                   />
                   <div className="font-heading text-4xl sm:text-5xl font-bold text-[#111827] tracking-tight tabular-nums">
                     <AnimatedCounter
@@ -263,7 +266,7 @@ export default async function AboutPage() {
             <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-16">
               <div className="lg:col-span-5 space-y-5">
                 <ScrollReveal direction="left" delay={0} distance={34} duration={780}>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#f05e25]">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#3f6e15]">
                     01 · Our Mission
                   </p>
                   <h2 className="mt-2 font-heading text-3xl sm:text-4xl font-bold text-[#111827] tracking-tight leading-[1.12]">
@@ -282,7 +285,7 @@ export default async function AboutPage() {
                 </ScrollReveal>
 
                 <ScrollReveal direction="left" delay={190} distance={28} duration={780}>
-                  <div className="pt-2 border-l-2 border-[#f05e25] pl-4 space-y-1">
+                  <div className="pt-2 border-l-2 border-[#3f6e15] pl-4 space-y-1">
                     <p className="text-sm font-semibold text-[#111827]">
                       Certified Sherpa &amp; Tamang Leads on Every Departure
                     </p>
@@ -321,7 +324,7 @@ export default async function AboutPage() {
 
               <div className="lg:col-span-6 order-1 lg:order-2 space-y-5">
                 <ScrollReveal direction="right" delay={0} distance={34} duration={780}>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#f05e25]">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#3f6e15]">
                     02 · Our Vision
                   </p>
                   <h2 className="mt-2 font-heading text-3xl sm:text-4xl font-bold text-[#111827] tracking-tight leading-[1.12]">
@@ -374,16 +377,17 @@ export default async function AboutPage() {
         {/* 4. WHY CHOOSE US (STAGGERED FEATURE GRID) */}
         <section
           id="why-travel-with-us"
-          className="scroll-mt-28 relative w-full bg-white py-20 sm:py-28 px-5 sm:px-6 lg:px-12"
+          className="scroll-mt-28 relative w-full overflow-hidden bg-white py-20 sm:py-28 px-5 sm:px-6 lg:px-12"
         >
-          <div className="max-w-7xl mx-auto space-y-14">
+          <RidgeTrekkerWatermark flip />
+          <div className="relative z-10 max-w-7xl mx-auto space-y-14">
             <ScrollReveal
               delay={0}
               distance={28}
               duration={750}
               className="text-center max-w-2xl mx-auto space-y-3"
             >
-              <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#f05e25]">
+              <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#3f6e15]">
                 Why Choose Us
               </p>
               <h2 className="font-heading text-3xl sm:text-4xl font-bold text-[#111827] tracking-tight">
@@ -403,9 +407,9 @@ export default async function AboutPage() {
                   distance={34}
                   duration={760}
                 >
-                  <div className="group h-full rounded-2xl border border-stone-200/85 bg-[#faf9f7]/70 hover:bg-white p-6 sm:p-7 transition-all duration-300 hover:-translate-y-1.5 hover:border-[#f05e25]/35 hover:shadow-[0_14px_34px_-12px_rgba(28,25,23,0.14)] flex flex-col justify-between space-y-5">
+                  <div className="group h-full rounded-2xl border border-stone-200/85 bg-[#faf9f7]/70 hover:bg-white p-6 sm:p-7 transition-all duration-300 hover:-translate-y-1.5 hover:border-[#3f6e15]/35 hover:shadow-[0_14px_34px_-12px_rgba(28,25,23,0.14)] flex flex-col justify-between space-y-5">
                     <div className="space-y-4">
-                      <div className="grid h-11 w-11 place-items-center rounded-xl bg-[#f05e25]/10 text-[#f05e25] transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-105">
+                      <div className="grid h-11 w-11 place-items-center rounded-xl bg-[#3f6e15]/10 text-[#3f6e15] transition-transform duration-300 group-hover:-translate-y-1 group-hover:scale-105">
                         <item.icon className="h-5 w-5" />
                       </div>
                       <h3 className="font-heading text-xl font-bold text-[#111827] tracking-tight">
@@ -416,7 +420,7 @@ export default async function AboutPage() {
                       </p>
                     </div>
                     <div className="pt-2">
-                      <span className="block h-0.5 w-8 rounded-full bg-[#f05e25]/70 transition-all duration-300 group-hover:w-16 group-hover:bg-[#f05e25]" />
+                      <span className="block h-0.5 w-8 rounded-full bg-[#3f6e15]/70 transition-all duration-300 group-hover:w-16 group-hover:bg-[#3f6e15]" />
                     </div>
                   </div>
                 </ScrollReveal>
@@ -449,7 +453,7 @@ export default async function AboutPage() {
 
           <div className="relative z-10 max-w-4xl mx-auto px-5 sm:px-6 lg:px-12 py-24 text-center space-y-6">
             <ScrollReveal delay={0} distance={32} duration={900}>
-              <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#ff8a50]">
+              <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#a3cf75]">
                 More Than Travel
               </p>
               <blockquote className="mt-4 font-heading text-3xl sm:text-5xl lg:text-[54px] font-bold uppercase leading-[1.08] tracking-tight text-white drop-shadow-sm">
@@ -477,7 +481,7 @@ export default async function AboutPage() {
               duration={750}
               className="text-center max-w-2xl mx-auto space-y-3"
             >
-              <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#f05e25]">
+              <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#3f6e15]">
                 Veteran Guides
               </p>
               <h2 className="font-heading text-3xl sm:text-4xl font-bold text-[#111827] tracking-tight">
@@ -509,13 +513,13 @@ export default async function AboutPage() {
 
                     <div className="space-y-2 px-1 pb-2">
                       <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#374151]">
-                        <Compass className="h-3.5 w-3.5 text-[#f05e25]" />
+                        <Compass className="h-3.5 w-3.5 text-[#3f6e15]" />
                         <span>{member.experience}</span>
                       </div>
                       <h3 className="font-heading text-2xl font-bold text-[#111827] tracking-tight">
                         {member.name}
                       </h3>
-                      <p className="text-xs sm:text-sm font-semibold text-[#f05e25]">
+                      <p className="text-xs sm:text-sm font-semibold text-[#3f6e15]">
                         {member.role}
                       </p>
                       <p className="pt-2.5 border-t border-stone-100 text-sm italic text-[#374151] leading-relaxed">
@@ -538,7 +542,7 @@ export default async function AboutPage() {
               duration={750}
               className="text-center max-w-2xl mx-auto space-y-3"
             >
-              <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#f05e25]">
+              <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#3f6e15]">
                 Full Legal Protection
               </p>
               <h2 className="font-heading text-3xl sm:text-4xl font-bold text-[#111827] tracking-tight">
@@ -558,7 +562,7 @@ export default async function AboutPage() {
                   distance={28}
                   duration={720}
                 >
-                  <div className="group h-full rounded-2xl border border-stone-200/85 bg-white p-6 space-y-3 shadow-2xs hover:-translate-y-1 hover:shadow-md hover:border-[#f05e25]/35 transition-all duration-300">
+                  <div className="group h-full rounded-2xl border border-stone-200/85 bg-white p-6 space-y-3 shadow-2xs hover:-translate-y-1 hover:shadow-md hover:border-[#3f6e15]/35 transition-all duration-300">
                     <div className="inline-flex items-center gap-1.5 rounded-full bg-[#3f6e15]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#3f6e15]">
                       <ShieldCheck className="h-3.5 w-3.5" />
                       <span>{card.badge}</span>
@@ -577,12 +581,14 @@ export default async function AboutPage() {
             <div className="text-center pt-2">
               <Link
                 href="/legal-documents"
-                className="group inline-flex items-center gap-2 rounded-full border border-stone-300 bg-white hover:border-[#f05e25] hover:bg-[#f05e25] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-[#111827] hover:text-white transition-all shadow-xs"
+                className="group inline-flex items-center gap-2 rounded-full border border-stone-300 bg-white hover:border-[#3f6e15] hover:bg-[#3f6e15] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-[#111827] hover:text-white transition-all shadow-xs"
               >
                 <span>View Official Legal Documents</span>
                 <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" />
               </Link>
             </div>
+
+            <CompanyPagesFooterNav currentPath="/about" className="mt-8" />
           </div>
         </section>
 
@@ -609,7 +615,7 @@ export default async function AboutPage() {
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-10 right-1/4 z-[1] h-72 w-72 rounded-full bg-[#f05e25]/20 blur-3xl animate-cta-aura"
+            className="pointer-events-none absolute bottom-10 right-1/4 z-[1] h-72 w-72 rounded-full bg-[#3f6e15]/20 blur-3xl animate-cta-aura"
             style={{ animationDelay: "3s" }}
           />
           <div
@@ -620,7 +626,7 @@ export default async function AboutPage() {
           <div className="relative z-10 max-w-4xl mx-auto px-5 sm:px-6 lg:px-12 text-center space-y-6">
             <ScrollReveal delay={0} distance={34} duration={800} className="space-y-5">
               <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 backdrop-blur-md px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.22em] text-[#a3cf75]">
-                <span className="h-2 w-2 rounded-full bg-[#f05e25] animate-pulse" />
+                <span className="h-2 w-2 rounded-full bg-[#8bc34a] animate-pulse" />
                 <span>Begin Your Expedition</span>
               </div>
 
@@ -638,7 +644,7 @@ export default async function AboutPage() {
               <div className="pt-3 flex flex-col sm:flex-row items-center justify-center gap-4">
                 <Link
                   href="/destinations"
-                  className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-[#f05e25] to-[#ff7a45] hover:from-[#d94e18] hover:to-[#f05e25] px-8 py-3.5 text-xs sm:text-sm font-bold uppercase tracking-wider text-white shadow-lg shadow-[#f05e25]/35 transition-all duration-300 hover:-translate-y-0.5"
+                  className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-full bg-[#3f6e15] hover:bg-[#315710] px-8 py-3.5 text-xs sm:text-sm font-bold uppercase tracking-wider text-white shadow-lg shadow-black/25 transition-all duration-300 hover:-translate-y-0.5"
                 >
                   <Calendar className="h-4 w-4" />
                   <span>Browse All Treks</span>

@@ -157,10 +157,10 @@ export default function AdminMfaSetupClient({
     <div className="min-h-screen flex items-center justify-center px-4 py-12 bg-[#f8fafc] bg-[radial-gradient(ellipse_at_top,_rgba(16,75,135,0.08),_transparent_55%)]">
       <div className="w-full max-w-lg space-y-6">
         <div className="text-center space-y-2">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[#071526] text-[#ff8a50] shadow-md">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[#122607] text-[#a3cf75] shadow-md">
             <ShieldCheck className="h-6 w-6" />
           </div>
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#f05e25]">
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#3f6e15]">
             Mandatory Administrator MFA
           </p>
           <h1 className="font-heading font-bold text-3xl text-[#1c1917]">
@@ -231,7 +231,7 @@ export default function AdminMfaSetupClient({
                   router.push("/admin");
                   router.refresh();
                 }}
-                className="w-full rounded-xl bg-[#f05e25] hover:bg-[#d94e18] px-5 py-3 text-sm font-semibold text-white cursor-pointer shadow-sm"
+                className="w-full rounded-xl bg-[#3f6e15] hover:bg-[#315710] px-5 py-3 text-sm font-semibold text-white cursor-pointer shadow-sm"
               >
                 Continue to Admin Portal →
               </button>
@@ -314,7 +314,7 @@ export default function AdminMfaSetupClient({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full rounded-xl bg-[#f05e25] hover:bg-[#d94e18] px-5 py-3 text-sm font-semibold text-white disabled:opacity-60 cursor-pointer shadow-sm"
+                  className="w-full rounded-xl bg-[#3f6e15] hover:bg-[#315710] px-5 py-3 text-sm font-semibold text-white disabled:opacity-60 cursor-pointer shadow-sm"
                 >
                   {submitting
                     ? "Confirming..."

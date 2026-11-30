@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { CompanyPageHero } from "@/components/company/CompanyPageHero";
+import { CompanyPagesFooterNav } from "@/components/company/CompanyPagesFooterNav";
+import { RidgeTrekkerWatermark } from "@/components/company/RidgeTrekkerWatermark";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { buildBreadcrumbJsonLd } from "@/lib/seo";
 
@@ -62,24 +65,21 @@ export default function PrivacyPolicyPage() {
         ])}
       />
 
-      <main className="min-h-screen bg-[#faf9f6] text-[#111827] pt-24 sm:pt-32 pb-20">
-        <section className="max-w-4xl mx-auto px-5 sm:px-8">
-          <div className="space-y-4 border-b border-[#e7e3dc] pb-8">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#3f6e15]">
-              Company · Data Protection
-            </p>
-            <h1 className="font-serif text-3xl sm:text-5xl font-semibold uppercase tracking-wide text-[#111827] leading-tight">
-              Privacy Policy
-            </h1>
-            <p className="text-sm sm:text-base text-[#374151] leading-relaxed">
-              We respect your privacy. Here is exactly what information Brothers Holidays Adventure collects for Himalayan trek logistics and how we safeguard it.
-            </p>
-            <p className="text-xs font-medium text-[#374151]">
-              Last updated: November 2026 · Contact: info@brothersholidays.com
-            </p>
-          </div>
+      <main className="min-h-screen bg-white text-[#111827]">
+        <CompanyPageHero
+          eyebrow="Company · Data Protection"
+          title="Privacy Policy"
+          subtitle="We respect your privacy. Here is exactly what information Brothers Holidays Adventure collects for Himalayan trek logistics and how we safeguard it."
+          imageSrc="/images/trips/foothills.jpg"
+          imageAlt="Forested Himalayan foothills rising toward snow peaks in Nepal"
+          metaNote="Last updated: November 2026 · Contact: info@brothersholidays.com"
+        />
 
-          <div className="mt-10 space-y-5">
+        <div className="relative w-full overflow-hidden bg-white py-12 sm:py-16">
+          <RidgeTrekkerWatermark />
+
+          <section className="relative z-10 max-w-4xl mx-auto px-5 sm:px-8">
+            <div className="space-y-5">
             {POLICY_SECTIONS.map((sec) => (
               <article
                 key={sec.title}
@@ -115,8 +115,11 @@ export default function PrivacyPolicyPage() {
                 </span>
               </Link>
             </div>
+
+            <CompanyPagesFooterNav currentPath="/privacy-policy" />
           </div>
         </section>
+        </div>
       </main>
     </>
   );

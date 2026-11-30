@@ -15,7 +15,7 @@ export default function VerifyEmailPage() {
       eyebrow="Account Activation"
       title="Email Verification"
       footer={
-        <Link href="/login" className="text-[#f05e25] font-semibold hover:underline">
+        <Link href="/login" className="text-[#3f6e15] font-semibold hover:underline">
           ← Return to Sign In
         </Link>
       }

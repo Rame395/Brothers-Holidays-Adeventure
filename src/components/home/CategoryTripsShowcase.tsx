@@ -12,7 +12,6 @@ import {
 } from "react";
 import { ArrowLeft, ArrowRight, Heart, Star } from "lucide-react";
 import { formatPriceUsd } from "@/lib/booking";
-import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import type { TripCategoryDTO, TripDTO } from "@/lib/types";
 import {
   CulturalTourIcon,
@@ -267,14 +266,11 @@ export default function CategoryTripsShowcase({
   return (
     <section
       aria-label="Explore Nepal Adventures"
-      className="relative w-full bg-white py-16 sm:py-20 border-b border-[#e7e3dc]"
+      className="relative z-30 w-full bg-white pt-4 pb-16 sm:pt-6 sm:pb-20 lg:pt-8 lg:pb-20 border-b border-[#e7e3dc]"
     >
       <div className="max-w-[1440px] mx-auto px-6 lg:px-10">
         {/* Centered Header Matching Selected High Routes Scale */}
-        <ScrollReveal
-          distance={16}
-          className="max-w-2xl mx-auto text-center space-y-2.5 mb-8"
-        >
+        <div className="max-w-2xl mx-auto text-center space-y-2.5 mb-8">
           <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#3f6e15]">
             Signature Collections
           </p>
@@ -285,11 +281,10 @@ export default function CategoryTripsShowcase({
             Handpicked Nepal treks, cultural tours, helicopter flights, and
             wildlife safaris led by our Kathmandu team.
           </p>
-        </ScrollReveal>
+        </div>
 
         {/* Responsive Category Tab Bar (2x2 clean grid on mobile, underline tabs on sm+) */}
-        <ScrollReveal distance={16} delay={40}>
-          <div className="relative mb-6 sm:mb-8">
+        <div className="relative mb-6 sm:mb-8">
             <div className="flex items-end justify-between gap-4 sm:border-b sm:border-[#e7e3dc]">
               <div
                 role="tablist"
@@ -361,10 +356,9 @@ export default function CategoryTripsShowcase({
               )}
             </div>
           </div>
-        </ScrollReveal>
 
         {/* Horizontal 4-Card Responsive Carousel */}
-        <ScrollReveal distance={20} delay={60}>
+        <div>
           <div
             ref={trackRef}
             onScroll={syncScrollControls}
@@ -414,12 +408,12 @@ export default function CategoryTripsShowcase({
                           : `Save ${trip.name}`
                       }
                       aria-pressed={isSaved}
-                      className="absolute top-3 right-3 h-8 w-8 rounded-full bg-white/88 backdrop-blur-xs text-[#1f1b16] hover:bg-white shadow-[0_1px_4px_rgba(0,0,0,0.12)] flex items-center justify-center transition-[transform,background-color] duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3f6e15] cursor-pointer"
+                      className="absolute top-3 right-3 h-8 w-8 rounded-full bg-white/95 lg:backdrop-blur-xs text-[#1f1b16] hover:bg-white shadow-[0_1px_4px_rgba(0,0,0,0.12)] flex items-center justify-center transition-[transform,background-color] duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3f6e15] cursor-pointer"
                     >
                       <Heart
                         className={`w-4 h-4 stroke-[1.6] transition-colors duration-150 ${
                           isSaved
-                            ? "fill-[#f05e25] text-[#f05e25]"
+                            ? "fill-[#3f6e15] text-[#3f6e15]"
                             : "text-[#1f1b16]"
                         }`}
                       />
@@ -478,7 +472,7 @@ export default function CategoryTripsShowcase({
               );
             })}
           </div>
-        </ScrollReveal>
+        </div>
 
         {/* Mobile Pagination Row + Clean Single-Line Category CTA */}
         <div className="mt-5 sm:mt-6 flex flex-col items-center gap-4">

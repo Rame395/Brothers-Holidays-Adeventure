@@ -108,7 +108,7 @@ export default function VerifyEmailClient() {
         <div className="pt-2">
           <Link
             href="/login"
-            className="inline-block rounded-xl bg-[#1c1917] hover:bg-[#f05e25] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-white transition shadow-sm"
+            className="inline-block rounded-xl bg-[#3f6e15] hover:bg-[#315710] px-6 py-3 text-xs font-semibold uppercase tracking-[0.16em] text-white transition shadow-sm"
           >
             Sign In to Your Account
           </Link>
@@ -135,12 +135,12 @@ export default function VerifyEmailClient() {
           placeholder="Your registration email"
           value={resendEmail}
           onChange={(e) => setResendEmail(e.target.value)}
-          className="w-full h-11 rounded-xl bg-[#faf9f7] border border-stone-200 px-4 text-sm text-[#1c1917] placeholder:text-stone-400 focus:bg-white focus:border-[#1c1917] focus:ring-2 focus:ring-[#f05e25]/20 focus:outline-none transition-all duration-200"
+          className="w-full h-11 rounded-xl bg-[#faf9f7] border border-stone-200 px-4 text-sm text-[#1c1917] placeholder:text-stone-400 focus:bg-white focus:border-[#3f6e15] focus:ring-2 focus:ring-[#3f6e15]/20 focus:outline-none transition-all duration-200"
         />
         <button
           type="submit"
           disabled={resending}
-          className="w-full h-12 flex items-center justify-center gap-2 rounded-xl bg-[#1c1917] hover:bg-[#f05e25] text-white text-xs font-semibold uppercase tracking-[0.16em] transition-all duration-200 shadow-md shadow-stone-900/10 hover:shadow-[#f05e25]/20 disabled:opacity-60 cursor-pointer active:scale-[0.99]"
+          className="w-full h-12 flex items-center justify-center gap-2 rounded-xl bg-[#3f6e15] hover:bg-[#315710] text-white text-xs font-semibold uppercase tracking-[0.16em] transition-all duration-200 shadow-md shadow-[#3f6e15]/15 hover:shadow-[#3f6e15]/25 disabled:opacity-60 cursor-pointer active:scale-[0.99]"
         >
           {resending ? "Sending..." : "Send Fresh Verification Email"}
         </button>

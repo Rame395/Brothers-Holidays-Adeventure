@@ -343,7 +343,7 @@ export default function AdminSeoClient({
           {/* Live Google Search Snippet Preview */}
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#f05e25] flex items-center gap-1.5">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#3f6e15] flex items-center gap-1.5">
                 <Sparkles className="h-3.5 w-3.5" />
                 Live Google Search Preview (Default Site Snippet)
               </p>
@@ -559,7 +559,7 @@ export default function AdminSeoClient({
           <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
-                <Share2 className="h-4 w-4 text-[#f05e25]" />
+                <Share2 className="h-4 w-4 text-[#3f6e15]" />
                 <div>
                   <h2 className="font-heading font-bold text-xl text-[#1c1917]">
                     Synced Organization Schema &amp; Social Profiles
@@ -644,7 +644,7 @@ export default function AdminSeoClient({
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#f05e25] hover:bg-[#d94e18] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60 cursor-pointer shadow-xs"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#3f6e15] hover:bg-[#315710] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60 cursor-pointer shadow-xs"
               >
                 {saving ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -894,7 +894,7 @@ export default function AdminSeoClient({
                 onChange={(e) =>
                   setPageForm((p) => ({ ...p, noIndex: e.target.checked }))
                 }
-                className="h-4 w-4 accent-[#f05e25]"
+                className="h-4 w-4 accent-[#3f6e15]"
               />
               <span>
                 Hide this page from Google search results (`noindex, nofollow`)
@@ -905,7 +905,7 @@ export default function AdminSeoClient({
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#f05e25] hover:bg-[#d94e18] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60 cursor-pointer shadow-xs"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#3f6e15] hover:bg-[#315710] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60 cursor-pointer shadow-xs"
               >
                 {saving ? (
                   <Loader2 className="h-4 w-4 animate-spin" />

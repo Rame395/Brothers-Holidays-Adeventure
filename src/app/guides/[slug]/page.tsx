@@ -155,7 +155,7 @@ export default async function TravelGuidePage({
 
             <Link
               href="/destinations"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#3f6e15] hover:text-[#f05e25] transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#3f6e15] hover:text-[#315710] transition-colors"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>Browse All Treks</span>
@@ -166,7 +166,7 @@ export default async function TravelGuidePage({
           <header className="space-y-4">
             <div className="flex flex-wrap items-center gap-2.5 text-xs font-semibold">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#3f6e15]/10 border border-[#3f6e15]/20 px-3 py-1 text-[#3f6e15]">
-                <MapPin className="h-3.5 w-3.5 text-[#f05e25]" />
+                <MapPin className="h-3.5 w-3.5 text-[#3f6e15]" />
                 <span>{guide.location}</span>
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-stone-200 px-3 py-1 text-[#57534d]">
@@ -231,7 +231,7 @@ export default async function TravelGuidePage({
           <section className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-14 border-t border-stone-200">
             <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#f05e25]">
+                <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#3f6e15]">
                   Guided Departures
                 </p>
                 <h2 className="mt-1 font-heading text-2xl sm:text-3xl font-bold text-[#3f6e15] tracking-tight">
@@ -243,7 +243,7 @@ export default async function TravelGuidePage({
 
               <Link
                 href="/destinations"
-                className="text-xs sm:text-sm font-semibold text-[#3f6e15] hover:text-[#f05e25] transition-colors"
+                className="text-xs sm:text-sm font-semibold text-[#3f6e15] hover:text-[#315710] transition-colors"
               >
                 View All Trips ↗
               </Link>

@@ -259,7 +259,7 @@ export default function AdminTripsClient({
           {canWrite && (
             <Link
               href="/admin/trips/new"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#f05e25] hover:bg-[#d94e18] px-4 py-2 text-sm font-semibold text-white transition-colors shadow-xs"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#3f6e15] hover:bg-[#315710] px-4 py-2 text-sm font-semibold text-white transition-colors shadow-xs"
             >
               <Plus className="h-4 w-4" />
               <span>New Trip</span>
@@ -336,7 +336,7 @@ export default function AdminTripsClient({
             {statusMsg.editId && (
               <Link
                 href={`/admin/trips/${statusMsg.editId}`}
-                className="font-semibold text-[#3f6e15] underline hover:text-[#f05e25]"
+                className="font-semibold text-[#3f6e15] underline hover:text-[#315710]"
               >
                 Edit Copy →
               </Link>
@@ -463,7 +463,7 @@ export default function AdminTripsClient({
                         }
                         className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold cursor-pointer disabled:opacity-60 ${
                           t.isFeatured
-                            ? "border-orange-200 bg-orange-50 text-[#d94e18]"
+                            ? "border-[#3f6e15]/25 bg-[#e9f5dc] text-[#315710]"
                             : "border-slate-200 bg-slate-50 text-slate-500"
                         }`}
                       >

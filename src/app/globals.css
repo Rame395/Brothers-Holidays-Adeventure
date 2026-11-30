@@ -3,16 +3,16 @@
 @theme {
   --color-on-error: #ffffff;
   --color-on-background: #111827;
-  --color-tertiary-fixed: #ffedd5;
-  --color-surface-container-low: #f8fafc;
-  --color-tertiary-container: #c2410c;
+  --color-tertiary-fixed: #e9f5dc;
+  --color-surface-container-low: #f8f7f4;
+  --color-tertiary-container: #315710;
   --color-primary-fixed: #e9f5dc;
-  --color-surface-variant: #e4e8ec;
-  --color-secondary-container: #e4e8ec;
+  --color-surface-variant: #ebe8e0;
+  --color-secondary-container: #ebe8e0;
   --color-on-surface: #111827;
   --color-error-container: #ffdad6;
-  --color-outline: #4b5563;
-  --color-surface-container-highest: #dce3ea;
+  --color-outline: #57534d;
+  --color-surface-container-highest: #e2ddd3;
   --color-on-primary-fixed-variant: #3f6e15;
   --color-surface-container-lowest: #ffffff;
   --color-primary: #3f6e15;
@@ -21,41 +21,41 @@
   --color-primary-muted: #3f6e1526;
   --color-on-tertiary: #ffffff;
   --color-on-surface-variant: #374151;
-  --color-outline-variant: #e2e8f0;
+  --color-outline-variant: #e7e3dc;
   --color-surface-bright: #ffffff;
-  --color-inverse-on-surface: #f8fafc;
-  --color-surface-container: #f1f5f9;
-  --color-on-tertiary-fixed-variant: #9a3412;
+  --color-inverse-on-surface: #faf9f6;
+  --color-surface-container: #f3f1eb;
+  --color-on-tertiary-fixed-variant: #315710;
   --color-surface-tint: #3f6e15;
-  --color-secondary-fixed-dim: #c8d0d8;
+  --color-secondary-fixed-dim: #d6d0c4;
   --color-primary-container: #315710;
-  --color-on-secondary-container: #334155;
+  --color-on-secondary-container: #374151;
   --color-on-primary-fixed: #1b3209;
-  --color-on-secondary-fixed-variant: #334155;
+  --color-on-secondary-fixed-variant: #374151;
   --color-primary-fixed-dim: #a3cf75;
-  --color-accent: #f05e25;
-  --color-accent-hover: #d94e18;
-  --color-accent-soft: #ff7a45;
-  --color-tertiary: #f05e25;
-  --color-on-tertiary-container: #ffedd5;
-  --color-on-secondary-fixed: #0f172a;
-  --color-surface-dim: #e2e8f0;
-  --color-secondary-fixed: #e4e8ec;
+  --color-accent: #3f6e15;
+  --color-accent-hover: #315710;
+  --color-accent-soft: #558b1f;
+  --color-tertiary: #3f6e15;
+  --color-on-tertiary-container: #e9f5dc;
+  --color-on-secondary-fixed: #111827;
+  --color-surface-dim: #ebe8e0;
+  --color-secondary-fixed: #ebe8e0;
   --color-secondary: #374151;
   --color-surface: #ffffff;
-  --color-on-tertiary-fixed: #431407;
-  --color-tertiary-fixed-dim: #fdba74;
+  --color-on-tertiary-fixed: #1b3209;
+  --color-tertiary-fixed-dim: #a3cf75;
   --color-inverse-surface: #071526;
   --color-on-primary-container: #e9f5dc;
   --color-on-secondary: #ffffff;
   --color-on-error-container: #93000a;
-  --color-surface-container-high: #e4e8ec;
+  --color-surface-container-high: #ebe8e0;
   --color-inverse-primary: #8bc34a;
   --color-background: #ffffff;
   --color-error: #ba1a1a;
   --color-on-primary: #ffffff;
-  --color-gold: #f05e25;
-  --color-gold-soft: #ff7a45;
+  --color-gold: #3f6e15;
+  --color-gold-soft: #558b1f;
   --color-paper: #ffffff;
   --color-paper-foreground: #111827;
   --color-paper-muted: #374151;
@@ -272,14 +272,14 @@
 
 /* ────────── Himalayan Flight Design Utilities & Animations ────────── */
 .text-gold-gradient {
-  background-image: linear-gradient(120deg, #f05e25, #ff8a50 50%, #d94e18);
+  background-image: linear-gradient(120deg, #3f6e15, #558b1f 50%, #315710);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 .bg-gold-gradient {
-  background-image: linear-gradient(120deg, #f05e25, #ff7a45 55%, #d94e18);
+  background-image: linear-gradient(120deg, #3f6e15, #558b1f 55%, #315710);
 }
 
 @keyframes rise {
@@ -491,20 +491,20 @@
 }
 
 .region-seo-prose a {
-  color: #f05e25;
+  color: #3f6e15;
   font-weight: 500;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
 .region-seo-prose a:hover {
-  color: #d94e18;
+  color: #315710;
 }
 
 .region-seo-prose blockquote {
   margin: 1.25rem 0;
-  border-left: 4px solid #f05e25;
-  background-color: #faf9f7;
+  border-left: 4px solid #3f6e15;
+  background-color: #faf9f6;
   padding: 0.9rem 1.2rem;
   border-radius: 0 0.75rem 0.75rem 0;
   color: #1c1917;
@@ -514,7 +514,7 @@
 .region-seo-prose hr {
   margin: 1.75rem 0;
   border: 0;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid #e7e3dc;
 }
 
 .region-seo-prose figure,
