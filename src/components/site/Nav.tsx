@@ -488,9 +488,9 @@ export function Nav({
       aria-hidden={isHiddenForSubnav}
       className={`fixed inset-x-0 top-0 z-50 w-full transition-[transform,opacity,background-color,border-color,box-shadow] duration-300 ${
         isSolid
-          ? "bg-white/95 backdrop-blur-md border-b border-[#e7e3dc] shadow-[0_4px_20px_-14px_rgba(28,25,23,0.14)]"
+          ? "bg-white lg:bg-white/95 lg:backdrop-blur-md border-b border-[#e7e3dc] shadow-[0_4px_20px_-14px_rgba(28,25,23,0.14)]"
           : heroGlass
-          ? "bg-[#071526]/48 backdrop-blur-md border-b border-white/12 shadow-[0_4px_24px_-14px_rgba(0,0,0,0.45)]"
+          ? "bg-[#071526]/82 lg:bg-[#071526]/48 lg:backdrop-blur-md border-b border-white/12 shadow-[0_4px_24px_-14px_rgba(0,0,0,0.45)]"
           : "bg-gradient-to-b from-black/55 via-black/20 to-transparent bg-no-repeat border-b border-transparent"
       } ${
         isHiddenForSubnav

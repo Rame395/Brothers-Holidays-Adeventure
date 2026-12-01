@@ -625,12 +625,12 @@ function HillsideDetails({
   }, []);
   const foliageGeo = useMemo(() => buildPineFoliageGeometry(), []);
 
-  const maxBoulders = compact ? 24 : 45;
-  const maxScrubs = compact ? 28 : 50;
-  const maxPines = compact ? 20 : 32;
-  const maxBoulderAttempts = compact ? 250 : 400;
-  const maxScrubAttempts = compact ? 300 : 450;
-  const maxPineAttempts = compact ? 250 : 400;
+  const maxBoulders = compact ? 10 : 45;
+  const maxScrubs = compact ? 0 : 50;
+  const maxPines = compact ? 8 : 32;
+  const maxBoulderAttempts = compact ? 120 : 400;
+  const maxScrubAttempts = compact ? 0 : 450;
+  const maxPineAttempts = compact ? 120 : 400;
 
   const { boulders, scrubs, pines } = useMemo(() => {
     const rand = mulberry32(2028);
@@ -981,9 +981,9 @@ function SuspensionBridge({
   const towerHeight = 3.25;
   const cableSag = 1.5;
   const deckSag = 0.34;
-  const plankCount = compact ? 24 : 26;
+  const plankCount = compact ? 20 : 26;
   const hangerPairs = compact ? 10 : 12;
-  const flagCount = compact ? 26 : 32;
+  const flagCount = compact ? 22 : 32;
 
   const flagMatRef = useRef<THREE.ShaderMaterial>(null);
   const deckRef = useRef<THREE.InstancedMesh>(null);
@@ -1563,50 +1563,31 @@ function buildClouds(compact: boolean): CloudSpec[] {
   const list: CloudSpec[] = [];
 
   if (compact) {
-    // Balanced 6-sprite cloud sea (2 valley + 2 flanking + 2 sunlit mountain-gap gate)
-    // matching desktop composition & parting motion at minimal mobile fill-rate cost.
-    for (let i = 0; i < 2; i++) {
-      const x = -18 + i * 36 + (rand() - 0.5) * 6;
-      list.push({
-        x,
-        baseX: x,
-        y: -1.4 + rand() * 2.6,
-        z: -12 - rand() * 28,
-        s: 12 + rand() * 5,
-        o: 0.55 + rand() * 0.22,
-        speed: 0.14 + rand() * 0.18,
-        rot: (rand() - 0.5) * 0.22,
-        tex: i % 2,
-        role: "valley",
-      });
-    }
+    // Crisp 3-sprite sunlit cloud set (1 valley mist + 2 parting mountain-gap gate clouds)
+    // halves alpha overdraw on mobile GPUs while keeping the full cloud-parting reveal.
+    list.push({
+      x: (rand() - 0.5) * 14,
+      baseX: 0,
+      y: -1.1 + rand() * 1.8,
+      z: -16 - rand() * 18,
+      s: 13 + rand() * 4,
+      o: 0.58,
+      speed: 0.14,
+      rot: (rand() - 0.5) * 0.2,
+      tex: 0,
+      role: "valley",
+    });
     for (let i = 0; i < 2; i++) {
       const side = i === 0 ? -1 : 1;
-      const x = side * (6 + rand() * 6);
+      const x = side * (3.6 + rand() * 3.0);
       list.push({
         x,
         baseX: x,
-        y: 2.5 + rand() * 3.8,
-        z: -12 - rand() * 18,
-        s: 11 + rand() * 4,
-        o: 0.68 + rand() * 0.18,
-        speed: 0.16 + rand() * 0.14,
-        rot: (rand() - 0.5) * 0.22,
-        tex: i % 2,
-        role: "flank",
-      });
-    }
-    for (let i = 0; i < 2; i++) {
-      const side = i === 0 ? -1 : 1;
-      const x = side * (3.2 + rand() * 3.5);
-      list.push({
-        x,
-        baseX: x,
-        y: 3.4 + rand() * 4.2,
-        z: -24 - rand() * 10,
-        s: 12 + rand() * 5,
-        o: 0.74 + rand() * 0.16,
-        speed: 0.14 + rand() * 0.14,
+        y: 3.3 + rand() * 3.8,
+        z: -22 - rand() * 10,
+        s: 12 + rand() * 4,
+        o: 0.74,
+        speed: 0.14,
         rot: (rand() - 0.5) * 0.2,
         tex: i % 2,
         role: "gate",
@@ -1867,7 +1848,7 @@ function Particles({ compact }: { compact: boolean }) {
   const nearMatRef = useRef<THREE.ShaderMaterial>(null);
   const farMatRef = useRef<THREE.ShaderMaterial>(null);
 
-  const nearCount = compact ? 55 : 200;
+  const nearCount = compact ? 32 : 200;
   const farCount = 0;
   const maxPointSize = compact ? 6.5 : 10.5;
 
@@ -2044,8 +2025,9 @@ function FrameScheduler({
           invalidate();
         }
       } else if (compact) {
-        const isActiveInput = now - heroState.lastActivityAt < 450;
-        const minInterval = isActiveInput ? 16 : 66;
+        const isActiveInput =
+          now - heroState.lastActivityAt < 650 || now - mountAt < 500;
+        const minInterval = isActiveInput ? 13 : 80;
         if (now - lastRender >= minInterval) {
           lastRender = now;
           invalidate();
@@ -2053,7 +2035,7 @@ function FrameScheduler({
       } else {
         const isActive =
           now - heroState.lastActivityAt < 700 || now - mountAt < 700;
-        const interval = isActive ? 16 : 40;
+        const interval = isActive ? 13 : 40;
         if (now - lastRender >= interval) {
           lastRender = now;
           invalidate();
@@ -2126,16 +2108,16 @@ function PerformanceGuard({
     if (st.lastNow > 0) {
       const dt = now - st.lastNow;
       if (dt <= 120) {
-        if (st.warmup < 6) {
+        if (st.warmup < 15) {
           st.warmup += 1;
         } else {
           st.accumDt += dt;
           st.samples += 1;
-          if (st.samples >= 12) {
+          if (st.samples >= 24) {
             const avg = st.accumDt / st.samples;
             st.accumDt = 0;
             st.samples = 0;
-            if (avg > 32) {
+            if (avg > 55) {
               st.triggered = true;
               onPerformanceDrop();
             }
@@ -2366,8 +2348,8 @@ function GlacialRiver({
   const riverGeo = useMemo(() => buildRiverRibbonGeometry(compact), [compact]);
   const boulderGeo = useMemo(() => buildAngularBoulderGeometry(), []);
 
-  const maxBankRocks = compact ? 18 : 24;
-  const maxRapidRocks = 6;
+  const maxBankRocks = compact ? 10 : 24;
+  const maxRapidRocks = compact ? 4 : 6;
 
   const { bankRocks, rapidRocks } = useMemo(() => {
     const rand = mulberry32(314);
@@ -2535,8 +2517,8 @@ function GlacialRiver({
 }
 
 function KhumbuLandscape({ compact }: { compact: boolean }) {
-  const segX = compact ? 24 : 56;
-  const segZ = compact ? 14 : 28;
+  const segX = compact ? 20 : 56;
+  const segZ = compact ? 12 : 28;
   const { map, bumpMap } = useMemo(
     () => makeTerrainDetailTextures(false, compact),
     [compact]
@@ -2559,8 +2541,8 @@ function KhumbuLandscape({ compact }: { compact: boolean }) {
       <Ridge
         {...BACK_RIDGE_SPEC}
         snowLine={0.26}
-        segX={compact ? 18 : 40}
-        segZ={compact ? 7 : 14}
+        segX={compact ? 16 : 40}
+        segZ={compact ? 6 : 14}
         terrainStyle="alpine"
         detailMap={map}
         simplified
@@ -2580,7 +2562,7 @@ function KhumbuLandscape({ compact }: { compact: boolean }) {
       />
       <GlacialRiver compact={compact} frontField={frontField} />
       <HillsideDetails compact={compact} frontField={frontField} />
-      <KhumbuChorten frontField={frontField} />
+      {!compact && <KhumbuChorten frontField={frontField} />}
       <SuspensionBridge compact={compact} frontField={frontField} />
     </>
   );
@@ -2600,14 +2582,13 @@ export default function HeroScene({
   return (
     <Canvas
       frameloop="demand"
-      dpr={1}
+      dpr={compact ? 0.75 : 1}
       gl={{
         alpha: true,
         antialias: false,
         stencil: false,
         preserveDrawingBuffer: false,
         powerPreference: compact ? "default" : "high-performance",
-        precision: compact ? "mediump" : "highp",
       }}
       camera={{ fov: compact ? 64 : 50, near: 0.1, far: 320, position: CAM_START.toArray() }}
       style={{ background: "transparent" }}

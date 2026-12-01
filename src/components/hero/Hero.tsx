@@ -37,12 +37,12 @@ function canRunSmoothWebGL(isDesktop: boolean) {
 
     if (!isDesktop) {
       const nav = navigator as Navigator & { deviceMemory?: number };
-      if (typeof nav.deviceMemory === "number" && nav.deviceMemory < 2) {
+      if (typeof nav.deviceMemory === "number" && nav.deviceMemory < 1.5) {
         return false;
       }
       if (
         typeof navigator.hardwareConcurrency === "number" &&
-        navigator.hardwareConcurrency <= 2
+        navigator.hardwareConcurrency <= 1
       ) {
         return false;
       }
@@ -177,7 +177,7 @@ export function Hero() {
       } catch {
         loaderActive = false;
       }
-      const delay = loaderActive ? 800 : isDesktop ? 350 : 750;
+      const delay = loaderActive ? 800 : isDesktop ? 350 : 180;
       if (typeof window.requestIdleCallback === "function") {
         idleHandle = window.requestIdleCallback(
           () => {
@@ -233,14 +233,14 @@ export function Hero() {
     const applyVisuals = (mx: number, my: number, p: number, h: number) => {
       const he = smoothstep(clamp01(h));
 
-      // Keep the mountain vista 100% full-bleed at all times: gently push forward into
-      // the sunlit mountain-pass clouds (never shrink inward to expose dark edges).
+      // Keep desktop vista pushing forward into sunlit clouds; on mobile avoid CSS
+      // scaling a live WebGL canvas container (prevents full-screen compositor thrashing).
       if (stageRef.current) {
-        if (heroState.reducedMotion || he <= 0.002) {
+        if (!isDesktopViewport || heroState.reducedMotion || he <= 0.002) {
           stageRef.current.style.transform = "translate3d(0px, 0px, 0) scale(1)";
           stageRef.current.style.willChange = "auto";
         } else {
-          const pushScale = 1 + he * (isDesktopViewport ? 0.065 : 0.04);
+          const pushScale = 1 + he * 0.065;
           stageRef.current.style.willChange = "transform";
           stageRef.current.style.transform = `translate3d(0px, 0px, 0) scale(${pushScale.toFixed(4)})`;
         }
@@ -288,13 +288,19 @@ export function Hero() {
       const scrimFade = clamp01(p / 0.45);
 
       if (bgWrapRef.current) {
-        const scale = 1.02 + zCurve * (isDesktopViewport ? 0.36 : 0.3);
-        const txPx = isDesktopViewport ? mx * -10 : 0;
-        const tyPx =
-          zCurve * cachedViewportH * 0.03 + (isDesktopViewport ? my * 7 : 0);
-        const animatingBg = p > 0.002 && p < 0.998;
-        bgWrapRef.current.style.willChange = animatingBg ? "transform" : "auto";
-        bgWrapRef.current.style.transform = `translate3d(${txPx.toFixed(2)}px, ${tyPx.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+        if (!isDesktopViewport && sceneActiveRef.current) {
+          if (bgWrapRef.current.style.willChange !== "auto") {
+            bgWrapRef.current.style.willChange = "auto";
+          }
+        } else {
+          const scale = 1.02 + zCurve * (isDesktopViewport ? 0.36 : 0.3);
+          const txPx = isDesktopViewport ? mx * -10 : 0;
+          const tyPx =
+            zCurve * cachedViewportH * 0.03 + (isDesktopViewport ? my * 7 : 0);
+          const animatingBg = p > 0.002 && p < 0.998;
+          bgWrapRef.current.style.willChange = animatingBg ? "transform" : "auto";
+          bgWrapRef.current.style.transform = `translate3d(${txPx.toFixed(2)}px, ${tyPx.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+        }
       }
       if (bgScrimRef.current && !sceneActiveRef.current) {
         bgScrimRef.current.style.opacity = (0.88 - scrimFade * 0.76).toFixed(4);
@@ -411,7 +417,7 @@ export function Hero() {
       isDesktopViewport = window.innerWidth >= 1024;
       cachedViewportH = window.innerHeight;
       cachedMaxSticky = Math.max(0, el.offsetHeight - cachedViewportH);
-      const flightScroll = cachedViewportH * (isDesktopViewport ? 1.1 : 0.85);
+      const flightScroll = cachedViewportH * (isDesktopViewport ? 1.1 : 0.78);
       cachedTotal = Math.min(cachedMaxSticky, flightScroll);
       cachedHandoffStart = Math.max(0, cachedMaxSticky - cachedViewportH);
       cachedOffsetTop = el.offsetTop;
@@ -427,6 +433,10 @@ export function Hero() {
       updateScrollTargets(top);
       heroState.lastActivityAt = performance.now();
       wake();
+    };
+
+    const onTouchMove = () => {
+      heroState.lastActivityAt = performance.now();
     };
 
     const onMove = (e: PointerEvent) => {
@@ -465,6 +475,7 @@ export function Hero() {
     syncMetrics();
     const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: true });
     window.addEventListener("resize", onResize);
     if (!isCoarsePointer) {
       window.addEventListener("pointermove", onMove, { passive: true });
@@ -475,6 +486,7 @@ export function Hero() {
       observer.disconnect();
       if (raf) cancelAnimationFrame(raf);
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("touchmove", onTouchMove);
       window.removeEventListener("resize", onResize);
       if (!isCoarsePointer) {
         window.removeEventListener("pointermove", onMove);
@@ -497,7 +509,7 @@ export function Hero() {
       id="hero"
       aria-label="Himalayan Trekking and Mountaineering in Nepal"
       ref={sectionRef}
-      className="relative z-0 h-[255svh] lg:h-[275vh] bg-[#081318] text-white"
+      className="relative z-0 h-[265svh] lg:h-[275vh] bg-[#081318] text-white"
     >
       <div
         id="top"
@@ -595,7 +607,7 @@ export function Hero() {
         </div>
 
         {/* 4 — Foreground Editorial Interface */}
-        <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-end px-5 sm:px-8 md:px-12 pb-[84px] sm:pb-24 lg:pb-[14vh]">
+        <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-end px-5 sm:px-8 md:px-12 pb-[72px] sm:pb-24 lg:pb-[14vh]">
           <div
             ref={heroTextRef}
             className="pointer-events-auto mx-auto w-full max-w-[1440px]"
@@ -627,7 +639,7 @@ export function Hero() {
                 </Link>
                 <Link
                   href="/destinations/country/nepal"
-                  className="group inline-flex h-11 w-full items-center justify-center gap-2 rounded-[8px] border border-white/45 bg-black/25 backdrop-blur-xs hover:bg-white/[0.16] hover:border-white/75 px-4 sm:px-5 text-[13.5px] sm:text-[14px] font-medium text-white transition-[background-color,border-color] duration-150 cursor-pointer whitespace-nowrap"
+                  className="group inline-flex h-11 w-full items-center justify-center gap-2 rounded-[8px] border border-white/45 bg-black/35 lg:bg-black/25 lg:backdrop-blur-xs hover:bg-white/[0.16] hover:border-white/75 px-4 sm:px-5 text-[13.5px] sm:text-[14px] font-medium text-white transition-[background-color,border-color] duration-150 cursor-pointer whitespace-nowrap"
                 >
                   <span>Explore treks</span>
                   <ArrowRight className="h-4 w-4 stroke-[1.6] opacity-90 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" />
@@ -635,7 +647,7 @@ export function Hero() {
               </div>
 
               <ul
-                className="animate-rise mt-4 sm:mt-5 flex flex-wrap items-center gap-x-4 gap-y-1.5 sm:gap-x-2.5 text-[11.5px] sm:text-[13px] font-medium text-white/85 [text-shadow:0_2px_10px_rgba(0,0,0,0.88)]"
+                className="animate-rise mt-4 sm:mt-5 hidden sm:flex flex-wrap items-center gap-x-4 gap-y-1.5 sm:gap-x-2.5 text-[11.5px] sm:text-[13px] font-medium text-white/85 [text-shadow:0_2px_10px_rgba(0,0,0,0.88)]"
                 style={{ animationDelay: "0.26s" }}
               >
                 <li className="inline-flex items-center gap-1.5 whitespace-nowrap">
