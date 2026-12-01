@@ -24,7 +24,7 @@ import { Suspense } from "react";
 const poppins = Poppins({
   variable: "--font-sans",
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
 });
 
@@ -58,11 +58,23 @@ export async function generateMetadata(): Promise<Metadata> {
     ],
     openGraph: {
       type: "website",
+      locale: "en_US",
       siteName: settings.siteName,
       title: settings.defaultMetaTitle,
       description: settings.defaultMetaDescription,
       url: siteUrl,
       images: [{ url: ogImage, width: 1200, height: 630, alt: settings.siteName }],
+    },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-video-preview": -1,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+      },
     },
     twitter: {
       card: "summary_large_image",

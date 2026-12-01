@@ -3,6 +3,8 @@
 export const heroState = {
   /** 0 at top of hero, 1 when the scroll transition has finished. */
   progress: 0,
+  /** 0 before the next section enters the viewport, 1 once it docks at the top. */
+  handoff: 0,
   /** Pointer in -1..1, smoothed in the Hero loop. */
   mouseX: 0,
   mouseY: 0,

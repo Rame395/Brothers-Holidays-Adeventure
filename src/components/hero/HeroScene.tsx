@@ -8,13 +8,30 @@ import { heroState } from "./heroStore";
 import { mulberry32, ridged, smoothstep, valueNoise } from "./terrain";
 
 /* ---------- camera & world constants ---------- */
-const CAM_START = new THREE.Vector3(0, 2.6, 16);
-const FLY_DISTANCE = 44;
-const MOUSE_SHIFT_X = 2.4;
-const MOUSE_SHIFT_Y = 0.9;
+const CAM_START = new THREE.Vector3(0, 2.65, 16);
+const BRIDGE_Z = -1.5;
+const MOUSE_SHIFT_X = 2.0;
+const MOUSE_SHIFT_Y = 0.75;
 const MOUSE_DAMP = 2.2;
 const ROLL = 0.035;
 const FOG_COLOR = "#aec4da";
+
+// Cinematic drone spline: valley overlook -> skim low over Dudh Koshi river ->
+// thread dead-center through bridge railing & prayer-flag window (x=0, y=4.30, z=-1.5) ->
+// soar upward toward the Himalayan twin peaks & sunlit cloud pass.
+const DRONE_PATH = new THREE.CatmullRomCurve3(
+  [
+    new THREE.Vector3(0, 2.65, 16),
+    new THREE.Vector3(0.55, 1.85, 8.5),
+    new THREE.Vector3(0, 4.22, -0.4),
+    new THREE.Vector3(0, 4.35, -2.6),
+    new THREE.Vector3(-0.2, 5.85, -11.0),
+    new THREE.Vector3(0, 6.6, -18.0),
+  ],
+  false,
+  "centripetal",
+  0.5
+);
 
 /* ---------- shared deterministic terrain sampler ---------- */
 interface RidgeSpec {
@@ -958,11 +975,11 @@ function SuspensionBridge({
   compact: boolean;
   frontField: RidgeField;
 }) {
-  const bridgeZ = -1.5;
+  const bridgeZ = BRIDGE_Z;
   const halfSpan = 10.6;
   const deckHalfW = 0.46;
-  const towerHeight = 2.85;
-  const cableSag = 1.72;
+  const towerHeight = 3.25;
+  const cableSag = 1.5;
   const deckSag = 0.34;
   const plankCount = compact ? 24 : 26;
   const hangerPairs = compact ? 10 : 12;
@@ -1439,20 +1456,32 @@ function SuspensionBridge({
 
 /* ---------- procedural volumetric cumulus cloud texture ---------- */
 function makeCompactCloudTexture(seed: number) {
-  const size = 96;
+  const size = 128;
   const canvas = document.createElement("canvas");
   canvas.width = size;
   canvas.height = size;
   const ctx = canvas.getContext("2d")!;
   const rand = mulberry32(seed);
-  for (let i = 0; i < 12; i++) {
-    const x = size * (0.2 + rand() * 0.6);
-    const y = size * (0.38 + rand() * 0.28);
-    const r = size * (0.1 + rand() * 0.2);
+  // Subtle underside shadow + bright sunlit cumulus crests (matches desktop look at 128px)
+  for (let i = 0; i < 8; i++) {
+    const x = size * (0.24 + rand() * 0.52);
+    const y = size * (0.54 + rand() * 0.16);
+    const r = size * (0.14 + rand() * 0.14);
     const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, "rgba(255,255,255,0.42)");
-    g.addColorStop(0.5, "rgba(255,255,255,0.16)");
-    g.addColorStop(1, "rgba(255,255,255,0)");
+    g.addColorStop(0, "rgba(176, 198, 220, 0.36)");
+    g.addColorStop(0.55, "rgba(194, 212, 232, 0.14)");
+    g.addColorStop(1, "rgba(194, 212, 232, 0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, size, size);
+  }
+  for (let i = 0; i < 12; i++) {
+    const x = size * (0.22 + rand() * 0.56);
+    const y = size * (0.32 + rand() * 0.24);
+    const r = size * (0.11 + rand() * 0.14);
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, "rgba(255, 255, 255, 0.78)");
+    g.addColorStop(0.5, "rgba(246, 250, 255, 0.32)");
+    g.addColorStop(1, "rgba(246, 250, 255, 0)");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, size, size);
   }
@@ -1534,31 +1563,55 @@ function buildClouds(compact: boolean): CloudSpec[] {
   const list: CloudSpec[] = [];
 
   if (compact) {
-    // Exact lightweight 2-cloud valley mist for small devices
-    list.push({
-      x: (rand() - 0.5) * 96,
-      baseX: 0,
-      y: -2.2 + rand() * 3.8,
-      z: -72 + rand() * 64,
-      s: (12 + rand() * 16) * 1.22,
-      o: 0.34 + rand() * 0.36,
-      speed: 0.14 + rand() * 0.28,
-      rot: (rand() - 0.5) * 0.3,
-      tex: 0,
-      role: "valley",
-    });
-    list.push({
-      x: (rand() - 0.5) * 20,
-      baseX: 0,
-      y: -0.4 + rand() * 4.0,
-      z: -30 + rand() * 14,
-      s: (8.5 + rand() * 9) * 1.22,
-      o: 0.48 + rand() * 0.3,
-      speed: 0.1 + rand() * 0.18,
-      rot: rand() * Math.PI * 2,
-      tex: 1,
-      role: "valley",
-    });
+    // Balanced 6-sprite cloud sea (2 valley + 2 flanking + 2 sunlit mountain-gap gate)
+    // matching desktop composition & parting motion at minimal mobile fill-rate cost.
+    for (let i = 0; i < 2; i++) {
+      const x = -18 + i * 36 + (rand() - 0.5) * 6;
+      list.push({
+        x,
+        baseX: x,
+        y: -1.4 + rand() * 2.6,
+        z: -12 - rand() * 28,
+        s: 12 + rand() * 5,
+        o: 0.55 + rand() * 0.22,
+        speed: 0.14 + rand() * 0.18,
+        rot: (rand() - 0.5) * 0.22,
+        tex: i % 2,
+        role: "valley",
+      });
+    }
+    for (let i = 0; i < 2; i++) {
+      const side = i === 0 ? -1 : 1;
+      const x = side * (6 + rand() * 6);
+      list.push({
+        x,
+        baseX: x,
+        y: 2.5 + rand() * 3.8,
+        z: -12 - rand() * 18,
+        s: 11 + rand() * 4,
+        o: 0.68 + rand() * 0.18,
+        speed: 0.16 + rand() * 0.14,
+        rot: (rand() - 0.5) * 0.22,
+        tex: i % 2,
+        role: "flank",
+      });
+    }
+    for (let i = 0; i < 2; i++) {
+      const side = i === 0 ? -1 : 1;
+      const x = side * (3.2 + rand() * 3.5);
+      list.push({
+        x,
+        baseX: x,
+        y: 3.4 + rand() * 4.2,
+        z: -24 - rand() * 10,
+        s: 12 + rand() * 5,
+        o: 0.74 + rand() * 0.16,
+        speed: 0.14 + rand() * 0.14,
+        rot: (rand() - 0.5) * 0.2,
+        tex: i % 2,
+        role: "gate",
+      });
+    }
     return list;
   }
 
@@ -1646,17 +1699,16 @@ function Clouds({ compact }: { compact: boolean }) {
     if (camMoved) {
       lastCamPosRef.current.copy(camera.position);
     }
-    const partAmt =
-      compact || heroState.reducedMotion
-        ? 0
-        : smoothstep(0.55, 1.0, heroState.progress) * 4.5;
+    const partAmt = heroState.reducedMotion
+      ? 0
+      : smoothstep(0.55, 1.0, heroState.progress) * 4.5;
 
     for (let i = 0; i < specs.length; i++) {
       const c = specs[i]!;
       const sprite = refs.current[i];
       if (!sprite) continue;
 
-      if (compact || c.role === "valley") {
+      if (c.role === "valley") {
         if (!heroState.reducedMotion) {
           sprite.position.x += c.speed * dt;
           if (sprite.position.x > 55) sprite.position.x -= 110;
@@ -1672,8 +1724,7 @@ function Clouds({ compact }: { compact: boolean }) {
       if (camMoved) {
         const dSq = sprite.position.distanceToSquared(camera.position);
         const mat = sprite.material as THREE.SpriteMaterial;
-        mat.opacity =
-          c.o * (compact ? smoothstep(0.36, 25, dSq) : smoothstep(2.5, 14.0, dSq));
+        mat.opacity = c.o * smoothstep(2.5, 14.0, dSq);
       }
     }
   });
@@ -1687,7 +1738,7 @@ function Clouds({ compact }: { compact: boolean }) {
             refs.current[i] = el;
           }}
           position={[c.x, c.y, c.z]}
-          scale={compact ? [c.s, c.s * 0.55, 1] : [c.s, c.s * 0.56, 1]}
+          scale={[c.s, c.s * 0.56, 1]}
         >
           <spriteMaterial
             map={textures[c.tex] ?? null}
@@ -1695,8 +1746,8 @@ function Clouds({ compact }: { compact: boolean }) {
             depthWrite={false}
             opacity={c.o}
             rotation={c.rot}
-            color={compact ? "#f5f3ee" : "#ffffff"}
-            fog={compact}
+            color="#ffffff"
+            fog={false}
           />
         </sprite>
       ))}
@@ -1816,9 +1867,9 @@ function Particles({ compact }: { compact: boolean }) {
   const nearMatRef = useRef<THREE.ShaderMaterial>(null);
   const farMatRef = useRef<THREE.ShaderMaterial>(null);
 
-  const nearCount = compact ? 90 : 220;
+  const nearCount = compact ? 55 : 200;
   const farCount = 0;
-  const maxPointSize = compact ? 7.0 : 11.0;
+  const maxPointSize = compact ? 6.5 : 10.5;
 
   const { nearGeo, farGeo, nearArgs, farArgs } = useMemo(() => {
     const nGeo = buildSnowGeometry(nearCount, 99, 26, -3.5, 14.5, -26, 20, 1.35, 1.15, 0.55);
@@ -1872,24 +1923,15 @@ function CameraRig({ compact }: { compact: boolean }) {
   const baseFovRef = useRef(50);
   const lastAspectBucketRef = useRef(-1);
   const lookTarget = useMemo(() => new THREE.Vector3(), []);
+  const pathPos = useMemo(() => new THREE.Vector3(), []);
 
   useFrame((state, rawDelta) => {
     const persp = state.camera as THREE.PerspectiveCamera;
     if ("fov" in persp) {
-      if (compact) {
-        const aspect = state.size.width / Math.max(1, state.size.height);
-        const bucket = aspect < 0.85 ? 0 : aspect < 1.15 ? 1 : 2;
-        if (bucket !== lastAspectBucketRef.current) {
-          lastAspectBucketRef.current = bucket;
-          const nextFov = bucket === 0 ? 64 : bucket === 1 ? 56 : 50;
-          if (persp.fov !== nextFov) {
-            persp.fov = nextFov;
-            persp.updateProjectionMatrix();
-          }
-        }
-      } else {
-        const aspect = state.size.width / Math.max(1, state.size.height);
-        const bucket = aspect < 0.85 ? 0 : aspect < 1.15 ? 1 : 2;
+      const aspect = state.size.width / Math.max(1, state.size.height);
+      const bucket = aspect < 0.85 ? 0 : aspect < 1.15 ? 1 : 2;
+      if (bucket !== lastAspectBucketRef.current) {
+        lastAspectBucketRef.current = bucket;
         baseFovRef.current = bucket === 0 ? 64 : bucket === 1 ? 56 : 50;
       }
     }
@@ -1903,60 +1945,59 @@ function CameraRig({ compact }: { compact: boolean }) {
     s.mx += (heroState.mouseX - s.mx) * k;
     s.my += (heroState.mouseY - s.my) * k;
 
-    if (compact) {
-      s.p += (heroState.progress - s.p) * (1 - Math.exp(-6 * dt));
-      const t = heroState.reducedMotion ? 0 : elapsedRef.current;
-      const fly = 1 - Math.pow(1 - s.p, 1.6);
-
-      cam.position.set(
-        CAM_START.x + Math.sin(t * 0.07) * 0.9 + s.mx * MOUSE_SHIFT_X,
-        CAM_START.y +
-          Math.sin(t * 0.11) * 0.25 +
-          s.my * MOUSE_SHIFT_Y +
-          Math.sin(s.p * Math.PI) * 1.4 -
-          s.p * 0.9,
-        CAM_START.z - fly * 34 - Math.sin(t * 0.05) * 0.6
-      );
-      lookTarget.set(
-        s.mx * 3.5,
-        4.9 + s.my * 1.4 - s.p * 2.8,
-        cam.position.z - 60
-      );
-      cam.lookAt(lookTarget);
-      cam.rotateZ(-s.mx * ROLL + Math.sin(t * 0.09) * 0.005);
-      return;
-    }
-
-    s.p += (heroState.progress - s.p) * (1 - Math.exp(-14 * dt));
-
+    const pRate = compact ? 12 : 14;
+    s.p += (heroState.progress - s.p) * (1 - Math.exp(-pRate * dt));
+    const u = Math.min(1, Math.max(0, s.p));
     const t = heroState.reducedMotion ? 0 : elapsedRef.current;
-    const fly = 1 - Math.pow(1 - s.p, 1.35);
-    const postBridge = smoothstep(0.32, 1.0, s.p);
+
+    DRONE_PATH.getPoint(u, pathPos);
+
+    // Tightly lock camera centered inside the bridge railing-to-prayer-flag window
+    // (x ∈ [-0.81, +0.81], y ∈ [3.81, 4.77] at z = -1.5) so mouse parallax or sway
+    // never clips a hanger rod, railing, or flag.
+    const bridgeProximity = Math.exp(-Math.pow((pathPos.z - BRIDGE_Z) / 4.2, 2));
+    const postBridge = smoothstep(0.55, 1.0, u);
+    const swayLock = 1 - bridgeProximity * 0.94;
+    const mouseScale = (compact ? 0.45 : 1) * swayLock;
 
     if ("fov" in persp) {
-      const targetFov = baseFovRef.current + postBridge * 5;
-      if (Math.abs(persp.fov - targetFov) > 0.04) {
+      const fovBoost = compact
+        ? bridgeProximity * 4.5 + postBridge * 2.5
+        : bridgeProximity * 6.0 + postBridge * 3.5;
+      const targetFov = baseFovRef.current + fovBoost;
+      const fovEps = compact ? 0.15 : 0.08;
+      if (Math.abs(persp.fov - targetFov) > fovEps) {
         persp.fov = targetFov;
         persp.updateProjectionMatrix();
       }
     }
 
     cam.position.set(
-      CAM_START.x + Math.sin(t * 0.07) * 0.65 + s.mx * MOUSE_SHIFT_X,
-      CAM_START.y +
-        Math.sin(t * 0.11) * 0.2 +
-        s.my * MOUSE_SHIFT_Y +
-        Math.sin(s.p * Math.PI) * 0.55 +
-        postBridge * 2.6,
-      CAM_START.z - fly * FLY_DISTANCE - Math.sin(t * 0.05) * 0.45
+      pathPos.x +
+        Math.sin(t * 0.07) * 0.35 * swayLock +
+        s.mx * MOUSE_SHIFT_X * mouseScale,
+      pathPos.y +
+        Math.sin(t * 0.11) * 0.12 * swayLock +
+        s.my * MOUSE_SHIFT_Y * mouseScale,
+      pathPos.z - Math.sin(t * 0.05) * 0.2 * swayLock
     );
+
+    // Look cleanly up from the river toward the bridge gap, level through the
+    // prayer-flag window, then pitch skyward toward the twin snow peaks.
+    const lookY =
+      4.35 + bridgeProximity * 0.55 + postBridge * 3.25 + s.my * 0.85 * mouseScale;
     lookTarget.set(
-      s.mx * 2.8,
-      4.9 + s.my * 1.1 + postBridge * 2.1,
-      cam.position.z - 60
+      pathPos.x * 0.5 + s.mx * 2.0 * mouseScale,
+      lookY,
+      cam.position.z - 56
     );
     cam.lookAt(lookTarget);
-    cam.rotateZ(-s.mx * ROLL + Math.sin(t * 0.09) * 0.005);
+
+    const droneBank =
+      Math.sin(u * Math.PI * 2) * (compact ? 0.015 : 0.02) * swayLock;
+    cam.rotateZ(
+      -s.mx * ROLL * mouseScale + droneBank + Math.sin(t * 0.09) * 0.003 * swayLock
+    );
   });
 
   return null;
@@ -2004,7 +2045,7 @@ function FrameScheduler({
         }
       } else if (compact) {
         const isActiveInput = now - heroState.lastActivityAt < 450;
-        const minInterval = isActiveInput ? 16 : 50;
+        const minInterval = isActiveInput ? 16 : 66;
         if (now - lastRender >= minInterval) {
           lastRender = now;
           invalidate();
@@ -2085,16 +2126,16 @@ function PerformanceGuard({
     if (st.lastNow > 0) {
       const dt = now - st.lastNow;
       if (dt <= 120) {
-        if (st.warmup < 8) {
+        if (st.warmup < 6) {
           st.warmup += 1;
         } else {
           st.accumDt += dt;
           st.samples += 1;
-          if (st.samples >= 18) {
+          if (st.samples >= 12) {
             const avg = st.accumDt / st.samples;
             st.accumDt = 0;
             st.samples = 0;
-            if (avg > 36) {
+            if (avg > 32) {
               st.triggered = true;
               onPerformanceDrop();
             }
@@ -2494,8 +2535,8 @@ function GlacialRiver({
 }
 
 function KhumbuLandscape({ compact }: { compact: boolean }) {
-  const segX = compact ? 28 : 56;
-  const segZ = compact ? 16 : 28;
+  const segX = compact ? 24 : 56;
+  const segZ = compact ? 14 : 28;
   const { map, bumpMap } = useMemo(
     () => makeTerrainDetailTextures(false, compact),
     [compact]
@@ -2518,8 +2559,8 @@ function KhumbuLandscape({ compact }: { compact: boolean }) {
       <Ridge
         {...BACK_RIDGE_SPEC}
         snowLine={0.26}
-        segX={compact ? 22 : 40}
-        segZ={compact ? 8 : 14}
+        segX={compact ? 18 : 40}
+        segZ={compact ? 7 : 14}
         terrainStyle="alpine"
         detailMap={map}
         simplified
@@ -2566,6 +2607,7 @@ export default function HeroScene({
         stencil: false,
         preserveDrawingBuffer: false,
         powerPreference: compact ? "default" : "high-performance",
+        precision: compact ? "mediump" : "highp",
       }}
       camera={{ fov: compact ? 64 : 50, near: 0.1, far: 320, position: CAM_START.toArray() }}
       style={{ background: "transparent" }}

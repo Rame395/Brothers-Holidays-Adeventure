@@ -145,6 +145,7 @@ function serializeTrip(t: PrismaTripFull): TripDTO {
       image: d.image,
       guideLabel: d.guideLabel,
       guideUrl: d.guideUrl,
+      tips: d.tips ?? [],
     })),
     departures: t.departures.map((dep) => ({
       id: dep.id,

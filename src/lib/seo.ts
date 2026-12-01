@@ -29,6 +29,18 @@ export interface PageSeoFallback {
   ogImage?: string;
 }
 
+const DEFAULT_ROBOTS: NonNullable<Metadata["robots"]> = {
+  index: true,
+  follow: true,
+  googleBot: {
+    index: true,
+    follow: true,
+    "max-video-preview": -1,
+    "max-image-preview": "large",
+    "max-snippet": -1,
+  },
+};
+
 function formatNextTitle(title: string, siteName: string): Metadata["title"] {
   if (
     /brothers\s+holidays/i.test(title) ||
@@ -79,9 +91,10 @@ export async function buildPageMetadata(
     },
     robots: seo?.noIndex
       ? { index: false, follow: false }
-      : { index: true, follow: true },
+      : DEFAULT_ROBOTS,
     openGraph: {
       type: "website",
+      locale: "en_US",
       siteName: settings.siteName,
       title: seo?.ogTitle || title,
       description: seo?.ogDescription || description,
@@ -133,8 +146,10 @@ export function buildTripMetadata(
           settings.siteName,
         ],
     alternates: { canonical },
+    robots: DEFAULT_ROBOTS,
     openGraph: {
       type: "website",
+      locale: "en_US",
       siteName: settings.siteName,
       title,
       description,
@@ -179,8 +194,10 @@ export function buildTrekRouteMetadata(
       "Nepal trekking route",
     ],
     alternates: { canonical },
+    robots: DEFAULT_ROBOTS,
     openGraph: {
       type: "website",
+      locale: "en_US",
       siteName: settings.siteName,
       title,
       description,
@@ -217,8 +234,10 @@ export function buildJournalMetadata(
           Boolean
         ),
     alternates: { canonical },
+    robots: DEFAULT_ROBOTS,
     openGraph: {
       type: "article",
+      locale: "en_US",
       siteName: settings.siteName,
       title,
       description,
@@ -264,8 +283,81 @@ export function buildOrganizationJsonLd(settings: SiteSettingDTO) {
       postalCode: "44600",
       addressCountry: "NP",
     },
+    geo: {
+      "@type": "GeoCoordinates",
+      latitude: 27.7154,
+      longitude: 85.3123,
+    },
+    areaServed: [
+      "Nepal",
+      "Everest Region",
+      "Annapurna Region",
+      "Manaslu Region",
+      "Langtang Region",
+    ],
+    contactPoint: {
+      "@type": "ContactPoint",
+      telephone: settings.contactPhone,
+      email: settings.contactEmail,
+      contactType: "customer service",
+      availableLanguage: ["English", "Nepali"],
+    },
     priceRange: "$$$",
     ...(sameAs.length > 0 ? { sameAs } : {}),
+  };
+}
+
+export function buildHomeJsonLd(
+  trips: TripDTO[],
+  reviews: { rating: number }[],
+  settings: SiteSettingDTO
+) {
+  const siteUrl = getSiteUrl();
+  const topTrips = trips.slice(0, 10);
+  const reviewCount = reviews.length;
+  const avgRating =
+    reviewCount > 0
+      ? Number(
+          (
+            reviews.reduce((sum, r) => sum + r.rating, 0) / reviewCount
+          ).toFixed(1)
+        )
+      : null;
+
+  const graph: Record<string, unknown>[] = [
+    {
+      "@type": "ItemList",
+      name: "Featured Himalayan Treks & Expeditions",
+      numberOfItems: topTrips.length,
+      itemListElement: topTrips.map((trip, idx) => ({
+        "@type": "ListItem",
+        position: idx + 1,
+        url: absoluteUrl(`/destinations/${trip.slug}`),
+        name: trip.name,
+        image: absoluteUrl(trip.image),
+      })),
+    },
+  ];
+
+  if (avgRating !== null) {
+    graph.push({
+      "@type": "TravelAgency",
+      "@id": `${siteUrl}#agency-rating`,
+      name: settings.siteName,
+      url: siteUrl,
+      aggregateRating: {
+        "@type": "AggregateRating",
+        ratingValue: avgRating,
+        reviewCount,
+        bestRating: 5,
+        worstRating: 1,
+      },
+    });
+  }
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": graph,
   };
 }
 

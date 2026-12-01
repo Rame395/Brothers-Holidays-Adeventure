@@ -61,11 +61,12 @@ export function Hero() {
   const altRef = useRef<HTMLSpanElement>(null);
   const meterRef = useRef<HTMLSpanElement>(null);
 
+  const stageRef = useRef<HTMLDivElement>(null);
   const bgWrapRef = useRef<HTMLDivElement>(null);
   const bgScrimRef = useRef<HTMLDivElement>(null);
   const vignetteScrimRef = useRef<HTMLDivElement>(null);
   const brandRef = useRef<HTMLDivElement>(null);
-  const exitMistRef = useRef<HTMLDivElement>(null);
+  const handoffVeilRef = useRef<HTMLDivElement>(null);
   const bottomScrimRef = useRef<HTMLDivElement>(null);
   const heroTextRef = useRef<HTMLDivElement>(null);
   const telemetryRef = useRef<HTMLDivElement>(null);
@@ -98,8 +99,22 @@ export function Hero() {
     let idleHandle = 0;
     let timerHandle = 0;
     let sceneScheduled = false;
+    let gestureAttached = false;
+
+    const activateOnGesture = () => {
+      cancelDeferredScene();
+      setScene(true);
+    };
+
+    const detachGestureListeners = () => {
+      if (!gestureAttached) return;
+      gestureAttached = false;
+      window.removeEventListener("touchstart", activateOnGesture);
+      window.removeEventListener("wheel", activateOnGesture);
+    };
 
     const cancelDeferredScene = () => {
+      detachGestureListeners();
       if (idleHandle && typeof window.cancelIdleCallback === "function") {
         window.cancelIdleCallback(idleHandle);
         idleHandle = 0;
@@ -114,14 +129,21 @@ export function Hero() {
       const reduced = window.matchMedia(
         "(prefers-reduced-motion: reduce)"
       ).matches;
+      const isBot =
+        /bot|crawl|spider|lighthouse|pagespeed|gtmetrix|headless/i.test(
+          navigator.userAgent
+        );
       const isDesktop = window.innerWidth >= 1024;
       const compactNow = !isDesktop;
       setIsCompact(compactNow);
       const nav = navigator as Navigator & {
-        connection?: { saveData?: boolean };
+        connection?: { saveData?: boolean; effectiveType?: string };
       };
       const saveData = Boolean(nav.connection?.saveData);
-      if (perfFallbackRef.current) {
+      const slowNet =
+        nav.connection?.effectiveType === "slow-2g" ||
+        nav.connection?.effectiveType === "2g";
+      if (perfFallbackRef.current || isBot || slowNet) {
         cancelDeferredScene();
         sceneScheduled = false;
         setScene(false);
@@ -140,6 +162,7 @@ export function Hero() {
       }
 
       if (immediateScene || sceneScheduled) {
+        cancelDeferredScene();
         setScene(true);
         return;
       }
@@ -148,16 +171,18 @@ export function Hero() {
       let loaderActive = false;
       try {
         loaderActive =
+          isDesktop &&
           window.location.pathname === "/" &&
           sessionStorage.getItem("bha_intro_seen") !== "1";
       } catch {
         loaderActive = false;
       }
-      const delay = loaderActive ? 950 : isDesktop ? 180 : 220;
+      const delay = loaderActive ? 800 : isDesktop ? 350 : 750;
       if (typeof window.requestIdleCallback === "function") {
         idleHandle = window.requestIdleCallback(
           () => {
             idleHandle = 0;
+            detachGestureListeners();
             setScene(true);
           },
           { timeout: delay }
@@ -165,8 +190,21 @@ export function Hero() {
       } else {
         timerHandle = window.setTimeout(() => {
           timerHandle = 0;
+          detachGestureListeners();
           setScene(true);
         }, delay);
+      }
+
+      if (!gestureAttached) {
+        gestureAttached = true;
+        window.addEventListener("touchstart", activateOnGesture, {
+          passive: true,
+          once: true,
+        });
+        window.addEventListener("wheel", activateOnGesture, {
+          passive: true,
+          once: true,
+        });
       }
     };
 
@@ -180,70 +218,82 @@ export function Hero() {
     let lastFrameTime = performance.now();
     let lastWidth = window.innerWidth;
     let cachedTotal = 0;
+    let cachedMaxSticky = 0;
+    let cachedHandoffStart = 0;
     let cachedOffsetTop = 0;
     let cachedViewportH = window.innerHeight;
     let isDesktopViewport = window.innerWidth >= 1024;
-    const sm = { x: 0, y: 0, p: 0 };
+    const sm = { x: 0, y: 0, p: 0, h: 0 };
     let lastDrawnP = -1;
     let lastAlt = -1;
 
     const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
+    const smoothstep = (t: number) => t * t * (3 - 2 * t);
 
-    const applyVisuals = (mx: number, my: number, p: number) => {
-      if (!isDesktopViewport) {
-        if (bgScrimRef.current) {
-          bgScrimRef.current.style.opacity = "0.88";
+    const applyVisuals = (mx: number, my: number, p: number, h: number) => {
+      const he = smoothstep(clamp01(h));
+
+      // Keep the mountain vista 100% full-bleed at all times: gently push forward into
+      // the sunlit mountain-pass clouds (never shrink inward to expose dark edges).
+      if (stageRef.current) {
+        if (heroState.reducedMotion || he <= 0.002) {
+          stageRef.current.style.transform = "translate3d(0px, 0px, 0) scale(1)";
+          stageRef.current.style.willChange = "auto";
+        } else {
+          const pushScale = 1 + he * (isDesktopViewport ? 0.065 : 0.04);
+          stageRef.current.style.willChange = "transform";
+          stageRef.current.style.transform = `translate3d(0px, 0px, 0) scale(${pushScale.toFixed(4)})`;
         }
-        if (vignetteScrimRef.current) {
-          vignetteScrimRef.current.style.opacity = "1";
-        }
-        if (exitMistRef.current) {
-          exitMistRef.current.style.opacity = "0";
-          exitMistRef.current.style.visibility = "hidden";
-          exitMistRef.current.style.willChange = "auto";
-        }
-        if (bottomScrimRef.current) {
-          const op = clamp01(1 - p * 1.45);
-          bottomScrimRef.current.style.opacity = op.toFixed(4);
-          bottomScrimRef.current.style.visibility =
-            op <= 0.005 ? "hidden" : "visible";
-        }
-        if (heroTextRef.current) {
-          const textOpacity = clamp01(1 - p * 3);
-          const hidden = textOpacity <= 0.005;
-          heroTextRef.current.style.opacity = textOpacity.toFixed(4);
-          heroTextRef.current.style.visibility = hidden ? "hidden" : "visible";
-          heroTextRef.current.style.willChange = hidden ? "auto" : "transform";
-          if (!hidden) {
-            heroTextRef.current.style.transform = `translate3d(0px, ${(p * -0.2 * cachedViewportH).toFixed(2)}px, 0)`;
-          }
-        }
-        if (brandRef.current) {
-          const brandOpacity = clamp01((p - 0.22) * 3.5);
-          const hidden = brandOpacity <= 0.005;
-          brandRef.current.style.opacity = brandOpacity.toFixed(4);
-          brandRef.current.style.visibility = hidden ? "hidden" : "visible";
-          brandRef.current.style.willChange = hidden ? "auto" : "transform";
-          if (!hidden) {
-            brandRef.current.style.transform = `scale(${(0.92 + p * 0.16).toFixed(4)})`;
-          }
-        }
-        if (telemetryRef.current) {
-          const op = clamp01(1 - p * 1.45);
-          telemetryRef.current.style.opacity = op.toFixed(4);
-          telemetryRef.current.style.visibility =
-            op <= 0.005 ? "hidden" : "visible";
-        }
-        return;
       }
 
-      const zCurve = p * p * (3 - 2 * p);
+      // Luminous sunlit Himalayan cloud bloom: envelopes the peaks seamlessly into
+      // pure daylight white right before Explore Nepal Adventures materializes.
+      if (handoffVeilRef.current) {
+        const mistT = smoothstep(clamp01((h - 0.05) / 0.48));
+        if (mistT <= 0.002) {
+          handoffVeilRef.current.style.opacity = "0";
+          handoffVeilRef.current.style.visibility = "hidden";
+          handoffVeilRef.current.style.willChange = "auto";
+        } else {
+          handoffVeilRef.current.style.visibility = "visible";
+          handoffVeilRef.current.style.willChange = "opacity";
+          handoffVeilRef.current.style.opacity = mistT.toFixed(4);
+        }
+      }
+
+      // Post-bridge brand showcase: appears right after bursting through the bridge
+      // railing/prayer-flag gap, then dissolves cleanly BEFORE the sunlit cloud bloom.
+      if (brandRef.current) {
+        const enter = smoothstep(clamp01((p - 0.54) / 0.14));
+        const exitByProgress = 1 - smoothstep(clamp01((p - 0.72) / 0.14));
+        const exitByHandoff = 1 - smoothstep(clamp01((h - 0.02) / 0.18));
+        const exit = Math.min(exitByProgress, exitByHandoff);
+        const brandOpacity = enter * exit;
+        const hidden = brandOpacity <= 0.005;
+        brandRef.current.style.opacity = brandOpacity.toFixed(4);
+        brandRef.current.style.visibility = hidden ? "hidden" : "visible";
+        brandRef.current.style.willChange = hidden
+          ? "auto"
+          : "transform, opacity";
+        if (!hidden) {
+          const liftY =
+            (1 - enter) * (isDesktopViewport ? 18 : 14) -
+            (1 - exit) * (isDesktopViewport ? 32 : 24);
+          const scale = 0.96 + enter * 0.04 + (1 - exit) * 0.04;
+          brandRef.current.style.transform = `translate3d(0px, ${liftY.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+        }
+      }
+
+      const zCurve = smoothstep(p);
       const scrimFade = clamp01(p / 0.45);
 
       if (bgWrapRef.current) {
-        const scale = 1.02 + zCurve * 0.36;
-        const txPx = mx * -10;
-        const tyPx = zCurve * cachedViewportH * 0.03 + my * 7;
+        const scale = 1.02 + zCurve * (isDesktopViewport ? 0.36 : 0.3);
+        const txPx = isDesktopViewport ? mx * -10 : 0;
+        const tyPx =
+          zCurve * cachedViewportH * 0.03 + (isDesktopViewport ? my * 7 : 0);
+        const animatingBg = p > 0.002 && p < 0.998;
+        bgWrapRef.current.style.willChange = animatingBg ? "transform" : "auto";
         bgWrapRef.current.style.transform = `translate3d(${txPx.toFixed(2)}px, ${tyPx.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
       }
       if (bgScrimRef.current && !sceneActiveRef.current) {
@@ -252,38 +302,11 @@ export function Hero() {
       if (vignetteScrimRef.current) {
         vignetteScrimRef.current.style.opacity = (1 - scrimFade * 0.85).toFixed(4);
       }
-      if (brandRef.current) {
-        const brandOpacity =
-          clamp01((p - 0.22) / 0.18) * clamp01(1 - (p - 0.64) / 0.18);
-        const hidden = brandOpacity <= 0.005;
-        brandRef.current.style.opacity = brandOpacity.toFixed(4);
-        brandRef.current.style.visibility = hidden ? "hidden" : "visible";
-        brandRef.current.style.willChange = hidden
-          ? "auto"
-          : "transform, opacity";
-        if (!hidden) {
-          brandRef.current.style.transform = `scale(${(0.92 + p * 0.14).toFixed(4)})`;
-        }
-      }
-      if (exitMistRef.current) {
-        const t = clamp01((p - 0.62) / 0.34);
-        if (t <= 0.005) {
-          exitMistRef.current.style.opacity = "0";
-          exitMistRef.current.style.visibility = "hidden";
-          exitMistRef.current.style.willChange = "auto";
-        } else {
-          const mistOp = t * t * (3 - 2 * t);
-          const risePct = (1 - mistOp) * 16;
-          exitMistRef.current.style.visibility = "visible";
-          exitMistRef.current.style.willChange = "transform, opacity";
-          exitMistRef.current.style.opacity = mistOp.toFixed(4);
-          exitMistRef.current.style.transform = `translate3d(0px, ${risePct.toFixed(2)}%, 0)`;
-        }
-      }
       if (bottomScrimRef.current) {
         const op = clamp01(1 - p * 1.45);
         bottomScrimRef.current.style.opacity = op.toFixed(4);
-        bottomScrimRef.current.style.visibility = op <= 0.005 ? "hidden" : "visible";
+        bottomScrimRef.current.style.visibility =
+          op <= 0.005 ? "hidden" : "visible";
       }
       if (heroTextRef.current) {
         const textOpacity = clamp01(1 - p * 3);
@@ -292,13 +315,15 @@ export function Hero() {
         heroTextRef.current.style.visibility = hidden ? "hidden" : "visible";
         heroTextRef.current.style.willChange = hidden ? "auto" : "transform";
         if (!hidden) {
-          heroTextRef.current.style.transform = `translate3d(${(mx * 5).toFixed(2)}px, ${(p * -0.2 * cachedViewportH).toFixed(2)}px, 0)`;
+          const textTx = isDesktopViewport ? mx * 5 : 0;
+          heroTextRef.current.style.transform = `translate3d(${textTx.toFixed(2)}px, ${(p * -0.2 * cachedViewportH).toFixed(2)}px, 0)`;
         }
       }
       if (telemetryRef.current) {
         const op = clamp01(1 - p * 1.45);
         telemetryRef.current.style.opacity = op.toFixed(4);
-        telemetryRef.current.style.visibility = op <= 0.005 ? "hidden" : "visible";
+        telemetryRef.current.style.visibility =
+          op <= 0.005 ? "hidden" : "visible";
       }
     };
 
@@ -314,17 +339,22 @@ export function Hero() {
       const alphaM = 1 - Math.exp(-7 * dt);
       const alphaP = isDesktopViewport
         ? 1 - Math.exp(-16 * dt)
-        : 1 - Math.exp(-10 * dt);
+        : 1 - Math.exp(-13 * dt);
+      const alphaH = isDesktopViewport
+        ? 1 - Math.exp(-18 * dt)
+        : 1 - Math.exp(-16 * dt);
 
       const dmx = heroState.mouseX - sm.x;
       const dmy = heroState.mouseY - sm.y;
       const dp = heroState.progress - sm.p;
+      const dh = heroState.handoff - sm.h;
 
       sm.x += dmx * alphaM;
       sm.y += dmy * alphaM;
       sm.p += dp * alphaP;
+      sm.h += dh * alphaH;
 
-      applyVisuals(sm.x, sm.y, sm.p);
+      applyVisuals(sm.x, sm.y, sm.p, sm.h);
 
       if (Math.abs(sm.p - lastDrawnP) > 0.0005) {
         lastDrawnP = sm.p;
@@ -348,7 +378,8 @@ export function Hero() {
       const settled =
         Math.abs(dmx) < 0.0003 &&
         Math.abs(dmy) < 0.0003 &&
-        Math.abs(dp) < 0.0002;
+        Math.abs(dp) < 0.0002 &&
+        Math.abs(dh) < 0.0002;
 
       if (settled) {
         running = false;
@@ -367,27 +398,33 @@ export function Hero() {
       }
     };
 
+    const updateScrollTargets = (top: number) => {
+      heroState.progress = clamp01(cachedTotal > 0 ? top / cachedTotal : 0);
+      const handoffRange = cachedMaxSticky - cachedHandoffStart;
+      heroState.handoff =
+        handoffRange > 0
+          ? clamp01((top - cachedHandoffStart) / handoffRange)
+          : 0;
+    };
+
     const syncMetrics = () => {
       isDesktopViewport = window.innerWidth >= 1024;
       cachedViewportH = window.innerHeight;
-      cachedTotal = Math.max(0, el.offsetHeight - cachedViewportH);
+      cachedMaxSticky = Math.max(0, el.offsetHeight - cachedViewportH);
+      const flightScroll = cachedViewportH * (isDesktopViewport ? 1.1 : 0.85);
+      cachedTotal = Math.min(cachedMaxSticky, flightScroll);
+      cachedHandoffStart = Math.max(0, cachedMaxSticky - cachedViewportH);
       cachedOffsetTop = el.offsetTop;
       const top = window.scrollY - cachedOffsetTop;
-      heroState.progress = Math.min(
-        1,
-        Math.max(0, cachedTotal > 0 ? top / cachedTotal : 0)
-      );
+      updateScrollTargets(top);
       heroState.lastActivityAt = performance.now();
-      applyVisuals(sm.x, sm.y, sm.p);
+      applyVisuals(sm.x, sm.y, sm.p, sm.h);
       wake();
     };
 
     const onScroll = () => {
       const top = window.scrollY - cachedOffsetTop;
-      heroState.progress = Math.min(
-        1,
-        Math.max(0, cachedTotal > 0 ? top / cachedTotal : 0)
-      );
+      updateScrollTargets(top);
       heroState.lastActivityAt = performance.now();
       wake();
     };
@@ -460,95 +497,102 @@ export function Hero() {
       id="hero"
       aria-label="Himalayan Trekking and Mountaineering in Nepal"
       ref={sectionRef}
-      className="relative h-[135svh] lg:h-[160vh] bg-[#081318] text-white"
+      className="relative z-0 h-[255svh] lg:h-[275vh] bg-[#081318] text-white"
     >
       <div
         id="top"
         className="sticky top-0 h-svh w-full overflow-hidden [contain:layout_paint]"
       >
-        {/* 1 — Crisp High-Priority Himalayan Mountains Focused on the Twin-Peak Saddle Gap */}
+        {/* Depth-receding Himalayan Stage (poster/video + live 3D peaks + legibility scrims) */}
         <div
-          ref={bgWrapRef}
-          className="absolute inset-0 will-change-transform"
-          style={{
-            transform: "translate3d(0px, 0px, 0) scale(1.02)",
-            transformOrigin: "49.5% 27%",
-          }}
+          ref={stageRef}
+          className="absolute inset-0 origin-[50%_38%]"
+          style={{ transform: "translate3d(0px, 0px, 0) scale(1)" }}
         >
-          <Image
-            src="/images/himalaya-poster.jpg"
-            alt="High Himalayan peaks under early light in Nepal"
-            fill
-            priority
-            fetchPriority="high"
-            quality={88}
-            sizes="100vw"
-            className="object-cover object-[49.5%_27%]"
-          />
-          {videoAllowed && (
-            <video
-              ref={videoRef}
-              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
-                videoReady ? "opacity-100" : "opacity-0"
-              }`}
-              src="/videos/himalaya-flight.mp4"
-              preload="none"
-              autoPlay
-              muted
-              loop
-              playsInline
-              onCanPlay={() => setVideoReady(true)}
-              aria-hidden="true"
-            />
-          )}
-        </div>
-
-        {/* Consolidated background gradient + bottom-left scrim behind 3D scene */}
-        <div
-          ref={bgScrimRef}
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          style={{
-            opacity: 0.9,
-            backgroundImage:
-              "radial-gradient(ellipse 64% 58% at 22% 72%, rgba(6, 13, 20, 0.82) 0%, rgba(6, 13, 20, 0.42) 48%, transparent 78%), linear-gradient(to bottom, rgba(8, 19, 24, 0.72), rgba(8, 19, 24, 0.16) 50%, rgba(8, 19, 24, 0.86))",
-          }}
-        />
-
-        {/* 3 — Live 3D Himalayan Range & Cloud Sea (pauses when scrolled out of view) */}
-        {scene && (
+          {/* 1 — Crisp High-Priority Himalayan Mountains Focused on the Twin-Peak Saddle Gap */}
           <div
-            data-scene
-            className={`pointer-events-none absolute inset-0 transition-opacity duration-200 ${
-              sceneReady ? "opacity-100" : "opacity-0"
-            }`}
+            ref={bgWrapRef}
+            className="absolute inset-0"
+            style={{
+              transform: "translate3d(0px, 0px, 0) scale(1.02)",
+              transformOrigin: "49.5% 27%",
+            }}
           >
-            <HeroScene
-              active={inView}
-              compact={isCompact}
-              onReady={handleSceneReady}
-              onPerformanceDrop={handlePerformanceDrop}
+            <Image
+              src="/images/himalaya-poster.jpg"
+              alt="High Himalayan peaks under early light in Nepal"
+              fill
+              priority
+              fetchPriority="high"
+              quality={80}
+              sizes="100vw"
+              className="object-cover object-[49.5%_27%]"
             />
+            {videoAllowed && (
+              <video
+                ref={videoRef}
+                className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
+                  videoReady ? "opacity-100" : "opacity-0"
+                }`}
+                src="/videos/himalaya-flight.mp4"
+                preload="none"
+                autoPlay
+                muted
+                loop
+                playsInline
+                onCanPlay={() => setVideoReady(true)}
+                aria-hidden="true"
+              />
+            )}
           </div>
-        )}
 
-        {/* Consolidated Legibility Vignette + Localized Editorial Scrim Above 3D Scene */}
-        <div
-          ref={vignetteScrimRef}
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[5]"
-          style={{
-            opacity: 1,
-            backgroundImage:
-              "radial-gradient(ellipse 66% 58% at 21% 74%, rgba(6, 13, 20, 0.82) 0%, rgba(6, 13, 20, 0.46) 50%, transparent 80%), radial-gradient(ellipse at center, transparent 48%, rgba(8, 19, 24, 0.58) 100%)",
-          }}
-        />
-        <div
-          ref={bottomScrimRef}
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-24 z-[5] bg-gradient-to-t from-[#081318]/65 via-[#081318]/25 to-transparent"
-          style={{ opacity: 1 }}
-        />
+          {/* Consolidated background gradient + bottom-left scrim behind 3D scene */}
+          <div
+            ref={bgScrimRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              opacity: 0.9,
+              backgroundImage:
+                "radial-gradient(ellipse 64% 58% at 22% 72%, rgba(6, 13, 20, 0.82) 0%, rgba(6, 13, 20, 0.42) 48%, transparent 78%), linear-gradient(to bottom, rgba(8, 19, 24, 0.72), rgba(8, 19, 24, 0.16) 50%, rgba(8, 19, 24, 0.86))",
+            }}
+          />
+
+          {/* 3 — Live 3D Himalayan Range & Cloud Sea (pauses when scrolled out of view) */}
+          {scene && (
+            <div
+              data-scene
+              className={`pointer-events-none absolute inset-0 transition-opacity duration-200 ${
+                sceneReady ? "opacity-100" : "opacity-0"
+              }`}
+            >
+              <HeroScene
+                active={inView}
+                compact={isCompact}
+                onReady={handleSceneReady}
+                onPerformanceDrop={handlePerformanceDrop}
+              />
+            </div>
+          )}
+
+          {/* Consolidated Legibility Vignette + Localized Editorial Scrim Above 3D Scene */}
+          <div
+            ref={vignetteScrimRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-[5]"
+            style={{
+              opacity: 1,
+              backgroundImage:
+                "radial-gradient(ellipse 66% 58% at 21% 74%, rgba(6, 13, 20, 0.82) 0%, rgba(6, 13, 20, 0.46) 50%, transparent 80%), radial-gradient(ellipse at center, transparent 48%, rgba(8, 19, 24, 0.58) 100%)",
+            }}
+          />
+          <div
+            ref={bottomScrimRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-24 z-[5] bg-gradient-to-t from-[#081318]/65 via-[#081318]/25 to-transparent"
+            style={{ opacity: 1 }}
+          />
+        </div>
 
         {/* 4 — Foreground Editorial Interface */}
         <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-end px-5 sm:px-8 md:px-12 pb-[84px] sm:pb-24 lg:pb-[14vh]">
@@ -617,14 +661,14 @@ export function Hero() {
           </div>
         </div>
 
-        {/* 4A — Mid-Flight Cloud Brand Showcase (Logo + Name Visible Across Mobile & Desktop) */}
+        {/* 4A — Post-Bridge Cloud Brand Showcase (Logo + Name Visible Across Mobile & Desktop) */}
         <div
           ref={brandRef}
-          className="pointer-events-none absolute inset-0 z-[16] flex flex-col items-center justify-center px-6 text-center select-none"
+          className="pointer-events-none absolute inset-0 z-[16] flex flex-col items-center justify-center px-6 pb-16 sm:pb-24 text-center select-none"
           style={{
             opacity: 0,
             visibility: "hidden",
-            transform: "scale(0.92)",
+            transform: "translate3d(0px, 18px, 0) scale(0.95)",
           }}
         >
           <div className="relative mb-3 h-20 w-20 sm:h-28 sm:w-28 md:h-32 md:w-32">
@@ -657,17 +701,16 @@ export function Hero() {
           </div>
         </div>
 
-        {/* 4B — Final Cloud-Gate Emergence Wash into Bright Daylight (#ffffff) */}
+        {/* 4B — Luminous Sunlit Himalayan Cloud Bloom into Homepage */}
         <div
-          ref={exitMistRef}
+          ref={handoffVeilRef}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-[125%] z-[15]"
+          className="pointer-events-none absolute inset-0 z-[18]"
           style={{
             opacity: 0,
             visibility: "hidden",
-            transform: "translate3d(0px, 16%, 0)",
             background:
-              "linear-gradient(to top, #ffffff 0%, #ffffff 42%, rgba(255,255,255,0.92) 72%, rgba(255,255,255,0) 100%)",
+              "radial-gradient(ellipse 110% 85% at 50% 60%, #ffffff 0%, #f8fbff 55%, #ffffff 100%)",
           }}
         />
 

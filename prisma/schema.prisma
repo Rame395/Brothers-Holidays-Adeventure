@@ -268,6 +268,7 @@ model TripItineraryDay {
   image         String?
   guideLabel    String?
   guideUrl      String?
+  tips          String[] @default([])
 
   trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
 

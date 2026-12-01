@@ -270,6 +270,9 @@ export function TripVoiceoverPlayer({
         ].filter(Boolean);
         dayBlocks.push(headerParts.join(". "));
         if (day.note) dayBlocks.push(day.note);
+        if (day.tips && day.tips.length > 0) {
+          dayBlocks.push("Tips for this stage.", ...day.tips);
+        }
       }
       pushSection("Itinerary", dayBlocks);
     }
@@ -549,7 +552,7 @@ export function TripVoiceoverPlayer({
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <div className="inline-flex max-w-full flex-wrap sm:flex-nowrap items-center gap-2.5 sm:gap-3 rounded-full border border-stone-200/90 bg-[#faf9f7] px-3 sm:px-3.5 py-2 shadow-2xs">
+      <div className="inline-flex max-w-full flex-wrap sm:flex-nowrap items-center gap-2.5 sm:gap-3 rounded-[14px] border border-[#dcd6ca] bg-[#f5f4ef] px-3.5 py-2.5 shadow-[0_1px_2px_rgba(17,24,39,0.05)]">
         <button
           type="button"
           onClick={handleTogglePlay}
@@ -593,7 +596,7 @@ export function TripVoiceoverPlayer({
                       ? "bg-[#558b1f] scale-y-110"
                       : isPast
                       ? "bg-[#3f6e15]"
-                      : "bg-stone-300 group-hover:bg-[#3f6e15]/50"
+                      : "bg-[#c5bfb3] group-hover:bg-[#3f6e15]/60"
                   }`}
                 />
               </button>
@@ -602,7 +605,7 @@ export function TripVoiceoverPlayer({
         </div>
 
         {/* Elapsed / Total Clock */}
-        <span className="text-xs font-medium text-[#374151] tabular-nums whitespace-nowrap pl-0.5">
+        <span className="text-xs font-semibold text-[#111827] tabular-nums whitespace-nowrap pl-0.5">
           {formatClock(elapsedSeconds)} / {formatClock(totalSeconds)}
         </span>
 
@@ -611,7 +614,7 @@ export function TripVoiceoverPlayer({
           type="button"
           onClick={handleCycleSpeed}
           aria-label={`Playback speed ${speed}x`}
-          className="rounded-full border border-stone-200 bg-white hover:border-[#3f6e15]/40 hover:text-[#3f6e15] px-2.5 py-1 text-[11px] font-bold text-[#111827] tabular-nums transition-colors cursor-pointer"
+          className="rounded-[8px] border border-[#d6d0c4] bg-white hover:border-[#3f6e15]/50 hover:text-[#3f6e15] px-2.5 py-1 text-[11px] font-bold text-[#111827] tabular-nums transition-colors cursor-pointer"
         >
           {speed}x
         </button>
@@ -628,7 +631,7 @@ export function TripVoiceoverPlayer({
         )}
       </div>
 
-      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#374151]">
+      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1f2937]">
         <Volume2 className="h-3.5 w-3.5 text-[#3f6e15] shrink-0" />
         <span>
           {isPlaying

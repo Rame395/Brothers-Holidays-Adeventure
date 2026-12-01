@@ -50,25 +50,25 @@ export default function AdminForgotPasswordPage() {
     <div className="min-h-screen flex items-center justify-center px-4 py-12 bg-[#f8f7f4] bg-[radial-gradient(ellipse_at_top,_rgba(63,110,21,0.08),_transparent_55%)]">
       <div className="w-full max-w-md space-y-6">
         <div className="text-center space-y-2">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[#122607] text-[#a3cf75] shadow-md">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[14px] bg-[#10210c] text-[#a3cf75] shadow-md">
             <ShieldAlert className="h-6 w-6" />
           </div>
           <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#3f6e15]">
             Admin Recovery
           </p>
-          <h1 className="font-heading font-bold text-3xl text-[#1c1917]">
-            Reset Admin Passphrase
+          <h1 className="font-heading font-bold text-3xl text-[#111827]">
+            Reset Admin Password
           </h1>
           <p className="text-sm text-[#57534d]">
             Single-use recovery links expire in 30 minutes and sign out all active sessions.
           </p>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-lg">
+        <div className="rounded-[20px] border border-[#e7e3dc] bg-white p-6 sm:p-8 shadow-[0_20px_60px_-24px_rgba(17,24,39,0.14)]">
           {sentMessage ? (
             <div className="space-y-4 text-center py-4">
               <MailCheck className="h-10 w-10 text-emerald-600 mx-auto" />
-              <p className="text-sm text-[#1c1917] font-medium">{sentMessage}</p>
+              <p className="text-sm text-[#111827] font-medium">{sentMessage}</p>
               <p className="text-xs text-[#57534d]">
                 (In local development without SMTP, inspect your server console logs for the reset URL.)
               </p>
@@ -83,7 +83,7 @@ export default function AdminForgotPasswordPage() {
           ) : (
             <form onSubmit={handleSubmit} className="space-y-5">
               {error && (
-                <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+                <div className="rounded-[10px] border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
                   {error}
                 </div>
               )}
@@ -91,7 +91,7 @@ export default function AdminForgotPasswordPage() {
               <div className="space-y-1.5">
                 <label
                   htmlFor="forgot-admin-email"
-                  className="block text-xs font-semibold uppercase tracking-wider text-slate-700"
+                  className="block text-xs font-semibold uppercase tracking-wider text-[#374151]"
                 >
                   Administrator Email
                 </label>
@@ -102,7 +102,7 @@ export default function AdminForgotPasswordPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="admin@brothersholidays.com"
-                  className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-[#1c1917] placeholder:text-slate-400 focus:border-[#3f6e15] focus:outline-none focus:ring-2 focus:ring-[#3f6e15]/15"
+                  className="w-full rounded-[10px] border border-[#d6d0c4] bg-white px-4 py-3 text-sm text-[#111827] placeholder:text-slate-400 focus:border-[#3f6e15] focus:outline-none focus:ring-2 focus:ring-[#3f6e15]/15"
                 />
               </div>
 
@@ -111,7 +111,7 @@ export default function AdminForgotPasswordPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full rounded-xl bg-[#3f6e15] hover:bg-[#315710] px-5 py-3 text-sm font-semibold text-white disabled:opacity-60 cursor-pointer shadow-sm"
+                className="w-full rounded-[10px] bg-[#3f6e15] hover:bg-[#315710] px-5 py-3 text-sm font-semibold text-white disabled:opacity-60 cursor-pointer shadow-sm"
               >
                 {submitting ? "Sending..." : "Send Recovery Link"}
               </button>

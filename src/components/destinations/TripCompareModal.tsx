@@ -215,6 +215,14 @@ export function TripCompareModal({
           </div>
 
           <div className="flex items-center gap-2">
+            <Link
+              href="/compare"
+              onClick={onClose}
+              className="hidden sm:inline-flex items-center gap-1 rounded-full border border-[#3f6e15]/25 bg-[#f4f8ee] px-3 py-1.5 text-xs font-semibold text-[#2d520e] hover:border-[#3f6e15] hover:bg-[#3f6e15] hover:text-white transition-colors"
+            >
+              <span>Full Page</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
             {selectedTrips.length > 1 && (
               <button
                 type="button"

@@ -61,6 +61,7 @@ export interface TripItineraryDayDTO {
   image?: string | null;
   guideLabel?: string | null;
   guideUrl?: string | null;
+  tips?: string[];
 }
 
 export interface TripDepartureDTO {

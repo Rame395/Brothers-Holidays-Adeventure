@@ -322,6 +322,16 @@ export async function downloadTripPdf(trip: TripDTO): Promise<void> {
       } else {
         y += 2;
       }
+
+      if (day.tips && day.tips.length > 0) {
+        ensureSpace(7);
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(8.2);
+        doc.setTextColor(63, 110, 21);
+        doc.text("Tips:", marginX, y);
+        y += 4;
+        drawBulletList(day.tips, "•");
+      }
     }
   }
 

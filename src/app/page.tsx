@@ -12,14 +12,16 @@ import { Hero } from "@/components/hero/Hero";
 import { AlpineBackdrop } from "@/components/site/AlpineBackdrop";
 import { ParallaxBackdrop } from "@/components/motion/ParallaxBackdrop";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
-import { HeroCloudTransition } from "@/components/motion/HeroCloudTransition";
+import { HeroHandoffSheet } from "@/components/motion/HeroHandoffSheet";
+import { JsonLd } from "@/components/seo/JsonLd";
 import {
   getDestinationTaxonomy,
   getHomeReviews,
   getPublishedJournalPosts,
   getPublishedTrips,
+  getSiteSettings,
 } from "@/lib/data";
-import { buildPageMetadata } from "@/lib/seo";
+import { buildHomeJsonLd, buildPageMetadata } from "@/lib/seo";
 import {
   ArrowRight,
   Award,
@@ -34,12 +36,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [allTrips, homeReviews, taxonomy, journalPosts] = await Promise.all([
-    getPublishedTrips(),
-    getHomeReviews(),
-    getDestinationTaxonomy(),
-    getPublishedJournalPosts(),
-  ]);
+  const [allTrips, homeReviews, taxonomy, journalPosts, settings] =
+    await Promise.all([
+      getPublishedTrips(),
+      getHomeReviews(),
+      getDestinationTaxonomy(),
+      getPublishedJournalPosts(),
+      getSiteSettings(),
+    ]);
   const featured = allTrips.filter((t) => t.isFeatured);
   const featuredIds = new Set(featured.map((t) => t.id));
   const extraTreks = allTrips.filter(
@@ -56,17 +60,17 @@ export default async function HomePage() {
 
   return (
     <div className="flex flex-col w-full relative">
+      <JsonLd data={buildHomeJsonLd(spotlightTrips, homeReviews, settings)} />
       {/* SECTION 1: HIMALAYAN HERO + ANIMATED SUSPENSION BRIDGE REVEAL */}
       <Hero />
 
-      {/* VOLUMETRIC SCROLL-REACTIVE CLOUD TRANSITION */}
-      <HeroCloudTransition />
-
-      {/* SECTION 1B: DYNAMIC CATEGORY-TABBED ADVENTURE SHOWCASE */}
-      <CategoryTripsShowcase
-        categories={taxonomy.categories}
-        trips={allTrips}
-      />
+      {/* CINEMATIC EXPANDING SHEET HANDOFF + CATEGORY-TABBED ADVENTURE SHOWCASE */}
+      <HeroHandoffSheet>
+        <CategoryTripsShowcase
+          categories={taxonomy.categories}
+          trips={allTrips}
+        />
+      </HeroHandoffSheet>
 
       {/* SECTION 1C: EDITORIAL PEOPLE BEHIND YOUR JOURNEY + PARALLAX CARDS */}
       <JourneyPeopleSection tripCount={allTrips.length} />
@@ -117,7 +121,7 @@ export default async function HomePage() {
       />
 
       {/* SECTION 8: CLOSING CALL TO ACTION */}
-      <section className="w-full relative overflow-hidden py-24 sm:py-32 bg-[#081207] border-t border-white/10">
+      <section className="w-full relative overflow-hidden py-16 sm:py-20 lg:py-24 bg-[#081207] border-t border-white/10">
         <ParallaxBackdrop
           imageSrc="/images/cta-himalaya-bg.jpg"
           imageAlt="Himalayan peaks at twilight"

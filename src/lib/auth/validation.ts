@@ -14,22 +14,32 @@ export const newPasswordSchema = z
   .string()
   .min(
     PASSWORD_MIN_LENGTH,
-    `Passphrase must be at least ${PASSWORD_MIN_LENGTH} characters long`
+    `Password must be at least ${PASSWORD_MIN_LENGTH} characters long`
   )
   .max(
     PASSWORD_MAX_LENGTH,
-    `Passphrase must not exceed ${PASSWORD_MAX_LENGTH} characters`
+    `Password must not exceed ${PASSWORD_MAX_LENGTH} characters`
   )
-  .refine((val) => val.trim().length > 0, "Passphrase cannot be blank");
+  .refine((val) => val.trim().length > 0, "Password cannot be blank");
 
 export const loginPasswordSchema = z
   .string()
   .min(1, "Password is required")
   .max(PASSWORD_MAX_LENGTH, "Password is too long");
 
+export const ADMIN_TRUST_DAY_OPTIONS = [5, 10, 15] as const;
+export type AdminTrustDays = (typeof ADMIN_TRUST_DAY_OPTIONS)[number];
+
+export const adminTrustDaysSchema = z
+  .union([z.literal(5), z.literal(10), z.literal(15)])
+  .optional()
+  .default(10);
+
 export const adminLoginSchema = z.object({
   email: emailFieldSchema,
   password: loginPasswordSchema,
+  rememberMe: z.boolean().optional().default(true),
+  rememberDays: adminTrustDaysSchema,
   turnstileToken: z.string().max(4096).optional().nullable(),
 });
 
@@ -67,6 +77,7 @@ export const mfaVerifySchema = z.object({
     .max(32, "Verification code is too long"),
   useBackupCode: z.boolean().optional().default(false),
   rememberDevice: z.boolean().optional().default(true),
+  trustDays: adminTrustDaysSchema,
 });
 
 export const backupCodeSchema = z.object({
@@ -172,7 +183,7 @@ export function evaluatePasswordStrength(password: string): {
 } {
   const meetsMinLength = password.length >= PASSWORD_MIN_LENGTH;
   if (!password) {
-    return { score: 0, label: "Enter a passphrase", meetsMinLength: false };
+    return { score: 0, label: "Enter a password", meetsMinLength: false };
   }
 
   let points = 0;
@@ -193,9 +204,9 @@ export function evaluatePasswordStrength(password: string): {
   const clamped = Math.min(4, Math.max(1, points)) as 1 | 2 | 3 | 4;
   const labels: Record<1 | 2 | 3 | 4, string> = {
     1: "Weak — use at least 12 characters",
-    2: meetsMinLength ? "Fair — longer passphrases are stronger" : "Too short (12+ chars needed)",
-    3: "Strong passphrase",
-    4: "Very strong passphrase",
+    2: meetsMinLength ? "Fair — longer passwords are stronger" : "Too short (12+ chars needed)",
+    3: "Strong password",
+    4: "Very strong password",
   };
 
   return {

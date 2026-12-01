@@ -191,6 +191,7 @@ export async function POST(request: Request) {
                   image: day.image || null,
                   guideLabel: day.guideLabel || null,
                   guideUrl: day.guideUrl || null,
+                  tips: day.tips ?? [],
                 })),
               }
             : undefined,

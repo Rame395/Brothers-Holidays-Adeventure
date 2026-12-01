@@ -19,8 +19,10 @@ import {
 } from "./crypto";
 import { parseDeviceLabel } from "./validation";
 
-export const ADMIN_IDLE_TIMEOUT_MS = 24 * 60 * 60 * 1000; // 24 hours
-export const ADMIN_ABSOLUTE_TIMEOUT_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+export const ADMIN_IDLE_TIMEOUT_MS = 24 * 60 * 60 * 1000; // 24 hours (standard session)
+export const ADMIN_ABSOLUTE_TIMEOUT_MS = 7 * 24 * 60 * 60 * 1000; // 7 days default
+export const ADMIN_REMEMBER_MAX_MS = 10 * 24 * 60 * 60 * 1000; // 10 days max remembered session
+export const ADMIN_DEFAULT_TRUST_DAYS = 10;
 
 const ADMIN_TRUSTED_DEVICE_CONTEXT = "admin-trusted-device-v1";
 
@@ -35,13 +37,22 @@ function buildAdminTrustedDevicePayload(params: {
   return `${params.adminUserId}:${params.expiresAtMs}:${pwdTs}:${mfaTs}`;
 }
 
-/** Issues an HMAC-signed 30-day trusted-device cookie bound to current credentials. */
+/** Issues an HMAC-signed 10-day trusted-device cookie bound to current credentials. */
 export async function issueAdminTrustedDevice(params: {
   adminUserId: string;
   passwordChangedAt?: Date | null;
   mfaVerifiedAt?: Date | null;
+  ttlDays?: number;
 }): Promise<void> {
-  const expiresAt = new Date(Date.now() + ADMIN_TRUSTED_DEVICE_TTL_MS);
+  const safeDays =
+    params.ttlDays && Number.isFinite(params.ttlDays)
+      ? Math.min(10, Math.max(1, Math.round(params.ttlDays)))
+      : ADMIN_DEFAULT_TRUST_DAYS;
+  const ttlMs = Math.min(
+    ADMIN_TRUSTED_DEVICE_TTL_MS,
+    safeDays * 24 * 60 * 60 * 1000
+  );
+  const expiresAt = new Date(Date.now() + ttlMs);
   const expiresAtMs = expiresAt.getTime();
   const payload = buildAdminTrustedDevicePayload({
     adminUserId: params.adminUserId,
@@ -96,10 +107,15 @@ export async function createAdminSession(params: {
   mfaVerified: boolean;
   ipAddress?: string | null;
   userAgent?: string | null;
+  ttlMs?: number;
 }) {
   const rawToken = generateSecureToken(32);
   const tokenHash = sha256Hex(rawToken);
-  const expiresAt = new Date(Date.now() + ADMIN_ABSOLUTE_TIMEOUT_MS);
+  const safeTtlMs =
+    params.ttlMs && Number.isFinite(params.ttlMs)
+      ? Math.min(ADMIN_REMEMBER_MAX_MS, Math.max(60 * 60 * 1000, params.ttlMs))
+      : ADMIN_ABSOLUTE_TIMEOUT_MS;
+  const expiresAt = new Date(Date.now() + safeTtlMs);
 
   const session = await prisma.adminSession.create({
     data: {
@@ -123,11 +139,16 @@ export async function rotateAdminSession(params: {
   mfaVerified: boolean;
   ipAddress?: string | null;
   userAgent?: string | null;
+  ttlMs?: number;
 }) {
   const rawToken = generateSecureToken(32);
   const tokenHash = sha256Hex(rawToken);
   const now = new Date();
-  const expiresAt = new Date(now.getTime() + ADMIN_ABSOLUTE_TIMEOUT_MS);
+  const safeTtlMs =
+    params.ttlMs && Number.isFinite(params.ttlMs)
+      ? Math.min(ADMIN_REMEMBER_MAX_MS, Math.max(60 * 60 * 1000, params.ttlMs))
+      : ADMIN_ABSOLUTE_TIMEOUT_MS;
+  const expiresAt = new Date(now.getTime() + safeTtlMs);
 
   const [, session] = await prisma.$transaction([
     prisma.adminSession.updateMany({
@@ -184,7 +205,13 @@ export async function getAdminSession() {
     return null;
   }
 
-  if (now - session.lastActivityAt.getTime() > ADMIN_IDLE_TIMEOUT_MS) {
+  const sessionSpanMs =
+    session.expiresAt.getTime() - session.createdAt.getTime();
+  const idleLimitMs =
+    sessionSpanMs > ADMIN_IDLE_TIMEOUT_MS
+      ? Math.min(sessionSpanMs, ADMIN_REMEMBER_MAX_MS)
+      : ADMIN_IDLE_TIMEOUT_MS;
+  if (now - session.lastActivityAt.getTime() > idleLimitMs) {
     return null;
   }
 
@@ -245,7 +272,6 @@ export async function listAdminSessions(
       adminUserId,
       revokedAt: null,
       expiresAt: { gt: now },
-      lastActivityAt: { gt: new Date(now.getTime() - ADMIN_IDLE_TIMEOUT_MS) },
     },
     orderBy: { lastActivityAt: "desc" },
     select: {

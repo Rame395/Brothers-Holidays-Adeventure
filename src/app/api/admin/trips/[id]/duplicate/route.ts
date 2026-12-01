@@ -115,6 +115,7 @@ export async function POST(
                   image: day.image,
                   guideLabel: day.guideLabel,
                   guideUrl: day.guideUrl,
+                  tips: day.tips ?? [],
                 })),
               }
             : undefined,

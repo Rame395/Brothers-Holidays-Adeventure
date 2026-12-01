@@ -50,6 +50,7 @@ async function getSitemapEntries(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${base}/`, changeFrequency: "weekly", priority: 1.0 },
     { url: `${base}/destinations`, changeFrequency: "weekly", priority: 0.95 },
+    { url: `${base}/compare`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${base}/treks`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/expeditions`, changeFrequency: "monthly", priority: 0.85 },
     { url: `${base}/journal`, changeFrequency: "weekly", priority: 0.85 },

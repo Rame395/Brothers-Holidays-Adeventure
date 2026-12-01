@@ -10,7 +10,11 @@ import {
   clearRateLimit,
 } from "@/lib/auth/rate-limit";
 import { getClientIp, getUserAgent } from "@/lib/auth/request";
-import { issueAdminTrustedDevice, rotateAdminSession } from "@/lib/auth/session";
+import {
+  ADMIN_IDLE_TIMEOUT_MS,
+  issueAdminTrustedDevice,
+  rotateAdminSession,
+} from "@/lib/auth/session";
 import { verifyAndConsumeAdminEmailOtp } from "@/lib/auth/admin-email-otp";
 import { verifyAndConsumeBackupCode, verifyTotpToken } from "@/lib/auth/totp";
 import { mfaVerifySchema, sanitizeRedirectPath } from "@/lib/auth/validation";
@@ -85,8 +89,16 @@ export async function POST(request: Request) {
 
       if (!shouldTryBackup) {
         methodUsed = "totp";
-        const secretBase32 = decryptSecret(adminRow.mfaSecretEncrypted);
-        verified = verifyTotpToken(secretBase32, cleanCode);
+        try {
+          const secretBase32 = decryptSecret(adminRow.mfaSecretEncrypted);
+          verified = verifyTotpToken(secretBase32, cleanCode);
+        } catch (decryptErr) {
+          console.warn(
+            "Admin TOTP secret decrypt failed (possible encryption key mismatch):",
+            decryptErr instanceof Error ? decryptErr.message : decryptErr
+          );
+          verified = false;
+        }
       } else {
         methodUsed = "backup_code";
         verified = await verifyAndConsumeBackupCode(
@@ -122,12 +134,18 @@ export async function POST(request: Request) {
       data: { lastLoginAt: new Date() },
     });
 
+    const trustDays = parsed.data.trustDays;
+    const sessionTtlMs = parsed.data.rememberDevice
+      ? trustDays * 24 * 60 * 60 * 1000
+      : ADMIN_IDLE_TIMEOUT_MS;
+
     await rotateAdminSession({
       oldSessionId: auth.sessionId,
       adminUserId: adminRow.id,
       mfaVerified: true,
       ipAddress,
       userAgent,
+      ttlMs: sessionTtlMs,
     });
 
     if (parsed.data.rememberDevice) {
@@ -135,6 +153,7 @@ export async function POST(request: Request) {
         adminUserId: adminRow.id,
         passwordChangedAt: adminRow.passwordChangedAt,
         mfaVerifiedAt: adminRow.mfaVerifiedAt,
+        ttlDays: trustDays,
       });
     }
 
@@ -155,7 +174,11 @@ export async function POST(request: Request) {
       success: true,
       ipAddress,
       userAgent,
-      metadata: { methodUsed, rememberDevice: parsed.data.rememberDevice },
+      metadata: {
+        methodUsed,
+        rememberDevice: parsed.data.rememberDevice,
+        trustDays: parsed.data.rememberDevice ? trustDays : 0,
+      },
     });
 
     const redirectTo = sanitizeRedirectPath(

@@ -18,6 +18,7 @@ import {
   FileText,
   HelpCircle,
   ImagePlus,
+  Lightbulb,
   ListChecks,
   Loader2,
   Map as MapIcon,
@@ -104,6 +105,7 @@ export interface AdminItineraryDayDTO {
   image: string | null;
   guideLabel: string | null;
   guideUrl: string | null;
+  tips?: string[];
 }
 
 export interface AdminDepartureDTO {
@@ -200,6 +202,17 @@ interface ItineraryDraft {
   image: string;
   guideLabel: string;
   guideUrl: string;
+  tips: string;
+}
+
+/** Splits pasted tips text into clean bullet points, stripping leading "Tips" headers and 1) / • markers. */
+function parseDayTipLines(raw: string): string[] {
+  return raw
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0 && !/^tips?:?$/i.test(line))
+    .map((line) => line.replace(/^(?:\d+[).:\-]\s*|[-•*–—]\s*)/, "").trim())
+    .filter(Boolean);
 }
 
 interface DepartureDraft {
@@ -397,6 +410,7 @@ function buildInitialFormState(
           image: "",
           guideLabel: "",
           guideUrl: "",
+          tips: "",
         },
       ],
       departures: [],
@@ -487,6 +501,7 @@ function buildInitialFormState(
       image: d.image ?? "",
       guideLabel: d.guideLabel ?? "",
       guideUrl: d.guideUrl ?? "",
+      tips: (d.tips ?? []).join("\n"),
     })),
     departures: trip.departures.map((dep) => ({
       id: dep.id,
@@ -1338,6 +1353,7 @@ export default function AdminTripEditorClient({
             image: "",
             guideLabel: "",
             guideUrl: "",
+            tips: "",
           },
         ],
       };
@@ -1432,6 +1448,7 @@ export default function AdminTripEditorClient({
         image: d.image.trim() || null,
         guideLabel: d.guideLabel.trim() || null,
         guideUrl: d.guideUrl.trim() || null,
+        tips: parseDayTipLines(d.tips),
       }));
 
     const cleanDepartures = form.departures
@@ -3331,6 +3348,57 @@ export default function AdminTripEditorClient({
                           placeholder="Full description of today's transfers, trail route, attractions, acclimatization tips, and overnight stay..."
                           className={`${INPUT_CLS} leading-relaxed`}
                         />
+                      </div>
+
+                      <div className="rounded-xl border border-[#3f6e15]/20 bg-[#f4f8ee]/70 p-3.5 space-y-2.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <label className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#3f6e15]">
+                            <Lightbulb className="h-3.5 w-3.5" />
+                            <span>
+                              Tips (Optional — Displayed as Bullet Points)
+                            </span>
+                          </label>
+                          {parseDayTipLines(day.tips).length > 0 && (
+                            <span className="rounded-full bg-[#3f6e15]/12 px-2.5 py-0.5 text-[11px] font-semibold text-[#2d520e] tabular-nums">
+                              {parseDayTipLines(day.tips).length}{" "}
+                              {parseDayTipLines(day.tips).length === 1
+                                ? "tip"
+                                : "tips"}
+                            </span>
+                          )}
+                        </div>
+                        <textarea
+                          rows={3}
+                          disabled={!canWrite}
+                          value={day.tips}
+                          onChange={(e) => {
+                            const next = [...form.itinerary];
+                            next[idx] = { ...next[idx], tips: e.target.value };
+                            setForm((prev) => ({ ...prev, itinerary: next }));
+                          }}
+                          placeholder={
+                            "One tip per line (you can paste numbered lines like 1) Stay to the mountain side):\nStay to the mountain side\nPass Mani walls keeping them on your left\nOptional stroll to nearby monastery"
+                          }
+                          className={`${INPUT_CLS} bg-white leading-relaxed`}
+                        />
+                        {parseDayTipLines(day.tips).length > 0 && (
+                          <div className="rounded-lg border border-[#dbe7cb] bg-white px-3.5 py-2.5 space-y-1.5">
+                            <p className="text-[10px] font-bold uppercase tracking-wider text-[#3f6e15]">
+                              Public Bullet Preview
+                            </p>
+                            <ul className="space-y-1">
+                              {parseDayTipLines(day.tips).map((tip, tIdx) => (
+                                <li
+                                  key={tIdx}
+                                  className="flex items-start gap-2 text-xs text-[#111827] leading-relaxed"
+                                >
+                                  <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-[#3f6e15] shrink-0" />
+                                  <span>{tip}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
                       </div>
 
                       <div className="space-y-2.5 pt-2 border-t border-slate-200/70">

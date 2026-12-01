@@ -56,6 +56,8 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["@prisma/client", "bcryptjs", "@node-rs/argon2"],
   images: {
     formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 2678400,
+    qualities: [75, 80, 85, 88],
     remotePatterns: [
       {
         protocol: "https",
@@ -68,6 +70,24 @@ const nextConfig: NextConfig = {
       {
         source: "/:path*",
         headers: globalSecurityHeaders,
+      },
+      {
+        source: "/images/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=604800, stale-while-revalidate=2592000",
+          },
+        ],
+      },
+      {
+        source: "/audio/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=604800, stale-while-revalidate=2592000",
+          },
+        ],
       },
       {
         source: "/admin/:path*",

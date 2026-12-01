@@ -102,6 +102,10 @@ function ReviewerAvatar({
         <img
           src={avatarUrl}
           alt={name}
+          width={40}
+          height={40}
+          loading="lazy"
+          decoding="async"
           onError={() => setImgFailed(true)}
           className="h-10 w-10 rounded-full object-cover border border-[#e7e3dc] bg-[#f5f3ef]"
         />
@@ -269,7 +273,7 @@ export default function ClientReviewsSection({
   return (
     <section
       aria-label="Traveller Reviews"
-      className="relative w-full bg-[#faf9f6] py-20 sm:py-24 border-t border-[#e7e3dc]"
+      className="relative w-full bg-[#faf9f6] py-12 sm:py-14 lg:py-16 border-t border-[#e7e3dc]"
     >
       <div className="max-w-[1440px] mx-auto px-6 lg:px-10">
         {/* Centered Header Matching All Homepage Sections */}

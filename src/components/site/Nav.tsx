@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ArrowLeftRight,
   ArrowRight,
   ChevronDown,
   ChevronRight,
@@ -9,10 +10,12 @@ import {
   User,
   X,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CATEGORIES, REGIONS } from "@/data/trips";
+import { useCompareTripSlugs } from "@/lib/trip-client-store";
 import type {
   DestinationRegionDTO,
   DestinationTaxonomyDTO,
@@ -183,13 +186,22 @@ export function Nav({
     "everest"
   );
   const [scrolled, setScrolled] = useState(false);
+  const [heroGlass, setHeroGlass] = useState(false);
   const [hideForTripSubnav, setHideForTripSubnav] = useState(false);
   const [customerName, setCustomerName] = useState<string | null>(null);
+  const headerRef = useRef<HTMLElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
   const maxScrollRef = useRef(0);
+  const viewportHRef = useRef(900);
+  const heroSheetTopRef = useRef<number | null>(null);
+  const tripSentinelTopRef = useRef<number | null>(null);
+  const lastScrollYRef = useRef(0);
+  const forceShowMainNavRef = useRef(false);
   const closeTimer = useRef<number | null>(null);
 
   const pathname = usePathname();
+  const compareSlugs = useCompareTripSlugs();
+  const isCompareActive = pathname === "/compare";
   const hasDarkHero =
     pathname === "/" ||
     pathname === "/about" ||
@@ -234,25 +246,66 @@ export function Nav({
     let raf = 0;
 
     const measureMaxScroll = () => {
+      viewportHRef.current = window.innerHeight;
       maxScrollRef.current = Math.max(
         0,
         document.documentElement.scrollHeight - window.innerHeight
       );
+      if (pathname === "/") {
+        const sheet = document.getElementById("hero-handoff-sheet");
+        heroSheetTopRef.current = sheet
+          ? sheet.getBoundingClientRect().top + window.scrollY
+          : null;
+      } else {
+        heroSheetTopRef.current = null;
+      }
+      if (isTripDetailPage) {
+        const sentinel = document.getElementById("trip-subnav-sentinel");
+        tripSentinelTopRef.current = sentinel
+          ? sentinel.getBoundingClientRect().top + window.scrollY
+          : null;
+      } else {
+        tripSentinelTopRef.current = null;
+      }
     };
 
     const updateBar = () => {
       const y = window.scrollY;
-      const next = y > 40;
-      setScrolled((prev) => (prev === next ? prev : next));
-      if (isTripDetailPage) {
-        const sentinel = document.getElementById("trip-subnav-sentinel");
-        const shouldHide = sentinel
-          ? sentinel.getBoundingClientRect().top <= 76
-          : y > 420;
-        setHideForTripSubnav((prev) =>
-          prev === shouldHide ? prev : shouldHide
-        );
+      if (pathname === "/") {
+        const sheetTop = heroSheetTopRef.current;
+        const nextSolid =
+          sheetTop !== null
+            ? sheetTop - y <= viewportHRef.current * 0.62
+            : y > 40;
+        setScrolled((prev) => (prev === nextSolid ? prev : nextSolid));
+        const nextGlass = y > 40 && !nextSolid;
+        setHeroGlass((prev) => (prev === nextGlass ? prev : nextGlass));
       } else {
+        const next = y > 40;
+        setScrolled((prev) => (prev === next ? prev : next));
+        setHeroGlass((prev) => (prev ? false : prev));
+      }
+      if (isTripDetailPage) {
+        const sentinelTop = tripSentinelTopRef.current;
+        const pastSentinel =
+          sentinelTop !== null ? sentinelTop - y <= 76 : y > 420;
+        const delta = y - lastScrollYRef.current;
+        lastScrollYRef.current = y;
+
+        if (!pastSentinel) {
+          forceShowMainNavRef.current = false;
+          setHideForTripSubnav(false);
+        } else if (delta < -10) {
+          forceShowMainNavRef.current = true;
+          setHideForTripSubnav(false);
+        } else if (delta > 8) {
+          forceShowMainNavRef.current = false;
+          setHideForTripSubnav(true);
+        } else {
+          setHideForTripSubnav(!forceShowMainNavRef.current);
+        }
+      } else {
+        forceShowMainNavRef.current = false;
         setHideForTripSubnav(false);
       }
       const max = maxScrollRef.current;
@@ -260,6 +313,11 @@ export function Nav({
       if (progressBarRef.current) {
         progressBarRef.current.style.transform = `scaleX(${ratio.toFixed(4)})`;
       }
+    };
+
+    const onRevealMainNav = () => {
+      forceShowMainNavRef.current = true;
+      setHideForTripSubnav(false);
     };
 
     const onScroll = () => {
@@ -282,6 +340,7 @@ export function Nav({
       }
     };
 
+    lastScrollYRef.current = window.scrollY;
     measureMaxScroll();
     updateBar();
 
@@ -297,14 +356,42 @@ export function Nav({
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize, { passive: true });
     window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("bha-reveal-main-nav", onRevealMainNav);
     return () => {
       ro?.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("bha-reveal-main-nav", onRevealMainNav);
       if (raf) window.cancelAnimationFrame(raf);
     };
-  }, [isTripDetailPage]);
+  }, [isTripDetailPage, pathname]);
+
+  useEffect(() => {
+    const syncOffsets = () => {
+      const navHeight = headerRef.current?.offsetHeight || 72;
+      const topOffset = isTripDetailPage && !isHiddenForSubnav ? navHeight : 0;
+      document.documentElement.style.setProperty(
+        "--bha-subnav-top",
+        `${topOffset}px`
+      );
+      window.dispatchEvent(
+        new CustomEvent("bha-trip-nav-state", {
+          detail: {
+            mainNavHidden: isHiddenForSubnav,
+            navHeight: topOffset,
+          },
+        })
+      );
+    };
+
+    syncOffsets();
+    window.addEventListener("resize", syncOffsets, { passive: true });
+    return () => {
+      window.removeEventListener("resize", syncOffsets);
+      document.documentElement.style.setProperty("--bha-subnav-top", "0px");
+    };
+  }, [isTripDetailPage, isHiddenForSubnav]);
 
   useEffect(() => {
     let activeFetch = true;
@@ -397,11 +484,14 @@ export function Nav({
 
   return (
     <header
+      ref={headerRef}
       aria-hidden={isHiddenForSubnav}
-      className={`fixed inset-x-0 top-0 z-50 w-full transition-[transform,opacity,background-color] duration-300 ${
+      className={`fixed inset-x-0 top-0 z-50 w-full transition-[transform,opacity,background-color,border-color,box-shadow] duration-300 ${
         isSolid
           ? "bg-white/95 backdrop-blur-md border-b border-[#e7e3dc] shadow-[0_4px_20px_-14px_rgba(28,25,23,0.14)]"
-          : "bg-gradient-to-b from-black/60 via-black/25 to-transparent border-b border-transparent"
+          : heroGlass
+          ? "bg-[#071526]/48 backdrop-blur-md border-b border-white/12 shadow-[0_4px_24px_-14px_rgba(0,0,0,0.45)]"
+          : "bg-gradient-to-b from-black/55 via-black/20 to-transparent bg-no-repeat border-b border-transparent"
       } ${
         isHiddenForSubnav
           ? "-translate-y-full opacity-0 pointer-events-none"
@@ -434,14 +524,17 @@ export function Nav({
             className="group flex items-center shrink-0 cursor-pointer"
             aria-label="BROTHERS Holidays Adventure Home"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <Image
               src={
                 isSolid
                   ? "/images/brothers_holidays_adventure_logo_8k.png"
                   : "/images/brothers_logo_navbar.png"
               }
               alt="BROTHERS Holidays Adventure"
+              width={190}
+              height={52}
+              sizes="(max-width: 640px) 165px, 190px"
+              priority
               className={`h-11 sm:h-[52px] w-auto max-w-[165px] sm:max-w-[190px] object-contain transition-opacity duration-200 group-hover:opacity-90 ${
                 isSolid
                   ? ""
@@ -592,6 +685,22 @@ export function Nav({
                 </div>
               )}
             </div>
+
+            {/* 5. Compare Trips */}
+            <Link
+              href="/compare"
+              onClick={closeAllMenus}
+              onMouseEnter={scheduleCloseMenu}
+              className={triggerBtnClass(false, isCompareActive)}
+            >
+              <ArrowLeftRight className="w-3.5 h-3.5 opacity-80 shrink-0" />
+              <span>Compare</span>
+              {compareSlugs.length > 0 && (
+                <span className="inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#3f6e15] px-1 text-[10px] font-bold text-white tabular-nums">
+                  {compareSlugs.length}
+                </span>
+              )}
+            </Link>
           </div>
 
           {/* Right Desktop Actions: Quiet Sign In Link + Single Grounded CTA */}
@@ -628,6 +737,24 @@ export function Nav({
 
           {/* Mobile Actions */}
           <div className="flex lg:hidden items-center gap-2">
+            <Link
+              href="/compare"
+              onClick={closeAllMenus}
+              aria-label="Compare treks"
+              className={`relative w-9 h-9 rounded-[8px] border flex items-center justify-center transition-colors ${
+                isSolid
+                  ? "bg-white border-[#e7e3dc] text-[#111827] hover:border-[#3f6e15]/50 hover:text-[#3f6e15]"
+                  : "bg-black/35 border-white/25 text-white hover:bg-black/55"
+              }`}
+            >
+              <ArrowLeftRight className="h-4 w-4 stroke-[1.7]" />
+              {compareSlugs.length > 0 && (
+                <span className="absolute -right-1 -top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#3f6e15] px-1 text-[9px] font-bold text-white tabular-nums shadow-xs">
+                  {compareSlugs.length}
+                </span>
+              )}
+            </Link>
+
             <a
               href={telHref}
               aria-label="Call Brothers Holidays Adventure"
@@ -1303,6 +1430,32 @@ export function Nav({
                     ))}
                   </div>
                 )}
+              </div>
+
+              {/* Mobile Link: Compare Trips */}
+              <div>
+                <Link
+                  href="/compare"
+                  onClick={closeAllMenus}
+                  className={`flex w-full min-h-[44px] items-center justify-between py-2.5 text-left text-[14px] font-semibold transition-colors ${
+                    isCompareActive
+                      ? "text-[#3f6e15]"
+                      : "text-[#111827] hover:text-[#3f6e15]"
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <ArrowLeftRight className="w-4 h-4 text-[#3f6e15]" />
+                    <span>Compare Trips</span>
+                  </span>
+                  <span className="inline-flex items-center gap-2">
+                    {compareSlugs.length > 0 && (
+                      <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#3f6e15] px-1.5 text-[11px] font-bold text-white tabular-nums">
+                        {compareSlugs.length}
+                      </span>
+                    )}
+                    <ChevronRight className="w-4 h-4 text-[#78716c]" />
+                  </span>
+                </Link>
               </div>
             </div>
 

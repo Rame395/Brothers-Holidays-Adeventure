@@ -127,6 +127,7 @@ async function AdminEditTripGate({
       image: d.image,
       guideLabel: d.guideLabel,
       guideUrl: d.guideUrl,
+      tips: d.tips ?? [],
     })),
     departures: trip.departures.map((dep) => ({
       id: dep.id,

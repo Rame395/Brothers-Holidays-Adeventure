@@ -424,14 +424,14 @@ function BookingPanelInner({
   return (
     <div
       id="book"
-      className="scroll-mt-24 rounded-[16px] border border-slate-200 bg-white shadow-[0_10px_30px_-10px_rgba(16,75,135,0.12)] text-[#111827] font-sans"
+      className="scroll-mt-24 rounded-[18px] border border-[#dcd6ca] bg-white shadow-[0_14px_38px_-14px_rgba(17,24,39,0.14)] text-[#111827] font-sans"
     >
       {/* Top Header */}
-      <div className="rounded-t-[16px] px-6 pt-5 pb-4 border-b border-slate-100 flex items-center justify-between gap-3">
-        <h2 className="font-heading text-2xl font-bold tracking-tight text-[#111827]">
+      <div className="rounded-t-[18px] px-6 pt-5 pb-4 bg-gradient-to-r from-[#f4f8ee] to-[#faf9f5] border-b border-[#e4dfd5] flex items-center justify-between gap-3">
+        <h2 className="font-heading text-2xl font-bold tracking-tight text-[#0f172a]">
           Start Booking
         </h2>
-        <span className="rounded-full bg-[#f8fafc] border border-slate-200 px-2.5 py-1 text-xs font-medium text-[#374151] tabular-nums">
+        <span className="rounded-full bg-[#3f6e15]/10 border border-[#3f6e15]/25 px-3 py-1 text-xs font-semibold text-[#2d520e] tabular-nums">
           {trip.days} {trip.days === 1 ? "Day" : "Days"}
         </span>
       </div>
@@ -442,7 +442,7 @@ function BookingPanelInner({
           <div ref={calendarContainerRef} className="relative">
             <label
               htmlFor="booking-departure-trigger"
-              className="block text-sm font-medium text-[#374151] mb-2"
+              className="block text-sm font-semibold text-[#1f2937] mb-2"
             >
               Departure Date
             </label>
@@ -452,10 +452,10 @@ function BookingPanelInner({
               aria-expanded={calendarOpen}
               aria-haspopup="dialog"
               onClick={handleToggleCalendar}
-              className={`w-full rounded-[10px] border bg-white px-4 py-3 text-[15px] font-medium text-[#111827] flex items-center justify-between transition-colors cursor-pointer ${
+              className={`w-full rounded-[10px] border bg-white px-4 py-3 text-[15px] font-semibold text-[#111827] flex items-center justify-between transition-colors cursor-pointer ${
                 calendarOpen
                   ? "border-[#3f6e15] ring-2 ring-[#3f6e15]/15"
-                  : "border-slate-300 hover:border-[#3f6e15]/60"
+                  : "border-[#cfc8bc] hover:border-[#3f6e15]/60"
               }`}
             >
               <span>
@@ -468,7 +468,7 @@ function BookingPanelInner({
               <div
                 role="dialog"
                 aria-label="Choose departure date"
-                className="absolute left-0 top-full mt-2 z-50 w-[296px] max-w-full rounded-[14px] border border-slate-200 bg-white p-4 shadow-[0_16px_40px_-10px_rgba(16,75,135,0.2)]"
+                className="absolute left-0 top-full mt-2 z-50 w-[296px] max-w-full rounded-[14px] border border-[#dcd6ca] bg-white p-4 shadow-[0_18px_42px_-12px_rgba(17,24,39,0.22)]"
               >
                 {/* Calendar Month / Year Header */}
                 <div className="flex items-center justify-between gap-1.5 mb-3">
@@ -477,7 +477,7 @@ function BookingPanelInner({
                     onClick={handlePrevMonth}
                     disabled={isPrevMonthDisabled}
                     aria-label="Previous month"
-                    className="grid h-8 w-8 place-items-center rounded-full text-[#374151] hover:bg-slate-100 hover:text-[#3f6e15] disabled:opacity-30 cursor-pointer transition-colors"
+                    className="grid h-8 w-8 place-items-center rounded-full text-[#374151] hover:bg-[#f4f2ec] hover:text-[#3f6e15] disabled:opacity-30 cursor-pointer transition-colors"
                   >
                     <ChevronLeft className="h-4 w-4" />
                   </button>
@@ -487,7 +487,7 @@ function BookingPanelInner({
                       aria-label="Month"
                       value={viewMonth}
                       onChange={(e) => setViewMonth(Number(e.target.value))}
-                      className="rounded-[8px] border border-transparent bg-transparent px-1.5 py-1 text-sm font-semibold text-[#111827] hover:bg-slate-100 focus:border-[#3f6e15] focus:outline-none cursor-pointer"
+                      className="rounded-[8px] border border-transparent bg-transparent px-1.5 py-1 text-sm font-semibold text-[#111827] hover:bg-[#f4f2ec] focus:border-[#3f6e15] focus:outline-none cursor-pointer"
                     >
                       {MONTH_NAMES.map((name, idx) => {
                         const isPastMonth =
@@ -508,7 +508,7 @@ function BookingPanelInner({
                       aria-label="Year"
                       value={viewYear}
                       onChange={(e) => handleYearChange(Number(e.target.value))}
-                      className="rounded-[8px] border border-transparent bg-transparent px-1.5 py-1 text-sm font-semibold text-[#111827] hover:bg-slate-100 focus:border-[#3f6e15] focus:outline-none cursor-pointer tabular-nums"
+                      className="rounded-[8px] border border-transparent bg-transparent px-1.5 py-1 text-sm font-semibold text-[#111827] hover:bg-[#f4f2ec] focus:border-[#3f6e15] focus:outline-none cursor-pointer tabular-nums"
                     >
                       {yearOptions.map((yr) => (
                         <option key={yr} value={yr}>
@@ -523,7 +523,7 @@ function BookingPanelInner({
                     onClick={handleNextMonth}
                     disabled={isNextMonthDisabled}
                     aria-label="Next month"
-                    className="grid h-8 w-8 place-items-center rounded-full text-[#374151] hover:bg-slate-100 hover:text-[#3f6e15] disabled:opacity-30 cursor-pointer transition-colors"
+                    className="grid h-8 w-8 place-items-center rounded-full text-[#374151] hover:bg-[#f4f2ec] hover:text-[#3f6e15] disabled:opacity-30 cursor-pointer transition-colors"
                   >
                     <ChevronRight className="h-4 w-4" />
                   </button>
@@ -534,7 +534,7 @@ function BookingPanelInner({
                   {WEEKDAYS.map((wd) => (
                     <span
                       key={wd}
-                      className="text-xs font-medium text-[#374151] py-1"
+                      className="text-xs font-semibold text-[#374151] py-1"
                     >
                       {wd}
                     </span>
@@ -593,12 +593,12 @@ function BookingPanelInner({
                   )
                 }
                 disabled={travellers <= 1}
-                className="grid h-10 w-10 place-items-center rounded-full border border-slate-200 bg-white text-[#111827] hover:border-[#3f6e15] hover:text-[#3f6e15] disabled:opacity-35 cursor-pointer transition-colors"
+                className="grid h-10 w-10 place-items-center rounded-full border border-[#d6d0c4] bg-white text-[#111827] hover:border-[#3f6e15] hover:text-[#3f6e15] disabled:opacity-35 cursor-pointer transition-colors"
               >
                 <Minus className="h-3.5 w-3.5" />
               </button>
               <span
-                className="grid h-10 w-10 place-items-center rounded-full border border-slate-200 bg-white text-sm font-semibold text-[#111827] tabular-nums"
+                className="grid h-10 w-10 place-items-center rounded-full border border-[#d6d0c4] bg-white text-sm font-bold text-[#111827] tabular-nums"
                 aria-live="polite"
               >
                 {travellers}
@@ -612,14 +612,14 @@ function BookingPanelInner({
                   )
                 }
                 disabled={travellers >= maxGroupCapacity}
-                className="grid h-10 w-10 place-items-center rounded-full border border-slate-200 bg-white text-[#111827] hover:border-[#3f6e15] hover:text-[#3f6e15] disabled:opacity-35 cursor-pointer transition-colors"
+                className="grid h-10 w-10 place-items-center rounded-full border border-[#d6d0c4] bg-white text-[#111827] hover:border-[#3f6e15] hover:text-[#3f6e15] disabled:opacity-35 cursor-pointer transition-colors"
               >
                 <Plus className="h-3.5 w-3.5" />
               </button>
             </div>
 
             <div className="text-right">
-              <p className="text-xl font-bold text-[#111827] tabular-nums leading-tight">
+              <p className="text-xl font-bold text-[#0f172a] tabular-nums leading-tight">
                 {formatUsd(activeUnitPrice)}
               </p>
               <div className="mt-0.5 flex items-center justify-end gap-1.5">
@@ -628,14 +628,14 @@ function BookingPanelInner({
                     Group rate
                   </span>
                 )}
-                <p className="text-xs text-[#374151]">Per person</p>
+                <p className="text-xs font-medium text-[#374151]">Per person</p>
               </div>
             </div>
           </div>
 
           {/* Total Row */}
-          <div className="border-t border-slate-200 pt-4 flex items-baseline justify-between gap-3">
-            <span className="text-[15px] font-medium text-[#374151]">
+          <div className="border-t border-[#e5e0d6] pt-4 flex items-baseline justify-between gap-3">
+            <span className="text-[15px] font-semibold text-[#1f2937]">
               Total
             </span>
             <span className="text-2xl font-bold text-[#3f6e15] tabular-nums">
@@ -648,7 +648,7 @@ function BookingPanelInner({
             <button
               type="button"
               onClick={handleOpenInquiry}
-              className="rounded-full border border-[#3f6e15]/35 bg-white hover:bg-[#3f6e15]/8 px-4 py-3 text-sm font-semibold text-[#3f6e15] transition-colors shadow-xs cursor-pointer"
+              className="rounded-[10px] border border-[#3f6e15]/45 bg-white hover:bg-[#3f6e15]/8 px-4 py-3 text-sm font-semibold text-[#2d520e] transition-colors shadow-xs cursor-pointer"
             >
               Trip Enquiry
             </button>
@@ -656,18 +656,34 @@ function BookingPanelInner({
               type="button"
               onClick={handleProceedToDetails}
               disabled={!activeDateIso}
-              className="rounded-full bg-[#3f6e15] hover:bg-[#315710] px-4 py-3 text-sm font-semibold text-white transition-colors shadow-xs disabled:opacity-50 cursor-pointer"
+              className="rounded-[10px] bg-[#3f6e15] hover:bg-[#315710] px-4 py-3 text-sm font-semibold text-white transition-colors shadow-xs disabled:opacity-50 cursor-pointer"
             >
               Book Now
             </button>
+          </div>
+
+          {/* Compact Trust Strip */}
+          <div className="pt-3 border-t border-[#ece7de] grid grid-cols-1 gap-1.5 text-xs font-medium text-[#374151]">
+            <div className="flex items-center gap-2">
+              <Check className="h-3.5 w-3.5 text-[#3f6e15] shrink-0 stroke-[2.4]" />
+              <span>Operated directly by our Kathmandu team</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Check className="h-3.5 w-3.5 text-[#3f6e15] shrink-0 stroke-[2.4]" />
+              <span>Transparent pricing — no hidden fees</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Check className="h-3.5 w-3.5 text-[#3f6e15] shrink-0 stroke-[2.4]" />
+              <span>Free date flexibility on private &amp; group trips</span>
+            </div>
           </div>
         </div>
       )}
 
       {(step === "details" || step === "inquiry") && (
         <form onSubmit={submitForm} className="p-6 space-y-4" noValidate>
-          <div className="rounded-[10px] bg-[#f8fafc] border border-slate-200 px-3.5 py-2.5 text-xs text-[#374151] flex items-center justify-between gap-2">
-            <span className="truncate font-medium">
+          <div className="rounded-[10px] bg-[#f6f5f0] border border-[#e2ddd3] px-3.5 py-2.5 text-xs text-[#1f2937] flex items-center justify-between gap-2">
+            <span className="truncate font-semibold">
               {activeDateIso ? fmtDisplayDate(activeDateIso) : "Flexible date"}{" "}
               · {travellers} {travellers === 1 ? "guest" : "guests"}
             </span>
@@ -676,7 +692,7 @@ function BookingPanelInner({
             </span>
           </div>
 
-          <p className="text-sm font-semibold text-[#111827]">
+          <p className="text-sm font-semibold text-[#0f172a]">
             {step === "inquiry"
               ? "Ask a question about this trip"
               : "Complete your booking request"}
@@ -698,8 +714,8 @@ function BookingPanelInner({
                 onChange={(e) =>
                   setForm((f) => ({ ...f, [key]: e.target.value }))
                 }
-                className={`w-full rounded-[10px] border bg-white px-3.5 py-2.5 text-sm text-[#111827] placeholder:text-[#374151] focus:border-[#3f6e15] focus:outline-none focus:ring-2 focus:ring-[#3f6e15]/15 ${
-                  errors[key] ? "border-[#ba1a1a]" : "border-slate-300"
+                className={`w-full rounded-[10px] border bg-white px-3.5 py-2.5 text-sm text-[#111827] placeholder:text-[#57534d] focus:border-[#3f6e15] focus:outline-none focus:ring-2 focus:ring-[#3f6e15]/15 ${
+                  errors[key] ? "border-[#ba1a1a]" : "border-[#cfc8bc]"
                 }`}
               />
               {errors[key] && (
@@ -720,7 +736,7 @@ function BookingPanelInner({
             onChange={(e) =>
               setForm((f) => ({ ...f, notes: e.target.value }))
             }
-            className="w-full resize-none rounded-[10px] border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#111827] placeholder:text-[#374151] focus:border-[#3f6e15] focus:outline-none focus:ring-2 focus:ring-[#3f6e15]/15"
+            className="w-full resize-none rounded-[10px] border border-[#cfc8bc] bg-white px-3.5 py-2.5 text-sm text-[#111827] placeholder:text-[#57534d] focus:border-[#3f6e15] focus:outline-none focus:ring-2 focus:ring-[#3f6e15]/15"
           />
 
           {submitError && (
@@ -735,14 +751,14 @@ function BookingPanelInner({
                 setSubmitError("");
                 setStep("quote");
               }}
-              className="rounded-full border border-slate-300 px-4 py-2.5 text-sm font-medium text-[#374151] hover:bg-slate-50 cursor-pointer transition-colors"
+              className="rounded-[10px] border border-[#cfc8bc] px-4 py-2.5 text-sm font-semibold text-[#1f2937] hover:bg-[#f5f4ef] cursor-pointer transition-colors"
             >
               Back
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="flex-1 rounded-full bg-[#3f6e15] hover:bg-[#315710] py-2.5 text-sm font-semibold text-white shadow-xs cursor-pointer transition-colors disabled:opacity-60"
+              className="flex-1 rounded-[10px] bg-[#3f6e15] hover:bg-[#315710] py-2.5 text-sm font-semibold text-white shadow-xs cursor-pointer transition-colors disabled:opacity-60"
             >
               {submitting
                 ? "Sending..."
@@ -759,19 +775,19 @@ function BookingPanelInner({
           <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-emerald-600 text-white shadow-xs">
             <Check className="h-6 w-6" />
           </div>
-          <h3 className="font-heading text-2xl font-bold text-[#111827]">
+          <h3 className="font-heading text-2xl font-bold text-[#0f172a]">
             {step === "inquiry_done" ? "Enquiry Received" : "Booking Request Sent"}
           </h3>
-          <p className="text-sm text-[#374151] leading-relaxed">
+          <p className="text-sm text-[#1f2937] leading-relaxed">
             Thank you, {form.name.split(" ")[0]}. Our Kathmandu team has
             received your{" "}
             {step === "inquiry_done" ? "question about" : "booking request for"}{" "}
-            <strong className="text-[#111827]">{trip.name}</strong>
+            <strong className="text-[#0f172a]">{trip.name}</strong>
             {activeDateIso ? ` (${fmtDisplayDate(activeDateIso)})` : ""} and
             will reply shortly.
           </p>
           <div className="pt-1">
-            <span className="inline-block rounded-[8px] bg-[#f8fafc] border border-slate-200 px-3 py-1 text-xs font-semibold text-[#3f6e15] tabular-nums">
+            <span className="inline-block rounded-[8px] bg-[#f6f5f0] border border-[#e2ddd3] px-3 py-1 text-xs font-semibold text-[#3f6e15] tabular-nums">
               Ref: {reference}
             </span>
           </div>
@@ -791,16 +807,18 @@ function BookingPanelInner({
       )}
 
       {/* Bottom Expert Help Strip */}
-      <div className="rounded-b-[16px] border-t border-slate-100 bg-[#f8fafc] px-6 py-4 flex items-center justify-between gap-3">
+      <div className="rounded-b-[18px] border-t border-[#e4dfd5] bg-[#f5f4ef] px-6 py-4 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="h-11 w-11 rounded-full border border-[#3f6e15]/20 bg-white grid place-items-center shrink-0 shadow-2xs">
+          <div className="h-11 w-11 rounded-full border border-[#3f6e15]/25 bg-white grid place-items-center shrink-0 shadow-2xs">
             <Mountain className="h-5 w-5 text-[#3f6e15]" />
           </div>
           <div className="min-w-0">
-            <p className="text-xs text-[#374151] leading-tight">Quick help?</p>
+            <p className="text-xs font-medium text-[#374151] leading-tight">
+              Quick help?
+            </p>
             <Link
               href="/contact"
-              className="text-[15px] font-semibold text-[#111827] hover:text-[#3f6e15] transition-colors truncate block"
+              className="text-[15px] font-bold text-[#0f172a] hover:text-[#3f6e15] transition-colors truncate block"
             >
               Expert Advice
             </Link>

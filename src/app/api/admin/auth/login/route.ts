@@ -20,7 +20,11 @@ import {
   verifyCsrf,
   verifyTurnstile,
 } from "@/lib/auth/request";
-import { createAdminSession, hasValidAdminTrustedDevice } from "@/lib/auth/session";
+import {
+  ADMIN_IDLE_TIMEOUT_MS,
+  createAdminSession,
+  hasValidAdminTrustedDevice,
+} from "@/lib/auth/session";
 import { issueAdminEmailOtp } from "@/lib/auth/admin-email-otp";
 import { adminLoginSchema } from "@/lib/auth/validation";
 
@@ -64,7 +68,8 @@ export async function POST(request: Request) {
       );
     }
 
-    const { email, password, turnstileToken } = parsed.data;
+    const { email, password, rememberMe, rememberDays, turnstileToken } =
+      parsed.data;
 
     const turnstileValid = await verifyTurnstile(turnstileToken, ipAddress);
     if (!turnstileValid) {
@@ -184,11 +189,16 @@ export async function POST(request: Request) {
 
     await clearRateLimit(`admin_login_ip:${ipAddress}`);
 
+    const sessionTtlMs = rememberMe
+      ? rememberDays * 24 * 60 * 60 * 1000
+      : ADMIN_IDLE_TIMEOUT_MS;
+
     await createAdminSession({
       adminUserId: admin.id,
       mfaVerified: mfaSatisfied,
       ipAddress,
       userAgent,
+      ttlMs: sessionTtlMs,
     });
 
     if (nextStep === "mfa_verify") {
@@ -211,6 +221,8 @@ export async function POST(request: Request) {
         upgradedHash: Boolean(upgradedHash),
         trustedDevice,
         nextStep,
+        rememberMe,
+        rememberDays,
       },
     });
 
@@ -218,6 +230,8 @@ export async function POST(request: Request) {
       {
         ok: true,
         nextStep,
+        rememberMe,
+        rememberDays,
       },
       { status: 200 }
     );

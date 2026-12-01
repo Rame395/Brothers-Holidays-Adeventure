@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useRef } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -181,10 +182,12 @@ export default function Footer({ settings }: { settings?: SiteSettingDTO }) {
                 className="inline-block"
                 aria-label="BROTHERS Holidays Adventure Home"
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
+                <Image
                   src="/images/brothers_logo_navbar.png"
                   alt="BROTHERS Holidays Adventure"
+                  width={160}
+                  height={44}
+                  sizes="160px"
                   className="h-11 w-auto object-contain"
                 />
               </Link>

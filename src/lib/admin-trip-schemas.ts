@@ -38,6 +38,11 @@ export const itineraryDayInputSchema = z.object({
   image: optionalTrimmedString(300),
   guideLabel: optionalTrimmedString(200),
   guideUrl: optionalTrimmedString(300),
+  tips: z
+    .array(z.string().trim().min(1).max(600))
+    .max(20)
+    .optional()
+    .default([]),
 });
 
 export const departureInputSchema = z.object({

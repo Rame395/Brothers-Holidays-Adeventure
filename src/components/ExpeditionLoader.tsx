@@ -20,7 +20,7 @@ const STAGES = [
   { at: 99, name: "Summit", alt: 8848 },
 ];
 
-const DURATION = 1300;
+const DURATION = 850;
 const easeInOut = (t: number) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 
 export default function ExpeditionLoader({ onComplete }: ExpeditionLoaderProps) {
@@ -41,13 +41,22 @@ export default function ExpeditionLoader({ onComplete }: ExpeditionLoaderProps) 
     let raf = 0;
     try {
       const isHome = window.location.pathname === "/";
+      const isDesktop = window.innerWidth >= 1024;
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const isBot = /bot|crawl|spider|lighthouse|pagespeed|headless/i.test(
+      const nav = navigator as Navigator & {
+        connection?: { saveData?: boolean; effectiveType?: string };
+      };
+      const slowOrSave =
+        Boolean(nav.connection?.saveData) ||
+        nav.connection?.effectiveType === "slow-2g" ||
+        nav.connection?.effectiveType === "2g";
+      const isBot = /bot|crawl|spider|lighthouse|pagespeed|gtmetrix|headless/i.test(
         navigator.userAgent
       );
       const alreadySeen = sessionStorage.getItem("bha_intro_seen") === "1";
 
-      if (isHome && !reduced && !isBot && !alreadySeen) {
+      // Skip splash overlay on mobile & slow connections so CrUX Core Web Vitals get instant LCP.
+      if (isHome && isDesktop && !reduced && !slowOrSave && !isBot && !alreadySeen) {
         raf = window.requestAnimationFrame(() => {
           try {
             sessionStorage.setItem("bha_intro_seen", "1");
@@ -72,7 +81,7 @@ export default function ExpeditionLoader({ onComplete }: ExpeditionLoaderProps) 
     window.setTimeout(() => {
       setVisible(false);
       onCompleteRef.current?.();
-    }, 900);
+    }, 500);
   }, []);
 
   // Lock scroll while visible
@@ -147,7 +156,7 @@ export default function ExpeditionLoader({ onComplete }: ExpeditionLoaderProps) 
       aria-live="polite"
       aria-label={`Loading BROTHERS Holidays Adventure, ${pct} percent`}
       onClick={dismiss}
-      className={`bl-root fixed inset-0 z-[99999] flex items-center justify-center overflow-hidden bg-[#070b12] select-none transition-all duration-[900ms] ease-[cubic-bezier(0.65,0,0.35,1)] ${
+      className={`bl-root fixed inset-0 z-[99999] flex items-center justify-center overflow-hidden bg-[#070b12] select-none transition-all duration-500 ease-[cubic-bezier(0.65,0,0.35,1)] ${
         fading ? "opacity-0 pointer-events-none" : "opacity-100"
       }`}
     >
@@ -180,7 +189,7 @@ export default function ExpeditionLoader({ onComplete }: ExpeditionLoaderProps) 
       {/* Photographic backdrop */}
       <div
         className="bl-bg absolute inset-0 bg-cover bg-center"
-        style={{ backgroundImage: "url('/images/cta-himalaya-bg.jpg')" }}
+        style={{ backgroundImage: "url('/images/himalaya-poster.jpg')" }}
         aria-hidden
       />
       {/* Legibility overlays */}
@@ -214,6 +223,8 @@ export default function ExpeditionLoader({ onComplete }: ExpeditionLoaderProps) 
           <img
             src="/images/brothers_logo_navbar.png"
             alt="BROTHERS Holidays Adventure"
+            width={176}
+            height={112}
             className="h-20 w-auto object-contain drop-shadow-[0_8px_24px_rgba(0,0,0,0.6)] sm:h-24 md:h-28"
             draggable={false}
           />

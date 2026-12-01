@@ -326,7 +326,7 @@ export default function WhyChooseUs() {
     <section
       ref={sectionRef}
       id="why-choose-us"
-      className="relative w-full overflow-hidden bg-white py-20 sm:py-24 lg:py-28 text-[#111827] border-t border-stone-100"
+      className="relative w-full overflow-hidden bg-white py-12 sm:py-14 lg:py-16 text-[#111827] border-t border-stone-100"
     >
       {/* Subtle Bottom-Left Trekker & Himalayan Ridge Silhouette Background Art */}
       <div
@@ -420,7 +420,7 @@ export default function WhyChooseUs() {
         </ScrollReveal>
 
         {/* Open 3x2 Horizontal Feature Grid */}
-        <div className="mt-12 sm:mt-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-10 lg:gap-x-12 gap-y-10 sm:gap-y-12">
+        <div className="mt-10 sm:mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-10 lg:gap-x-12 gap-y-10 sm:gap-y-12">
           {PILLARS.map((pillar, idx) => (
             <ScrollReveal key={pillar.title} delay={idx * 65} distance={20}>
               <div className="group flex items-start gap-4 sm:gap-5">
