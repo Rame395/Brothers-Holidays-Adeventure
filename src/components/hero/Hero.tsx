@@ -114,18 +114,18 @@ export function Hero() {
     let lastTime = 0;
 
     const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
-    const smoothstep = (t: number) => t * t * (3 - 2 * t);
+    const easeOut = (t: number) => 1 - (1 - t) * (1 - t);
 
     const renderProgress = (p: number) => {
-      const pe = smoothstep(p);
+      const pe = easeOut(p);
       const isDesktop = window.innerWidth >= 1024;
 
       if (!reducedMotion) {
-        // 1. Headline glides slowly behind the summits while staying crisp & readable until p = 0.45
+        // 1. Headline glides behind the summits smoothly and responds from the first scroll tick
         if (headlineRef.current) {
           const ty = pe * cachedViewportH * (isDesktop ? 0.38 : 0.40);
           const opacity =
-            p <= 0.45 ? 1 : clamp01(1 - (p - 0.45) / 0.47);
+            p <= 0.48 ? 1 : clamp01(1 - (p - 0.48) / 0.44);
           const hidden = opacity <= 0.005;
           headlineRef.current.style.opacity = opacity.toFixed(4);
           headlineRef.current.style.visibility = hidden ? "hidden" : "visible";
@@ -165,7 +165,7 @@ export function Hero() {
         return;
       }
 
-      currentP += (targetP - currentP) * (1 - Math.exp(-9.5 * dt));
+      currentP += (targetP - currentP) * (1 - Math.exp(-18 * dt));
       renderProgress(currentP);
       raf = window.requestAnimationFrame(tick);
     };
@@ -182,7 +182,7 @@ export function Hero() {
       cachedViewportH = window.innerHeight;
       cachedOffsetTop = el.offsetTop;
       cachedMaxSticky = Math.max(0, el.offsetHeight - cachedViewportH);
-      cachedFlightSpan = Math.max(1, cachedMaxSticky * 0.92);
+      cachedFlightSpan = Math.max(1, cachedMaxSticky * 0.96);
       const top = window.scrollY - cachedOffsetTop;
       targetP = clamp01(cachedFlightSpan > 0 ? top / cachedFlightSpan : 0);
       currentP = targetP;
@@ -219,7 +219,7 @@ export function Hero() {
       id="hero"
       aria-label="Explore Brothers Holidays Adventure — Himalayan Trekking in Nepal"
       ref={sectionRef}
-      className="relative z-0 h-[175svh] lg:h-[185vh] bg-[#0d1520] text-white"
+      className="relative z-0 h-[138svh] lg:h-[142vh] bg-[#0d1520] text-white"
     >
       <div
         id="top"
@@ -350,6 +350,12 @@ export function Hero() {
             );
           })}
         </div>
+
+        {/* Top navbar legibility scrim above peaks so white nav links stay crisp during handoff */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 z-[25] h-24 bg-gradient-to-b from-[#061117]/60 via-[#061117]/20 to-transparent"
+        />
 
         {/* Subtle Dark Alpine Bottom Grounding for CTAs */}
         <div
