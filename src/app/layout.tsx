@@ -5,7 +5,6 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import RouteLoadingIndicator from "@/components/RouteLoadingIndicator";
 import ExpeditionLoader from "@/components/ExpeditionLoader";
-import BackgroundAudio from "@/components/site/BackgroundAudio";
 import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
@@ -136,9 +135,6 @@ export default async function RootLayout({
         <main className="w-full flex-1">{children}</main>
         <Suspense fallback={null}>
           <Footer settings={settings} />
-        </Suspense>
-        <Suspense fallback={null}>
-          <BackgroundAudio />
         </Suspense>
       </body>
     </html>

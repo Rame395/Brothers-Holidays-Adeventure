@@ -13,7 +13,7 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { CATEGORIES, REGIONS } from "@/data/trips";
 import { useCompareTripSlugs } from "@/lib/trip-client-store";
 import type {
@@ -150,6 +150,13 @@ export function Nav({
     () => regions.filter((r) => r.countrySlug === "nepal"),
     [regions]
   );
+  const otherCountries = useMemo(
+    () =>
+      (taxonomy?.countries ?? []).filter(
+        (c) => c.slug !== "nepal" && c.isActive !== false
+      ),
+    [taxonomy]
+  );
 
   const tripsSource = useMemo<NavTripDTO[]>(() => {
     if (navTrips && navTrips.length > 0) return navTrips;
@@ -274,12 +281,9 @@ export function Nav({
       if (pathname === "/") {
         const sheetTop = heroSheetTopRef.current;
         const nextSolid =
-          sheetTop !== null
-            ? sheetTop - y <= viewportHRef.current * 0.62
-            : y > 40;
+          sheetTop !== null ? sheetTop - y <= 84 : y > 40;
         setScrolled((prev) => (prev === nextSolid ? prev : nextSolid));
-        const nextGlass = y > 40 && !nextSolid;
-        setHeroGlass((prev) => (prev === nextGlass ? prev : nextGlass));
+        setHeroGlass((prev) => (prev ? false : prev));
       } else {
         const next = y > 40;
         setScrolled((prev) => (prev === next ? prev : next));
@@ -488,9 +492,9 @@ export function Nav({
       aria-hidden={isHiddenForSubnav}
       className={`fixed inset-x-0 top-0 z-50 w-full transition-[transform,opacity,background-color,border-color,box-shadow] duration-300 ${
         isSolid
-          ? "bg-white lg:bg-white/95 lg:backdrop-blur-md border-b border-[#e7e3dc] shadow-[0_4px_20px_-14px_rgba(28,25,23,0.14)]"
+          ? "bg-white lg:bg-white/[0.97] border-b border-[#e7e3dc] shadow-[0_4px_20px_-14px_rgba(28,25,23,0.14)]"
           : heroGlass
-          ? "bg-[#071526]/82 lg:bg-[#071526]/48 lg:backdrop-blur-md border-b border-white/12 shadow-[0_4px_24px_-14px_rgba(0,0,0,0.45)]"
+          ? "bg-[#071526]/88 lg:bg-[#071526]/82 border-b border-white/12 shadow-[0_4px_24px_-14px_rgba(0,0,0,0.45)]"
           : "bg-gradient-to-b from-black/55 via-black/20 to-transparent bg-no-repeat border-b border-transparent"
       } ${
         isHiddenForSubnav
@@ -884,28 +888,26 @@ export function Nav({
                     </div>
                   </div>
 
-                  {/* Secondary Cross-border Links */}
+                  {/* Secondary Cross-border / All Trips Links */}
                   <div className="mt-4 pt-3 border-t border-[#e7e3dc] px-1.5 space-y-1">
-                    <p className="px-1.5 text-[11px] font-medium text-[#78716c]">
-                      Also explore
-                    </p>
+                    {otherCountries.length > 0 && (
+                      <p className="px-1.5 text-[11px] font-medium text-[#78716c]">
+                        Also explore
+                      </p>
+                    )}
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-1.5 pt-0.5 text-[12.5px] font-medium text-[#44403c]">
-                      <Link
-                        href="/destinations/country/tibet"
-                        onClick={closeAllMenus}
-                        className="hover:text-[#3f6e15] transition-colors"
-                      >
-                        Tibet
-                      </Link>
-                      <span className="text-[#d6d0c4]">·</span>
-                      <Link
-                        href="/destinations/country/bhutan"
-                        onClick={closeAllMenus}
-                        className="hover:text-[#3f6e15] transition-colors"
-                      >
-                        Bhutan
-                      </Link>
-                      <span className="text-[#d6d0c4]">·</span>
+                      {otherCountries.map((country) => (
+                        <Fragment key={country.id}>
+                          <Link
+                            href={`/destinations/country/${country.slug}`}
+                            onClick={closeAllMenus}
+                            className="hover:text-[#3f6e15] transition-colors"
+                          >
+                            {country.name}
+                          </Link>
+                          <span className="text-[#d6d0c4]">·</span>
+                        </Fragment>
+                      ))}
                       <Link
                         href="/destinations"
                         onClick={closeAllMenus}
@@ -1292,23 +1294,21 @@ export function Nav({
                       );
                     })}
 
-                    <div className="flex items-center gap-3 pt-1 text-[12.5px] text-[#57534d]">
-                      <span>Also explore:</span>
-                      <Link
-                        href="/destinations/country/tibet"
-                        onClick={closeAllMenus}
-                        className="font-medium text-[#3f6e15]"
-                      >
-                        Tibet
-                      </Link>
-                      <Link
-                        href="/destinations/country/bhutan"
-                        onClick={closeAllMenus}
-                        className="font-medium text-[#3f6e15]"
-                      >
-                        Bhutan
-                      </Link>
-                    </div>
+                    {otherCountries.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-3 pt-1 text-[12.5px] text-[#57534d]">
+                        <span>Also explore:</span>
+                        {otherCountries.map((country) => (
+                          <Link
+                            key={country.id}
+                            href={`/destinations/country/${country.slug}`}
+                            onClick={closeAllMenus}
+                            className="font-medium text-[#3f6e15]"
+                          >
+                            {country.name}
+                          </Link>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 )}
               </div>

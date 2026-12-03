@@ -119,13 +119,13 @@ export default async function OurTeamPage() {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-7 items-start">
               {teamMembers.map((member) => (
                 <article
                   key={member.id}
-                  className="group rounded-2xl border border-[#e7e3dc] bg-white p-4 shadow-2xs hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between space-y-4"
+                  className="group overflow-hidden rounded-[14px] border border-[#e7e3dc] bg-white shadow-[0_8px_28px_-14px_rgba(17,24,39,0.12)] hover:shadow-[0_18px_40px_-16px_rgba(17,24,39,0.18)] hover:-translate-y-1 transition-all duration-300 flex flex-col"
                 >
-                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#f5f3ef]">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#f5f3ef]">
                     <Image
                       src={member.image}
                       alt={member.alt}
@@ -134,23 +134,27 @@ export default async function OurTeamPage() {
                       unoptimized={member.image.startsWith("/api/uploads/")}
                       className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                     />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/25 via-transparent to-transparent"
+                    />
                   </div>
 
-                  <div className="space-y-2 px-1 pb-1 flex-1 flex flex-col justify-between">
+                  <div className="p-5 sm:p-6 flex-1 flex flex-col">
                     <div className="space-y-1.5">
-                      <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#374151]">
+                      <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#57534d]">
                         <Compass className="h-3.5 w-3.5 text-[#3f6e15] shrink-0" />
                         <span>{member.experience}</span>
                       </div>
-                      <h3 className="font-heading text-2xl font-bold text-[#111827] tracking-tight">
+                      <h3 className="font-heading text-2xl font-bold text-[#0f172a] tracking-tight leading-snug">
                         {member.name}
                       </h3>
-                      <p className="text-xs sm:text-sm font-semibold text-[#3f6e15]">
+                      <p className="text-[13.5px] font-semibold text-[#3f6e15]">
                         {member.role}
                       </p>
                     </div>
 
-                    <p className="pt-2.5 border-t border-stone-100 text-sm italic text-[#374151] leading-relaxed">
+                    <p className="mt-4 pt-4 border-t border-[#ece7de] border-l-2 border-l-[#3f6e15]/45 pl-3.5 text-[13.5px] text-[#374151] leading-relaxed">
                       &ldquo;{member.quote}&rdquo;
                     </p>
                   </div>
@@ -165,9 +169,9 @@ export default async function OurTeamPage() {
                 return (
                   <div
                     key={item.title}
-                    className="rounded-2xl border border-[#e7e3dc] bg-white/95 p-6 space-y-2.5 shadow-2xs"
+                    className="rounded-[14px] border border-[#e7e3dc] bg-white/95 p-6 space-y-2.5 shadow-2xs"
                   >
-                    <div className="h-10 w-10 rounded-xl bg-[#3f6e15]/10 text-[#3f6e15] flex items-center justify-center">
+                    <div className="h-10 w-10 rounded-[10px] bg-[#3f6e15]/10 text-[#3f6e15] flex items-center justify-center">
                       <Icon className="w-5 h-5" />
                     </div>
                     <h3 className="font-heading text-lg font-bold text-[#111827]">
@@ -182,7 +186,7 @@ export default async function OurTeamPage() {
             </div>
 
             {/* CTA */}
-            <div className="rounded-2xl border border-[#e7e3dc] bg-white/95 p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="rounded-[14px] border border-[#e7e3dc] bg-white/95 p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-1">
                 <p className="font-heading text-xl font-bold text-[#111827]">
                   Want to speak directly with a lead guide about your route?

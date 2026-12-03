@@ -151,12 +151,12 @@ export default function AdminShell({
   }
 
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between">
-      <div className="space-y-6">
+    <div className="flex h-full flex-col justify-between gap-6">
+      <div className="space-y-5">
         <Link
           href="/admin"
           onClick={() => setMobileNavOpen(false)}
-          className="block rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-3 space-y-1.5 hover:border-white/20 transition-colors"
+          className="block border-b border-white/10 pb-4 px-1 space-y-1.5 hover:opacity-90 transition-opacity"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -169,7 +169,7 @@ export default function AdminShell({
           </p>
         </Link>
 
-        <nav className="space-y-1.5">
+        <nav className="space-y-1">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = item.exact
@@ -180,9 +180,9 @@ export default function AdminShell({
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileNavOpen(false)}
-                className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all ${
+                className={`flex items-center gap-3 rounded-[6px] px-3 py-2 text-[13.5px] font-medium transition-all ${
                   isActive
-                    ? "bg-[#3f6e15] text-white font-semibold shadow-sm"
+                    ? "bg-[#3f6e15] text-white font-semibold shadow-xs border-l-2 border-[#a3cf75]"
                     : "text-white/75 hover:bg-white/10 hover:text-white"
                 }`}
               >
@@ -198,13 +198,13 @@ export default function AdminShell({
         </nav>
       </div>
 
-      <div className="space-y-3 border-t border-white/10 pt-4">
-        <div className="rounded-xl border border-white/10 bg-white/[0.06] px-3.5 py-3 space-y-1">
+      <div className="space-y-2.5 border-t border-white/10 pt-4">
+        <div className="rounded-[6px] border border-white/10 bg-white/[0.04] px-3 py-2.5 space-y-1">
           <div className="flex items-center justify-between gap-2">
             <span className="text-sm font-semibold text-white truncate">
               {admin.name}
             </span>
-            <span className="shrink-0 rounded-full border border-[#3f6e15]/50 bg-[#3f6e15]/25 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#a3cf75]">
+            <span className="shrink-0 rounded-[4px] border border-[#3f6e15]/50 bg-[#3f6e15]/25 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#a3cf75]">
               {admin.role}
             </span>
           </div>
@@ -213,7 +213,7 @@ export default function AdminShell({
 
         <Link
           href="/"
-          className="flex w-full items-center justify-between rounded-xl border border-white/15 px-3.5 py-2.5 text-sm font-medium text-white/85 hover:bg-white/10 hover:text-white transition-colors"
+          className="flex w-full items-center justify-between rounded-[6px] border border-white/15 bg-white/[0.03] px-3 py-2 text-[13px] font-medium text-white/85 hover:bg-white/10 hover:text-white transition-colors"
         >
           <span>View Live Site</span>
           <ArrowUpRight className="h-4 w-4 text-[#a3cf75]" />
@@ -223,7 +223,7 @@ export default function AdminShell({
           type="button"
           onClick={handleLogout}
           disabled={signingOut}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#3f6e15] hover:bg-[#315710] px-3.5 py-2.5 text-sm font-semibold text-white disabled:opacity-60 cursor-pointer transition-colors shadow-sm"
+          className="flex w-full items-center justify-center gap-2 rounded-[6px] border border-rose-400/25 bg-rose-500/15 hover:bg-rose-600 px-3 py-2 text-[13px] font-semibold text-rose-200 hover:text-white disabled:opacity-60 cursor-pointer transition-colors"
         >
           <LogOut className="h-4 w-4" />
           <span>{signingOut ? "Signing Out..." : "Sign Out"}</span>
@@ -235,12 +235,12 @@ export default function AdminShell({
   return (
     <div className="min-h-screen bg-[#f8f7f4] font-sans text-[#1c1917] flex flex-col lg:flex-row">
       {/* Desktop Sticky Sidebar */}
-      <aside className="hidden lg:flex lg:w-68 lg:shrink-0 lg:flex-col border-r border-white/10 bg-[#071526] p-4 lg:sticky lg:top-0 lg:h-screen">
+      <aside className="hidden lg:flex lg:w-68 lg:shrink-0 lg:flex-col border-r border-white/10 bg-[#0a1420] p-4 lg:sticky lg:top-0 lg:h-screen overflow-y-auto no-scrollbar">
         {sidebarContent}
       </aside>
 
       {/* Mobile Header */}
-      <div className="flex items-center justify-between border-b border-white/10 bg-[#071526] px-4 py-3 text-white lg:hidden sticky top-0 z-40">
+      <div className="flex items-center justify-between border-b border-white/10 bg-[#0a1420] px-4 py-3 text-white lg:hidden sticky top-0 z-40">
         <div className="flex items-center gap-3 min-w-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -256,7 +256,7 @@ export default function AdminShell({
           type="button"
           onClick={() => setMobileNavOpen((v) => !v)}
           aria-label={mobileNavOpen ? "Close menu" : "Open menu"}
-          className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white cursor-pointer"
+          className="flex h-9 w-9 items-center justify-center rounded-[6px] border border-white/15 bg-white/10 text-white cursor-pointer"
         >
           {mobileNavOpen ? (
             <X className="h-4 w-4 text-[#a3cf75]" />

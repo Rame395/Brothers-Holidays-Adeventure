@@ -12,7 +12,6 @@ import { Hero } from "@/components/hero/Hero";
 import { AlpineBackdrop } from "@/components/site/AlpineBackdrop";
 import { ParallaxBackdrop } from "@/components/motion/ParallaxBackdrop";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
-import { HeroHandoffSheet } from "@/components/motion/HeroHandoffSheet";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
   getDestinationTaxonomy,
@@ -65,12 +64,12 @@ export default async function HomePage() {
       <Hero />
 
       {/* CINEMATIC EXPANDING SHEET HANDOFF + CATEGORY-TABBED ADVENTURE SHOWCASE */}
-      <HeroHandoffSheet>
+      <div id="hero-handoff-sheet" className="relative z-30 w-full bg-white">
         <CategoryTripsShowcase
           categories={taxonomy.categories}
           trips={allTrips}
         />
-      </HeroHandoffSheet>
+      </div>
 
       {/* SECTION 1C: EDITORIAL PEOPLE BEHIND YOUR JOURNEY + PARALLAX CARDS */}
       <JourneyPeopleSection tripCount={allTrips.length} />

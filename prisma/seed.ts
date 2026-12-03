@@ -313,41 +313,45 @@ async function main() {
         }
       : {};
 
+    const forceOverwriteTrips = process.env.FORCE_OVERWRITE_TRIPS === "true";
+
     const trip = await prisma.trip.upsert({
       where: { slug: tripData.slug },
-      update: {
-        name: seoPkg?.name ?? tripData.name,
-        country: tripData.country,
-        categories: tripData.categories,
-        region: tripData.region ?? null,
-        area: tripData.area,
-        image: tripData.image,
-        gallery: tripData.gallery,
-        days: tripData.days,
-        maxAltitude: tripData.maxAltitude,
-        difficulty: tripData.difficulty,
-        price: tripData.price,
-        groupMax: tripData.groupMax,
-        seasonMonths: tripData.seasonMonths,
-        startPoint: tripData.start,
-        endPoint: tripData.end,
-        tagline: seoPkg?.tagline ?? tripData.tagline,
-        overview: seoPkg?.overview ?? tripData.overview,
-        highlights: seoPkg?.highlights ?? tripData.highlights,
-        includes: tripData.includes,
-        excludes: tripData.excludes,
-        isFeatured,
-        featuredOrder,
-        ...seoJsonFields,
-        ...(seoPkg
-          ? {
-              metaTitle: seoPkg.metaTitle,
-              metaDescription: seoPkg.metaDescription,
-              metaKeywords: seoPkg.metaKeywords,
-              focusKeyword: seoPkg.focusKeyword,
-            }
-          : {}),
-      },
+      update: forceOverwriteTrips
+        ? {
+            name: seoPkg?.name ?? tripData.name,
+            country: tripData.country,
+            categories: tripData.categories,
+            region: tripData.region ?? null,
+            area: tripData.area,
+            image: tripData.image,
+            gallery: tripData.gallery,
+            days: tripData.days,
+            maxAltitude: tripData.maxAltitude,
+            difficulty: tripData.difficulty,
+            price: tripData.price,
+            groupMax: tripData.groupMax,
+            seasonMonths: tripData.seasonMonths,
+            startPoint: tripData.start,
+            endPoint: tripData.end,
+            tagline: seoPkg?.tagline ?? tripData.tagline,
+            overview: seoPkg?.overview ?? tripData.overview,
+            highlights: seoPkg?.highlights ?? tripData.highlights,
+            includes: tripData.includes,
+            excludes: tripData.excludes,
+            isFeatured,
+            featuredOrder,
+            ...seoJsonFields,
+            ...(seoPkg
+              ? {
+                  metaTitle: seoPkg.metaTitle,
+                  metaDescription: seoPkg.metaDescription,
+                  metaKeywords: seoPkg.metaKeywords,
+                  focusKeyword: seoPkg.focusKeyword,
+                }
+              : {}),
+          }
+        : {},
       create: {
         slug: tripData.slug,
         name: seoPkg?.name ?? tripData.name,
@@ -414,23 +418,28 @@ async function main() {
       }
     }
 
-    // Replace itinerary days atomically so re-running seed never duplicates days
-    await prisma.$transaction([
-      prisma.tripItineraryDay.deleteMany({
-        where: { tripId: trip.id },
-      }),
-      prisma.tripItineraryDay.createMany({
-        data: tripData.itinerary.map((day, idx) => ({
-          tripId: trip.id,
-          dayOrder: idx + 1,
-          dayLabel: day.day,
-          title: day.title,
-          altitude: day.altitude,
-          note: day.note ?? null,
-        })),
-      }),
-    ]);
-    totalItineraryDays += tripData.itinerary.length;
+    // Preserve existing itineraries on re-seed unless FORCE_OVERWRITE_TRIPS=true is explicitly set
+    const existingItineraryCount = await prisma.tripItineraryDay.count({
+      where: { tripId: trip.id },
+    });
+    if (existingItineraryCount === 0 || forceOverwriteTrips) {
+      await prisma.$transaction([
+        prisma.tripItineraryDay.deleteMany({
+          where: { tripId: trip.id },
+        }),
+        prisma.tripItineraryDay.createMany({
+          data: tripData.itinerary.map((day, idx) => ({
+            tripId: trip.id,
+            dayOrder: idx + 1,
+            dayLabel: day.day,
+            title: day.title,
+            altitude: day.altitude,
+            note: day.note ?? null,
+          })),
+        }),
+      ]);
+      totalItineraryDays += tripData.itinerary.length;
+    }
 
     // Only seed departures if none exist for this trip yet
     const existingDepartures = await prisma.tripDeparture.count({

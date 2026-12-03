@@ -189,7 +189,7 @@ export default function ExpeditionLoader({ onComplete }: ExpeditionLoaderProps) 
       {/* Photographic backdrop */}
       <div
         className="bl-bg absolute inset-0 bg-cover bg-center"
-        style={{ backgroundImage: "url('/images/himalaya-poster.jpg')" }}
+        style={{ backgroundImage: "url('/images/hero-everest-bg.jpg')" }}
         aria-hidden
       />
       {/* Legibility overlays */}

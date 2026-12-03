@@ -26,7 +26,7 @@ export const itineraryDayInputSchema = z.object({
   dayLabel: z.string().trim().min(1, "Day label is required").max(32),
   title: z.string().trim().min(2, "Day title is required").max(200),
   altitude: z.coerce.number().int().min(0).max(9000).default(0),
-  note: optionalTrimmedString(4000),
+  note: optionalTrimmedString(12000),
   meals: optionalTrimmedString(120),
   accommodation: optionalTrimmedString(160),
   distanceKm: z.preprocess(
@@ -63,7 +63,7 @@ export const departureInputSchema = z.object({
 
 export const faqInputSchema = z.object({
   question: z.string().trim().min(3, "FAQ question is required").max(300),
-  answer: z.string().trim().min(3, "FAQ answer is required").max(4000),
+  answer: z.string().trim().min(3, "FAQ answer is required").max(8000),
 });
 
 export const reviewInputSchema = z.object({
@@ -161,8 +161,8 @@ export const tripCreateSchema = z.object({
   startPoint: z.string().trim().min(2).max(120).default("Kathmandu"),
   endPoint: z.string().trim().min(2).max(120).default("Kathmandu"),
   tagline: z.string().trim().min(2, "Tagline is required").max(240),
-  overview: z.string().trim().min(10, "Overview must be at least 10 characters").max(12000),
-  itineraryIntro: optionalTrimmedString(6000),
+  overview: z.string().trim().min(10, "Overview must be at least 10 characters").max(24000),
+  itineraryIntro: optionalTrimmedString(12000),
   highlights: z.array(z.string().trim().min(1)).optional().default([]),
   includes: z.array(z.string().trim().min(1)).optional().default([]),
   excludes: z.array(z.string().trim().min(1)).optional().default([]),
@@ -220,8 +220,9 @@ export const tripPatchSchema = z.object({
   startPoint: z.string().trim().min(2).max(120).optional(),
   endPoint: z.string().trim().min(2).max(120).optional(),
   tagline: z.string().trim().min(2).max(240).optional(),
-  overview: z.string().trim().min(10).max(12000).optional(),
-  itineraryIntro: optionalTrimmedString(6000),
+  overview: z.string().trim().min(10).max(24000).optional(),
+  itineraryIntro: optionalTrimmedString(12000),
+  expectedUpdatedAt: z.string().trim().optional().nullable(),
   highlights: z.array(z.string().trim().min(1)).optional(),
   includes: z.array(z.string().trim().min(1)).optional(),
   excludes: z.array(z.string().trim().min(1)).optional(),

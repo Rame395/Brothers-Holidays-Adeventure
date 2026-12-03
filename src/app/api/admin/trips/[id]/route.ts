@@ -78,6 +78,20 @@ export async function PATCH(
     }
 
     const d = parsed.data;
+    if (
+      d.expectedUpdatedAt &&
+      existing.updatedAt.toISOString() !== d.expectedUpdatedAt
+    ) {
+      return NextResponse.json(
+        {
+          ok: false,
+          code: "CONFLICT",
+          error:
+            "This trip was modified in another tab or by another editor since you opened it. Reload the latest version before saving so newer edits are not overwritten.",
+        },
+        { status: 409 }
+      );
+    }
     const nextSlug = d.slug !== undefined ? slugify(d.slug) : existing.slug;
     if (!nextSlug) {
       return NextResponse.json(

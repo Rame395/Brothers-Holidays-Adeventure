@@ -255,9 +255,13 @@
   .anim-scroll-cue,
   .animate-rise,
   .animate-scroll-line,
-  .animate-cloud-drift-left,
-  .animate-cloud-drift-right,
-  .animate-mountain-breathe,
+  .animate-hero-eyebrow,
+  .animate-hero-line,
+  .animate-hero-explore,
+  .animate-hero-brand,
+  .animate-hero-cta,
+  .animate-hero-cloud-back,
+  .animate-hero-cloud-front,
   .animate-ken-burns,
   .animate-blog-fade-up,
   .animate-blog-scale-in,
@@ -267,6 +271,7 @@
     transition: none !important;
     opacity: 1 !important;
     transform: none !important;
+    clip-path: none !important;
   }
 }
 
@@ -296,6 +301,102 @@
 
 .animate-rise { animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.1, 1) both; }
 .animate-scroll-line { animation: scroll-line 2.4s cubic-bezier(0.6, 0, 0.2, 1) infinite; }
+
+@keyframes heroRevealUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 38px, 0);
+    clip-path: inset(0 0 100% 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    clip-path: inset(0 0 0% 0);
+  }
+}
+
+@keyframes heroEyebrowIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+    letter-spacing: 0.34em;
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    letter-spacing: 0.24em;
+  }
+}
+
+@keyframes heroLineExpand {
+  0% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  100% {
+    opacity: 0.7;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes heroCtaRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-hero-eyebrow {
+  animation: heroEyebrowIn 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both;
+}
+
+.animate-hero-line {
+  animation: heroLineExpand 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.14s both;
+}
+
+.animate-hero-explore {
+  animation: heroRevealUp 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both;
+}
+
+.animate-hero-brand {
+  animation: heroRevealUp 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.34s both;
+}
+
+.animate-hero-cta {
+  animation: heroCtaRise 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.52s both;
+}
+
+@keyframes heroCloudDriftLeft {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes heroCloudDriftRight {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0%, 0, 0);
+  }
+}
+
+.animate-hero-cloud-back {
+  animation: heroCloudDriftLeft 64s linear infinite;
+  will-change: transform;
+}
+
+.animate-hero-cloud-front {
+  animation: heroCloudDriftRight 88s linear infinite;
+  will-change: transform;
+}
 
 @keyframes blogFadeUp {
   from { opacity: 0; transform: translate3d(0, 20px, 0); }
@@ -552,4 +653,20 @@
   background-color: #f8fafc;
   color: #1c1917;
   font-weight: 600;
+}
+
+/* ────────── Admin Portal Crisp Rectangular UI Tokens ────────── */
+.admin-portal {
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 4px;
+  --radius-2xl: 6px;
+  --radius-3xl: 8px;
+}
+
+.admin-portal input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.admin-portal select,
+.admin-portal textarea {
+  border-radius: 3px !important;
 }

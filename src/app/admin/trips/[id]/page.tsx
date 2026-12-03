@@ -70,6 +70,7 @@ async function AdminEditTripGate({
 
   const serializedTrip: AdminTripEditorDTO = {
     id: trip.id,
+    updatedAt: trip.updatedAt.toISOString(),
     slug: trip.slug,
     name: trip.name,
     country: trip.country,

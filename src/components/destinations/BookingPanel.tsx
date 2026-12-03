@@ -4,12 +4,14 @@ import Link from "next/link";
 import {
   Calendar,
   Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
-  MessageCircle,
+  Mail,
   Minus,
   Mountain,
   Plus,
+  ShieldCheck,
 } from "lucide-react";
 import {
   useEffect,
@@ -28,6 +30,19 @@ import {
   trackGenerateLead,
   trackWhatsAppClick,
 } from "@/lib/analytics";
+
+function WhatsAppIcon({ className = "h-5 w-5" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.49 0 .16 5.33.16 11.9c0 2.1.55 4.15 1.59 5.95L0 24l6.33-1.66a11.85 11.85 0 0 0 5.73 1.46h.01c6.57 0 11.9-5.33 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42ZM12.07 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.76.98 1-3.66-.24-.38a9.86 9.86 0 0 1-1.51-5.24c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.9 7c0 5.45-4.44 9.88-9.88 9.88Zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.08-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.35Z" />
+    </svg>
+  );
+}
 
 const MONTH_NAMES = [
   "January",
@@ -220,7 +235,8 @@ function BookingPanelInner({
   const isPrevMonthDisabled =
     viewYear < minYear ||
     (viewYear === minYear && viewMonth <= todayParts.month0);
-  const isNextMonthDisabled = viewYear > maxYear || (viewYear === maxYear && viewMonth >= 11);
+  const isNextMonthDisabled =
+    viewYear > maxYear || (viewYear === maxYear && viewMonth >= 11);
 
   const calendarCells = useMemo(() => {
     const firstWeekday = new Date(viewYear, viewMonth, 1).getDay();
@@ -241,8 +257,26 @@ function BookingPanelInner({
     return raw;
   }, [whatsappNumber]);
 
+  const formattedSelectedDate = activeDateIso
+    ? fmtDisplayDate(activeDateIso)
+    : "Flexible date";
+
   const whatsappHref = `https://wa.me/${cleanWhatsapp}?text=${encodeURIComponent(
     `Hi BROTHERS Holidays, I have a question about ${trip.name}.`
+  )}`;
+
+  const whatsappBookHref = `https://wa.me/${cleanWhatsapp}?text=${encodeURIComponent(
+    `Namaste BROTHERS Holidays! I'd like to book this trip:\n• Trip: ${trip.name} (${trip.days} ${trip.days === 1 ? "Day" : "Days"})\n• Preferred Date: ${formattedSelectedDate}\n• Travellers: ${travellers}\n• Rate: ${formatUsd(activeUnitPrice)} per person\n• Estimated Total: ${formatUsd(total)}\n\nPlease share availability & next steps.`
+  )}`;
+
+  const whatsappRefHref = `https://wa.me/${cleanWhatsapp}?text=${encodeURIComponent(
+    `Namaste BROTHERS Holidays! I just submitted ${
+      step === "inquiry_done" ? "an enquiry" : "a reservation request"
+    } (Ref: ${reference}).\n• Name: ${form.name.trim()}\n• Trip: ${trip.name}\n• Date: ${formattedSelectedDate}\n• Travellers: ${travellers}${
+      step === "done"
+        ? `\n• Estimated Total: ${formatUsd(confirmedTotal ?? total)}`
+        : ""
+    }`
   )}`;
 
   const handleToggleCalendar = () => {
@@ -398,7 +432,7 @@ function BookingPanelInner({
 
       if (!res.ok || !json.ok || !json.reference) {
         setSubmitError(
-          json.error || "Unable to complete booking request right now."
+          json.error || "Unable to complete reservation request right now."
         );
         return;
       }
@@ -424,44 +458,63 @@ function BookingPanelInner({
   return (
     <div
       id="book"
-      className="scroll-mt-24 rounded-[18px] border border-[#dcd6ca] bg-white shadow-[0_14px_38px_-14px_rgba(17,24,39,0.14)] text-[#111827] font-sans"
+      className="scroll-mt-24 rounded-[18px] border border-[#dcd6ca] bg-white shadow-[0_16px_42px_-16px_rgba(17,24,39,0.16)] text-[#111827] font-sans"
     >
       {/* Top Header */}
-      <div className="rounded-t-[18px] px-6 pt-5 pb-4 bg-gradient-to-r from-[#f4f8ee] to-[#faf9f5] border-b border-[#e4dfd5] flex items-center justify-between gap-3">
-        <h2 className="font-heading text-2xl font-bold tracking-tight text-[#0f172a]">
-          Start Booking
-        </h2>
-        <span className="rounded-full bg-[#3f6e15]/10 border border-[#3f6e15]/25 px-3 py-1 text-xs font-semibold text-[#2d520e] tabular-nums">
+      <div className="rounded-t-[18px] px-5 sm:px-6 pt-5 pb-4 bg-gradient-to-br from-[#f2f7ec] via-[#f7faf2] to-[#faf8f3] border-b border-[#e4dfd5] flex items-center justify-between gap-3">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#3f6e15]">
+            Direct Kathmandu Operator
+          </p>
+          <h2 className="font-heading text-2xl font-bold tracking-tight text-[#0f172a] leading-tight mt-0.5">
+            Book This Trip
+          </h2>
+        </div>
+        <span className="rounded-full bg-[#3f6e15]/10 border border-[#3f6e15]/25 px-3 py-1 text-xs font-semibold text-[#2d520e] tabular-nums shrink-0">
           {trip.days} {trip.days === 1 ? "Day" : "Days"}
         </span>
       </div>
 
       {step === "quote" && (
-        <div className="p-6 space-y-5">
+        <div className="p-5 sm:p-6 space-y-5">
           {/* Departure Date Calendar Picker */}
           <div ref={calendarContainerRef} className="relative">
-            <label
-              htmlFor="booking-departure-trigger"
-              className="block text-sm font-semibold text-[#1f2937] mb-2"
-            >
-              Departure Date
-            </label>
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <label
+                htmlFor="booking-departure-trigger"
+                className="text-sm font-semibold text-[#1f2937]"
+              >
+                Preferred Departure Date
+              </label>
+              <span className="text-[11px] font-medium text-[#57534d]">
+                Flexible dates
+              </span>
+            </div>
             <button
               id="booking-departure-trigger"
               type="button"
               aria-expanded={calendarOpen}
               aria-haspopup="dialog"
               onClick={handleToggleCalendar}
-              className={`w-full rounded-[10px] border bg-white px-4 py-3 text-[15px] font-semibold text-[#111827] flex items-center justify-between transition-colors cursor-pointer ${
+              className={`w-full rounded-[12px] border bg-white px-3.5 py-3 text-[15px] font-semibold text-[#111827] flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                 calendarOpen
                   ? "border-[#3f6e15] ring-2 ring-[#3f6e15]/15"
                   : "border-[#cfc8bc] hover:border-[#3f6e15]/60"
               }`}
             >
-              <span>
-                {activeDateIso ? fmtDisplayDate(activeDateIso) : "Select date"}
+              <span className="flex items-center gap-2.5 min-w-0">
+                <span className="grid h-8 w-8 place-items-center rounded-[8px] bg-[#3f6e15]/10 text-[#3f6e15] shrink-0">
+                  <Calendar className="h-4 w-4" />
+                </span>
+                <span className="truncate">
+                  {activeDateIso ? fmtDisplayDate(activeDateIso) : "Select date"}
+                </span>
               </span>
-              <Calendar className="h-4 w-4 text-[#3f6e15] shrink-0" />
+              <ChevronDown
+                className={`h-4 w-4 text-[#57534d] shrink-0 transition-transform duration-150 ${
+                  calendarOpen ? "rotate-180 text-[#3f6e15]" : ""
+                }`}
+              />
             </button>
 
             {calendarOpen && (
@@ -581,85 +634,126 @@ function BookingPanelInner({
             )}
           </div>
 
-          {/* Travellers Stepper + Price Per Person */}
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                aria-label="Fewer travellers"
-                onClick={() =>
-                  setTravellers((t) =>
-                    clampTravellers(t - 1, maxGroupCapacity)
-                  )
-                }
-                disabled={travellers <= 1}
-                className="grid h-10 w-10 place-items-center rounded-full border border-[#d6d0c4] bg-white text-[#111827] hover:border-[#3f6e15] hover:text-[#3f6e15] disabled:opacity-35 cursor-pointer transition-colors"
-              >
-                <Minus className="h-3.5 w-3.5" />
-              </button>
-              <span
-                className="grid h-10 w-10 place-items-center rounded-full border border-[#d6d0c4] bg-white text-sm font-bold text-[#111827] tabular-nums"
-                aria-live="polite"
-              >
-                {travellers}
+          {/* Travellers Stepper + Rate Per Person */}
+          <div>
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <span className="text-sm font-semibold text-[#1f2937]">
+                Travellers
               </span>
-              <button
-                type="button"
-                aria-label="More travellers"
-                onClick={() =>
-                  setTravellers((t) =>
-                    clampTravellers(t + 1, maxGroupCapacity)
-                  )
-                }
-                disabled={travellers >= maxGroupCapacity}
-                className="grid h-10 w-10 place-items-center rounded-full border border-[#d6d0c4] bg-white text-[#111827] hover:border-[#3f6e15] hover:text-[#3f6e15] disabled:opacity-35 cursor-pointer transition-colors"
-              >
-                <Plus className="h-3.5 w-3.5" />
-              </button>
+              {hasGroupDiscount && (
+                <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[10px] font-semibold text-emerald-700">
+                  Group discount applied
+                </span>
+              )}
             </div>
+            <div className="flex items-center justify-between gap-4">
+              <div className="inline-flex items-center rounded-[12px] border border-[#cfc8bc] bg-[#faf9f6] p-1">
+                <button
+                  type="button"
+                  aria-label="Fewer travellers"
+                  onClick={() =>
+                    setTravellers((t) =>
+                      clampTravellers(t - 1, maxGroupCapacity)
+                    )
+                  }
+                  disabled={travellers <= 1}
+                  className="grid h-9 w-9 place-items-center rounded-[8px] bg-white text-[#111827] shadow-2xs hover:bg-[#f2f7ec] hover:text-[#3f6e15] disabled:opacity-35 cursor-pointer transition-colors"
+                >
+                  <Minus className="h-3.5 w-3.5" />
+                </button>
+                <span
+                  className="w-11 text-center text-sm font-bold text-[#111827] tabular-nums"
+                  aria-live="polite"
+                >
+                  {travellers}
+                </span>
+                <button
+                  type="button"
+                  aria-label="More travellers"
+                  onClick={() =>
+                    setTravellers((t) =>
+                      clampTravellers(t + 1, maxGroupCapacity)
+                    )
+                  }
+                  disabled={travellers >= maxGroupCapacity}
+                  className="grid h-9 w-9 place-items-center rounded-[8px] bg-white text-[#111827] shadow-2xs hover:bg-[#f2f7ec] hover:text-[#3f6e15] disabled:opacity-35 cursor-pointer transition-colors"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                </button>
+              </div>
 
-            <div className="text-right">
-              <p className="text-xl font-bold text-[#0f172a] tabular-nums leading-tight">
-                {formatUsd(activeUnitPrice)}
-              </p>
-              <div className="mt-0.5 flex items-center justify-end gap-1.5">
-                {hasGroupDiscount && (
-                  <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
-                    Group rate
-                  </span>
-                )}
-                <p className="text-xs font-medium text-[#374151]">Per person</p>
+              <div className="text-right">
+                <p className="text-xl font-bold text-[#0f172a] tabular-nums leading-tight">
+                  {formatUsd(activeUnitPrice)}
+                </p>
+                <p className="text-xs font-medium text-[#57534d] mt-0.5">
+                  Per person
+                </p>
               </div>
             </div>
           </div>
 
-          {/* Total Row */}
-          <div className="border-t border-[#e5e0d6] pt-4 flex items-baseline justify-between gap-3">
-            <span className="text-[15px] font-semibold text-[#1f2937]">
-              Total
-            </span>
-            <span className="text-2xl font-bold text-[#3f6e15] tabular-nums">
-              {formatUsd(total)}
-            </span>
+          {/* Estimated Total Summary Box */}
+          <div className="rounded-[12px] border border-[#e5e0d6] bg-[#f7f6f1] px-4 py-3.5 space-y-1">
+            <div className="flex items-baseline justify-between gap-3">
+              <div>
+                <p className="text-sm font-semibold text-[#1f2937]">
+                  Estimated Total
+                </p>
+                <p className="text-[11px] font-medium text-[#57534d] tabular-nums">
+                  {travellers} {travellers === 1 ? "person" : "people"} ×{" "}
+                  {formatUsd(activeUnitPrice)}
+                </p>
+              </div>
+              <span className="text-2xl font-bold text-[#3f6e15] tabular-nums">
+                {formatUsd(total)}
+              </span>
+            </div>
+            <p className="pt-1 text-[11px] font-medium text-[#374151] flex items-center gap-1.5">
+              <ShieldCheck className="h-3.5 w-3.5 text-[#25D366] shrink-0" />
+              <span>No online payment required — confirm on WhatsApp</span>
+            </p>
           </div>
 
-          {/* Action Buttons */}
-          <div className="grid grid-cols-2 gap-3 pt-1">
-            <button
-              type="button"
-              onClick={handleOpenInquiry}
-              className="rounded-[10px] border border-[#3f6e15]/45 bg-white hover:bg-[#3f6e15]/8 px-4 py-3 text-sm font-semibold text-[#2d520e] transition-colors shadow-xs cursor-pointer"
+          {/* Primary WhatsApp Booking Action + Offline Fallbacks */}
+          <div className="space-y-2.5 pt-0.5">
+            <a
+              href={whatsappBookHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => {
+                trackWhatsAppClick(`booking_panel_book_${trip.slug}`);
+                trackBeginBooking({
+                  slug: trip.slug,
+                  name: trip.name,
+                  totalAmount: total,
+                  travellers,
+                });
+              }}
+              className="group flex h-12 w-full items-center justify-center gap-2.5 rounded-[12px] bg-[#25D366] hover:bg-[#1ebe5d] active:scale-[0.99] px-5 text-[15px] font-bold text-white shadow-[0_10px_24px_-8px_rgba(37,211,102,0.55)] transition-[background-color,transform,box-shadow] duration-150 cursor-pointer"
             >
-              Trip Enquiry
-            </button>
-            <button
-              type="button"
-              onClick={handleProceedToDetails}
-              disabled={!activeDateIso}
-              className="rounded-[10px] bg-[#3f6e15] hover:bg-[#315710] px-4 py-3 text-sm font-semibold text-white transition-colors shadow-xs disabled:opacity-50 cursor-pointer"
-            >
-              Book Now
-            </button>
+              <WhatsAppIcon className="h-5 w-5 shrink-0 transition-transform duration-150 group-hover:scale-105" />
+              <span>Book via WhatsApp</span>
+            </a>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={handleOpenInquiry}
+                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-[10px] border border-[#d6d0c4] bg-white hover:bg-[#faf9f6] hover:border-[#3f6e15]/50 px-3 text-xs font-semibold text-[#1f2937] transition-colors cursor-pointer"
+              >
+                <Mail className="h-3.5 w-3.5 text-[#3f6e15] shrink-0" />
+                <span>Email Enquiry</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleProceedToDetails}
+                disabled={!activeDateIso}
+                className="inline-flex h-10 items-center justify-center rounded-[10px] border border-[#3f6e15]/35 bg-[#3f6e15]/8 hover:bg-[#3f6e15]/15 px-3 text-xs font-semibold text-[#2d520e] transition-colors disabled:opacity-50 cursor-pointer"
+              >
+                Reserve Offline
+              </button>
+            </div>
           </div>
 
           {/* Compact Trust Strip */}
@@ -670,7 +764,7 @@ function BookingPanelInner({
             </div>
             <div className="flex items-center gap-2">
               <Check className="h-3.5 w-3.5 text-[#3f6e15] shrink-0 stroke-[2.4]" />
-              <span>Transparent pricing — no hidden fees</span>
+              <span>Transparent USD pricing — no hidden fees</span>
             </div>
             <div className="flex items-center gap-2">
               <Check className="h-3.5 w-3.5 text-[#3f6e15] shrink-0 stroke-[2.4]" />
@@ -681,22 +775,27 @@ function BookingPanelInner({
       )}
 
       {(step === "details" || step === "inquiry") && (
-        <form onSubmit={submitForm} className="p-6 space-y-4" noValidate>
+        <form onSubmit={submitForm} className="p-5 sm:p-6 space-y-4" noValidate>
           <div className="rounded-[10px] bg-[#f6f5f0] border border-[#e2ddd3] px-3.5 py-2.5 text-xs text-[#1f2937] flex items-center justify-between gap-2">
             <span className="truncate font-semibold">
-              {activeDateIso ? fmtDisplayDate(activeDateIso) : "Flexible date"}{" "}
-              · {travellers} {travellers === 1 ? "guest" : "guests"}
+              {formattedSelectedDate} · {travellers}{" "}
+              {travellers === 1 ? "guest" : "guests"}
             </span>
             <span className="font-bold text-[#3f6e15] tabular-nums shrink-0">
               {formatUsd(total)}
             </span>
           </div>
 
-          <p className="text-sm font-semibold text-[#0f172a]">
-            {step === "inquiry"
-              ? "Ask a question about this trip"
-              : "Complete your booking request"}
-          </p>
+          <div>
+            <p className="text-sm font-semibold text-[#0f172a]">
+              {step === "inquiry"
+                ? "Send an email question"
+                : "Reserve without online payment"}
+            </p>
+            <p className="text-xs text-[#57534d] mt-0.5">
+              Our Kathmandu desk will confirm directly by email or WhatsApp.
+            </p>
+          </div>
 
           {(
             [
@@ -764,63 +863,79 @@ function BookingPanelInner({
                 ? "Sending..."
                 : step === "inquiry"
                 ? "Send Enquiry"
-                : "Confirm Booking"}
+                : "Submit Reservation"}
             </button>
           </div>
         </form>
       )}
 
       {(step === "done" || step === "inquiry_done") && (
-        <div className="p-6 text-center space-y-3">
-          <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-emerald-600 text-white shadow-xs">
+        <div className="p-5 sm:p-6 text-center space-y-3.5">
+          <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[#25D366] text-white shadow-xs">
             <Check className="h-6 w-6" />
           </div>
           <h3 className="font-heading text-2xl font-bold text-[#0f172a]">
-            {step === "inquiry_done" ? "Enquiry Received" : "Booking Request Sent"}
+            {step === "inquiry_done"
+              ? "Enquiry Received"
+              : "Reservation Requested"}
           </h3>
           <p className="text-sm text-[#1f2937] leading-relaxed">
             Thank you, {form.name.split(" ")[0]}. Our Kathmandu team has
             received your{" "}
-            {step === "inquiry_done" ? "question about" : "booking request for"}{" "}
+            {step === "inquiry_done" ? "question about" : "request for"}{" "}
             <strong className="text-[#0f172a]">{trip.name}</strong>
             {activeDateIso ? ` (${fmtDisplayDate(activeDateIso)})` : ""} and
             will reply shortly.
           </p>
-          <div className="pt-1">
+          <div className="pt-0.5">
             <span className="inline-block rounded-[8px] bg-[#f6f5f0] border border-[#e2ddd3] px-3 py-1 text-xs font-semibold text-[#3f6e15] tabular-nums">
               Ref: {reference}
             </span>
           </div>
           {step === "done" && (
             <p className="text-lg font-bold text-[#3f6e15] tabular-nums">
-              Total: {formatUsd(confirmedTotal ?? total)}
+              Estimated Total: {formatUsd(confirmedTotal ?? total)}
             </p>
           )}
+          <a
+            href={whatsappRefHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => trackWhatsAppClick(`booking_panel_ref_${trip.slug}`)}
+            className="flex h-11 w-full items-center justify-center gap-2 rounded-[10px] bg-[#25D366] hover:bg-[#1ebe5d] px-4 text-sm font-bold text-white shadow-xs transition-colors cursor-pointer"
+          >
+            <WhatsAppIcon className="h-4 w-4 shrink-0" />
+            <span>Send Ref on WhatsApp</span>
+          </a>
           <button
             type="button"
             onClick={() => setStep("quote")}
-            className="mt-2 inline-block text-xs font-semibold text-[#3f6e15] hover:underline cursor-pointer"
+            className="inline-block text-xs font-semibold text-[#3f6e15] hover:underline cursor-pointer"
           >
             Back to booking options
           </button>
         </div>
       )}
 
-      {/* Bottom Expert Help Strip */}
-      <div className="rounded-b-[18px] border-t border-[#e4dfd5] bg-[#f5f4ef] px-6 py-4 flex items-center justify-between gap-3">
+      {/* Bottom Expert WhatsApp Strip */}
+      <div className="rounded-b-[18px] border-t border-[#e4dfd5] bg-[#f5f4ef] px-5 sm:px-6 py-3.5 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="h-11 w-11 rounded-full border border-[#3f6e15]/25 bg-white grid place-items-center shrink-0 shadow-2xs">
-            <Mountain className="h-5 w-5 text-[#3f6e15]" />
+          <div className="relative h-10 w-10 rounded-full border border-[#3f6e15]/25 bg-white grid place-items-center shrink-0 shadow-2xs">
+            <Mountain className="h-4.5 w-4.5 text-[#3f6e15]" />
+            <span
+              aria-hidden="true"
+              className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-[#25D366] ring-2 ring-white"
+            />
           </div>
           <div className="min-w-0">
-            <p className="text-xs font-medium text-[#374151] leading-tight">
-              Quick help?
+            <p className="text-[11px] font-medium text-[#57534d] leading-tight">
+              Need custom dates?
             </p>
             <Link
               href="/contact"
-              className="text-[15px] font-bold text-[#0f172a] hover:text-[#3f6e15] transition-colors truncate block"
+              className="text-sm font-bold text-[#0f172a] hover:text-[#3f6e15] transition-colors truncate block"
             >
-              Expert Advice
+              Talk to a Trek Expert
             </Link>
           </div>
         </div>
@@ -830,9 +945,10 @@ function BookingPanelInner({
           rel="noopener noreferrer"
           onClick={() => trackWhatsAppClick(`booking_panel_${trip.slug}`)}
           aria-label="Chat with a trek expert on WhatsApp"
-          className="h-11 w-11 rounded-full bg-[#3f6e15]/10 text-[#3f6e15] hover:bg-[#3f6e15] hover:text-white grid place-items-center transition-colors shrink-0"
+          className="inline-flex items-center gap-1.5 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] px-3.5 py-2 text-xs font-bold text-white shadow-xs transition-colors shrink-0 cursor-pointer"
         >
-          <MessageCircle className="h-5 w-5" />
+          <WhatsAppIcon className="h-4 w-4 shrink-0" />
+          <span>Chat</span>
         </a>
       </div>
     </div>

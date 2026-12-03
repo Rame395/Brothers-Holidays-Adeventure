@@ -140,6 +140,7 @@ export interface AdminReviewDTO {
 
 export interface AdminTripEditorDTO {
   id: string;
+  updatedAt?: string;
   slug: string;
   name: string;
   country: string;
@@ -335,7 +336,7 @@ const DEPARTURE_STATUSES: DepartureDraft["status"][] = [
 ];
 
 const INPUT_CLS =
-  "w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#1c1917] placeholder:text-slate-400 focus:border-[#3f6e15] focus:outline-none focus:ring-2 focus:ring-[#3f6e15]/15 disabled:bg-slate-50";
+  "w-full rounded-[3px] border border-slate-300 bg-white px-3 py-2 text-sm text-[#1c1917] placeholder:text-slate-400 hover:border-slate-400 focus:border-[#3f6e15] focus:outline-none focus:ring-2 focus:ring-[#3f6e15]/15 disabled:bg-slate-50 transition-colors";
 
 const LABEL_CLS =
   "block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5";
@@ -1112,8 +1113,75 @@ export default function AdminTripEditorClient({
   const [form, setForm] = useState<TripFormState>(() =>
     buildInitialFormState(initialTrip, countries, categories)
   );
+  const [savedSnapshot, setSavedSnapshot] = useState<string>(() =>
+    JSON.stringify(buildInitialFormState(initialTrip, countries, categories))
+  );
+  const [lastUpdatedAt, setLastUpdatedAt] = useState<string | null>(
+    initialTrip?.updatedAt ?? null
+  );
+  const [hasConflict, setHasConflict] = useState(false);
+  const [recoverableDraft, setRecoverableDraft] = useState<{
+    savedAt: string;
+    form: TripFormState;
+  } | null>(null);
+  const statusBannerRef = useRef<HTMLDivElement>(null);
   const [slugTouched, setSlugTouched] = useState(mode === "edit");
   const [saving, setSaving] = useState(false);
+  const draftStorageKey = `bha_trip_draft_${initialTrip?.id ?? "new"}`;
+  const serializedForm = useMemo(() => JSON.stringify(form), [form]);
+  const isDirty = serializedForm !== savedSnapshot;
+
+  // Check for an unsaved local backup draft on mount (SSR-safe)
+  useEffect(() => {
+    if (!canWrite) return;
+    const timer = window.setTimeout(() => {
+      try {
+        const raw = window.localStorage.getItem(draftStorageKey);
+        if (!raw) return;
+        const parsed = JSON.parse(raw) as {
+          savedAt?: string;
+          form?: TripFormState;
+        };
+        if (parsed?.form && parsed?.savedAt) {
+          if (JSON.stringify(parsed.form) !== savedSnapshot) {
+            setRecoverableDraft({ savedAt: parsed.savedAt, form: parsed.form });
+          } else {
+            window.localStorage.removeItem(draftStorageKey);
+          }
+        }
+      } catch {
+        // ignore malformed localStorage backup
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [canWrite, draftStorageKey, savedSnapshot]);
+
+  // Debounced auto-backup of unsaved edits to localStorage
+  useEffect(() => {
+    if (!canWrite || !isDirty) return;
+    const timer = window.setTimeout(() => {
+      try {
+        window.localStorage.setItem(
+          draftStorageKey,
+          JSON.stringify({ savedAt: new Date().toISOString(), form })
+        );
+      } catch {
+        // ignore quota errors
+      }
+    }, 1200);
+    return () => window.clearTimeout(timer);
+  }, [canWrite, isDirty, draftStorageKey, form]);
+
+  // Warn before closing/reloading tab when unsaved changes exist
+  useEffect(() => {
+    if (!isDirty) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [isDirty]);
   const [geoSearching, setGeoSearching] = useState(false);
   const [geoError, setGeoError] = useState("");
   const [geoResults, setGeoResults] = useState<
@@ -1419,37 +1487,92 @@ export default function AdminTripEditorClient({
         type: "err",
         text: "Detailed overview is required (min 10 characters).",
       });
+      statusBannerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
+    }
+
+    // Never silently drop incomplete itinerary days — flag the exact stage instead
+    for (let i = 0; i < form.itinerary.length; i += 1) {
+      const d = form.itinerary[i];
+      if (!d.dayLabel.trim() || d.title.trim().length < 2) {
+        setActiveTab("itinerary");
+        setExpandedDays((prev) => ({ ...prev, [i]: true }));
+        setStatusMsg({
+          type: "err",
+          text: `Itinerary stage #${i + 1} (${d.dayLabel.trim() || "missing label"}) needs both a Day Label and a Title (min 2 characters) before saving — nothing was deleted.`,
+        });
+        statusBannerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+      if (d.note.trim().length > 12000) {
+        setActiveTab("itinerary");
+        setExpandedDays((prev) => ({ ...prev, [i]: true }));
+        setStatusMsg({
+          type: "err",
+          text: `Itinerary stage #${i + 1} (${d.dayLabel.trim()}) description exceeds 12,000 characters (${d.note.trim().length}).`,
+        });
+        statusBannerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+    }
+
+    // Never silently drop partially typed FAQs
+    for (let i = 0; i < form.faqs.length; i += 1) {
+      const f = form.faqs[i];
+      const hasAny = Boolean(f.question.trim() || f.answer.trim());
+      if (hasAny && (f.question.trim().length < 3 || f.answer.trim().length < 3)) {
+        setActiveTab("faqs");
+        setStatusMsg({
+          type: "err",
+          text: `FAQ #${i + 1} needs both a question and an answer (min 3 characters each) before saving — nothing was deleted.`,
+        });
+        statusBannerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+    }
+
+    // Never silently drop partially typed Custom Sections
+    for (let i = 0; i < form.customSections.length; i += 1) {
+      const s = form.customSections[i];
+      const hasAny = Boolean(s.title.trim() || s.content.trim());
+      if (hasAny && (s.title.trim().length < 2 || s.content.trim().length < 5)) {
+        setActiveTab("prep");
+        setStatusMsg({
+          type: "err",
+          text: `Custom Section #${i + 1} needs a title (min 2 chars) and content (min 5 chars) before saving — nothing was deleted.`,
+        });
+        statusBannerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
     }
 
     const nextPublished =
       publishOverride !== undefined ? publishOverride : form.isPublished;
 
     setSaving(true);
+    setHasConflict(false);
     const isEdit = mode === "edit" && Boolean(form.id);
     const url = isEdit ? `/api/admin/trips/${form.id}` : "/api/admin/trips";
     const method = isEdit ? "PATCH" : "POST";
 
-    const cleanItinerary = form.itinerary
-      .filter((d) => d.dayLabel.trim() && d.title.trim())
-      .map((d) => ({
-        dayLabel: d.dayLabel.trim(),
-        title: d.title.trim(),
-        altitude: Number.parseInt(d.altitude || "0", 10) || 0,
-        note: d.note.trim() || null,
-        meals: d.meals.trim() || null,
-        accommodation: d.accommodation.trim() || null,
-        distanceKm:
-          d.distanceKm.trim() !== "" && !Number.isNaN(Number(d.distanceKm))
-            ? Number(d.distanceKm)
-            : null,
-        durationHrs: d.durationHrs.trim() || null,
-        transport: d.transport.trim() || null,
-        image: d.image.trim() || null,
-        guideLabel: d.guideLabel.trim() || null,
-        guideUrl: d.guideUrl.trim() || null,
-        tips: parseDayTipLines(d.tips),
-      }));
+    const cleanItinerary = form.itinerary.map((d) => ({
+      dayLabel: d.dayLabel.trim(),
+      title: d.title.trim(),
+      altitude: Number.parseInt(d.altitude || "0", 10) || 0,
+      note: d.note.trim() || null,
+      meals: d.meals.trim() || null,
+      accommodation: d.accommodation.trim() || null,
+      distanceKm:
+        d.distanceKm.trim() !== "" && !Number.isNaN(Number(d.distanceKm))
+          ? Number(d.distanceKm)
+          : null,
+      durationHrs: d.durationHrs.trim() || null,
+      transport: d.transport.trim() || null,
+      image: d.image.trim() || null,
+      guideLabel: d.guideLabel.trim() || null,
+      guideUrl: d.guideUrl.trim() || null,
+      tips: parseDayTipLines(d.tips),
+    }));
 
     const cleanDepartures = form.departures
       .filter((dep) => dep.startDate.trim() !== "")
@@ -1594,6 +1717,7 @@ export default function AdminTripEditorClient({
       featuredOrder: Number.parseInt(form.featuredOrder || "0", 10) || 0,
       metaTitle: form.metaTitle.trim() || null,
       metaDescription: form.metaDescription.trim() || null,
+      ...(isEdit && lastUpdatedAt ? { expectedUpdatedAt: lastUpdatedAt } : {}),
       itinerary: cleanItinerary,
       departures: cleanDepartures,
       faqs: cleanFaqs,
@@ -1607,16 +1731,32 @@ export default function AdminTripEditorClient({
       });
       const json = (await res.json()) as {
         ok: boolean;
+        code?: string;
         error?: string;
-        trip?: { id: string; slug: string };
+        trip?: { id: string; slug: string; updatedAt?: string };
       };
       if (!res.ok || !json.ok || !json.trip) {
+        if (res.status === 409 && json.code === "CONFLICT") {
+          setHasConflict(true);
+        }
         setStatusMsg({
           type: "err",
           text: json.error || "Unable to save trip.",
         });
+        statusBannerRef.current?.scrollIntoView({
+          behavior: "smooth",
+          block: "center",
+        });
         return;
       }
+
+      try {
+        window.localStorage.removeItem(draftStorageKey);
+      } catch {
+        // ignore storage errors
+      }
+      setRecoverableDraft(null);
+      setHasConflict(false);
 
       if (!isEdit) {
         router.push(`/admin/trips/${json.trip.id}?saved=1`);
@@ -1624,20 +1764,32 @@ export default function AdminTripEditorClient({
         return;
       }
 
-      setForm((prev) => ({
-        ...prev,
-        slug: json.trip?.slug ?? prev.slug,
+      const nextForm: TripFormState = {
+        ...form,
+        slug: json.trip?.slug ?? form.slug,
         isPublished: nextPublished,
-      }));
+      };
+      setForm(nextForm);
+      setSavedSnapshot(JSON.stringify(nextForm));
+      if (json.trip.updatedAt) {
+        setLastUpdatedAt(json.trip.updatedAt);
+      }
       setStatusMsg({
         type: "ok",
         text: nextPublished
-          ? `Saved and published "${payload.name}" to the live catalog.`
-          : `Saved "${payload.name}" as draft.`,
+          ? `Saved and published "${payload.name}" (${cleanItinerary.length} itinerary stages).`
+          : `Saved "${payload.name}" as draft (${cleanItinerary.length} itinerary stages).`,
       });
       router.refresh();
     } catch {
-      setStatusMsg({ type: "err", text: "Network error saving trip." });
+      setStatusMsg({
+        type: "err",
+        text: "Network error saving trip. Your local backup draft is safe — please try saving again.",
+      });
+      statusBannerRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
     } finally {
       setSaving(false);
     }
@@ -1887,20 +2039,100 @@ export default function AdminTripEditorClient({
         </div>
       }
     >
+      <div ref={statusBannerRef} className="space-y-2.5">
+        {recoverableDraft && (
+          <div className="rounded-[12px] border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="font-semibold">
+                Unsaved local backup found from{" "}
+                {new Date(recoverableDraft.savedAt).toLocaleString()}
+              </p>
+              <p className="text-xs text-amber-800 mt-0.5">
+                Restore your unsaved edits from this browser, or discard the backup to keep the database version.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setForm(recoverableDraft.form);
+                  setRecoverableDraft(null);
+                  setStatusMsg({
+                    type: "ok",
+                    text: "Restored unsaved local draft. Review your changes and click Save Changes to publish.",
+                  });
+                }}
+                className="rounded-[8px] bg-[#3f6e15] hover:bg-[#315710] px-3 py-1.5 text-xs font-semibold text-white cursor-pointer"
+              >
+                Restore Draft
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  try {
+                    window.localStorage.removeItem(draftStorageKey);
+                  } catch {
+                    // ignore
+                  }
+                  setRecoverableDraft(null);
+                }}
+                className="rounded-[8px] border border-amber-300 bg-white hover:bg-amber-100 px-3 py-1.5 text-xs font-semibold text-amber-900 cursor-pointer"
+              >
+                Discard
+              </button>
+            </div>
+          </div>
+        )}
+
+        {statusMsg && (
+          <div
+            className={`rounded-[12px] border px-4 py-3 text-sm flex flex-wrap items-center justify-between gap-3 ${
+              statusMsg.type === "ok"
+                ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                : "border-rose-200 bg-rose-50 text-rose-800"
+            }`}
+          >
+            <span className="font-medium">{statusMsg.text}</span>
+            <div className="flex items-center gap-2">
+              {hasConflict && (
+                <button
+                  type="button"
+                  onClick={() => window.location.reload()}
+                  className="rounded-[8px] bg-rose-700 hover:bg-rose-800 px-3 py-1.5 text-xs font-semibold text-white cursor-pointer"
+                >
+                  Reload Latest Version
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setStatusMsg(null)}
+                className="text-slate-500 hover:text-slate-900 cursor-pointer"
+                aria-label="Dismiss message"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Floating toast so save confirmations/errors remain visible even when scrolled down */}
       {statusMsg && (
         <div
-          className={`rounded-[12px] border px-4 py-3 text-sm flex items-center justify-between gap-3 ${
+          role="status"
+          aria-live="polite"
+          className={`fixed bottom-5 right-5 z-50 max-w-md rounded-[12px] border px-4 py-3 text-sm shadow-lg flex items-start gap-3 ${
             statusMsg.type === "ok"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-              : "border-rose-200 bg-rose-50 text-rose-800"
+              ? "border-emerald-300 bg-emerald-50 text-emerald-900"
+              : "border-rose-300 bg-rose-50 text-rose-900"
           }`}
         >
-          <span>{statusMsg.text}</span>
+          <span className="flex-1 font-medium leading-snug">{statusMsg.text}</span>
           <button
             type="button"
             onClick={() => setStatusMsg(null)}
-            className="text-slate-500 hover:text-slate-900 cursor-pointer"
-            aria-label="Dismiss message"
+            className="text-slate-500 hover:text-slate-900 cursor-pointer shrink-0 mt-0.5"
+            aria-label="Dismiss notification"
           >
             <X className="h-4 w-4" />
           </button>
@@ -1909,7 +2141,7 @@ export default function AdminTripEditorClient({
 
       {/* Sticky 8-Tab Bar */}
       <div className="sticky top-0 z-30 -mx-1 bg-[#f8fafc]/95 backdrop-blur-md py-2.5 px-1 border-b border-slate-200">
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+        <div className="flex flex-wrap items-center gap-1.5">
           {tabs.map((t) => {
             const Icon = t.icon;
             const active = activeTab === t.key;
@@ -1918,7 +2150,7 @@ export default function AdminTripEditorClient({
                 key={t.key}
                 type="button"
                 onClick={() => setActiveTab(t.key)}
-                className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-medium whitespace-nowrap cursor-pointer transition-colors ${
+                className={`inline-flex items-center gap-2 rounded-[4px] px-3 py-1.5 text-xs sm:text-[13px] font-medium whitespace-nowrap cursor-pointer transition-colors ${
                   active
                     ? "bg-[#3f6e15] text-white font-semibold shadow-xs"
                     : "border border-slate-200 bg-white text-[#57534d] hover:border-[#3f6e15] hover:text-[#3f6e15]"
@@ -1928,7 +2160,7 @@ export default function AdminTripEditorClient({
                 <span>{t.label}</span>
                 {t.badge !== undefined && (
                   <span
-                    className={`rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums ${
+                    className={`rounded-[3px] px-1.5 py-0.5 text-[11px] font-semibold tabular-nums ${
                       active
                         ? "bg-white/20 text-white"
                         : "bg-slate-100 text-slate-600"
@@ -3054,14 +3286,24 @@ export default function AdminTripEditorClient({
                         {form.itinerary.length > 1 && (
                           <button
                             type="button"
-                            onClick={() =>
+                            onClick={() => {
+                              const stageName = `${day.dayLabel || `Day ${idx + 1}`}${
+                                day.title ? `: ${day.title}` : ""
+                              }`;
+                              if (
+                                !window.confirm(
+                                  `Delete "${stageName}" from the itinerary?`
+                                )
+                              ) {
+                                return;
+                              }
                               setForm((prev) => ({
                                 ...prev,
                                 itinerary: prev.itinerary.filter(
                                   (_, dIdx) => dIdx !== idx
                                 ),
-                              }))
-                            }
+                              }));
+                            }}
                             title="Delete stage"
                             className="rounded p-1.5 text-rose-500 hover:bg-rose-50 cursor-pointer"
                           >
