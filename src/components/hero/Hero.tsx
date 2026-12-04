@@ -36,16 +36,71 @@ const HERO_SLIDES: HeroSlide[] = [
   },
 ];
 
+// Desktop videos play in order and crossfade into each other, then loop back to the first
+const DESKTOP_VIDEOS = [
+  "/videos/hero-ama-dablam.mp4",
+  "/videos/hero_video.mp4",
+];
+// Seconds before the end of a video when the next one starts fading in
+const CROSSFADE_LEAD = 1;
+
+// Small label above the headline (replace with whatever you like)
+const EYEBROW_TEXT = "Kathmandu · Trekking & Expeditions";
+
+// Scoped CSS for the desktop intro sequence (word mask reveal + staggered fades)
+const HERO_DESKTOP_CSS = `
+.hero-d-mask{display:inline-block;overflow:hidden;vertical-align:top;padding:.08em 0 .1em;margin:-.08em 0 -.1em}
+.hero-d-word{display:inline-block;will-change:transform;animation:heroDWordUp 1100ms cubic-bezier(.16,1,.3,1) both}
+.hero-d-fade{animation:heroDFadeUp 900ms cubic-bezier(.16,1,.3,1) both}
+.hero-d-eyebrow{animation:heroDEyebrow 800ms cubic-bezier(.16,1,.3,1) both}
+.hero-d-rule{transform-origin:left center;animation:heroDRule 900ms cubic-bezier(.16,1,.3,1) both}
+@keyframes heroDWordUp{from{transform:translate3d(0,110%,0)}to{transform:translate3d(0,0,0)}}
+@keyframes heroDFadeUp{from{opacity:0;transform:translate3d(0,18px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes heroDEyebrow{from{opacity:0;transform:translate3d(-10px,0,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@keyframes heroDRule{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.hero-d-word,.hero-d-fade,.hero-d-eyebrow,.hero-d-rule{animation:none!important}}
+`;
+
+// Reveals a headline line word by word, each word sliding up from behind a mask
+function RevealLine({
+  text,
+  className,
+  startDelay,
+}: {
+  text: string;
+  className: string;
+  startDelay: number;
+}) {
+  return (
+    <span className={`block whitespace-nowrap ${className}`}>
+      {text.split(" ").map((word, i, arr) => (
+        <span key={`${word}-${i}`}>
+          <span className="hero-d-mask">
+            <span
+              className="hero-d-word"
+              style={{ animationDelay: `${startDelay + i * 90}ms` }}
+            >
+              {word}
+            </span>
+          </span>
+          {i < arr.length - 1 ? " " : null}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 export function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
+  const transitioningRef = useRef(false);
   const audioRef = useRef<HTMLAudioElement>(null);
   const fadeRafRef = useRef<number>(0);
   const headlineRef = useRef<HTMLDivElement>(null);
   const peakRef = useRef<HTMLDivElement>(null);
   const ctaRef = useRef<HTMLDivElement>(null);
   const [isDesktop, setIsDesktop] = useState(false);
-  const [videoEnding, setVideoEnding] = useState(false);
+  const [activeVideo, setActiveVideo] = useState(0);
   const [soundOn, setSoundOn] = useState(false);
   const [extraSlidesReady, setExtraSlidesReady] = useState(false);
   const [heroInView, setHeroInView] = useState(true);
@@ -116,6 +171,23 @@ export function Hero() {
     }
   }, [heroInView, soundOn, isDesktop, fadeAudioTo]);
 
+  // Fade out and pause ambient sound when the browser tab is hidden
+  useEffect(() => {
+    if (!soundOn || !isDesktop) return;
+    const onVisibility = () => {
+      const audio = audioRef.current;
+      if (!audio) return;
+      if (document.hidden) {
+        fadeAudioTo(0, true);
+      } else if (heroInView) {
+        audio.play().catch(() => {});
+        fadeAudioTo(0.35);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, [soundOn, isDesktop, heroInView, fadeAudioTo]);
+
   useEffect(() => {
     const audio = audioRef.current;
     return () => {
@@ -163,14 +235,47 @@ export function Hero() {
 
   // Pause/resume desktop hero video cleanly based on viewport visibility & reduced motion
   useEffect(() => {
-    if (!isDesktop || !videoRef.current) return;
-    const video = videoRef.current;
+    if (!isDesktop) return;
+    const video = videoRefs.current[activeVideo];
+    if (!video) return;
     if (!heroInView || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       video.pause();
     } else {
       video.play().catch(() => {});
     }
-  }, [heroInView, isDesktop]);
+  }, [heroInView, isDesktop, activeVideo]);
+
+  // After the crossfade finishes, stop the outgoing video and rewind it for its next turn
+  useEffect(() => {
+    if (!isDesktop) return;
+    const timer = window.setTimeout(() => {
+      videoRefs.current.forEach((v, i) => {
+        if (v && i !== activeVideo) {
+          v.pause();
+          v.currentTime = 0;
+        }
+      });
+      transitioningRef.current = false;
+    }, 1100);
+    return () => window.clearTimeout(timer);
+  }, [activeVideo, isDesktop]);
+
+  // Start the next video slightly before the current one ends so the cut feels like a transition
+  const handleVideoTimeUpdate = (index: number) => {
+    if (index !== activeVideo || transitioningRef.current) return;
+    const current = videoRefs.current[index];
+    if (!current || !(current.duration > 0)) return;
+    if (current.duration - current.currentTime > CROSSFADE_LEAD) return;
+
+    const nextIndex = (index + 1) % DESKTOP_VIDEOS.length;
+    const next = videoRefs.current[nextIndex];
+    if (!next) return;
+
+    transitioningRef.current = true;
+    next.currentTime = 0;
+    next.play().catch(() => {});
+    setActiveVideo(nextIndex);
+  };
 
   // Auto-crossfade mobile slides every 5 seconds while hero is in view
   useEffect(() => {
@@ -344,6 +449,8 @@ export function Hero() {
         id="top"
         className="sticky top-0 h-svh lg:h-screen w-full overflow-hidden [contain:layout_paint]"
       >
+        <style>{HERO_DESKTOP_CSS}</style>
+
         {/* DESKTOP ONLY (>= 1024px) — Full-Bleed Ama Dablam Timelapse Video */}
         <div className="pointer-events-none absolute inset-0 z-0 hidden lg:block bg-[#0a121c]">
           <picture className="absolute inset-0 block h-full w-full">
@@ -356,32 +463,30 @@ export function Hero() {
               className="h-full w-full object-cover object-center"
             />
           </picture>
-          {isDesktop && (
-            <video
-              ref={videoRef}
-              src="/videos/hero-ama-dablam.mp4"
-              poster="/images/hero-slide-2-bg.jpg"
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="auto"
-              onTimeUpdate={(e) => {
-                const v = e.currentTarget;
-                if (v.duration > 0) {
-                  const nearEnd = v.duration - v.currentTime <= 0.75;
-                  setVideoEnding((prev) => (prev === nearEnd ? prev : nearEnd));
-                }
-              }}
-              className={`relative z-[1] h-full w-full object-cover object-center transition-opacity duration-700 ${
-                videoEnding ? "opacity-25" : "opacity-100"
-              }`}
-            />
-          )}
+          {isDesktop &&
+            DESKTOP_VIDEOS.map((src, idx) => (
+              <video
+                key={src}
+                ref={(el) => {
+                  videoRefs.current[idx] = el;
+                }}
+                src={src}
+                poster="/images/hero-slide-2-bg.jpg"
+                autoPlay={idx === 0}
+                muted
+                playsInline
+                preload="auto"
+                onTimeUpdate={() => handleVideoTimeUpdate(idx)}
+                aria-hidden={idx !== activeVideo}
+                className={`absolute inset-0 z-[1] h-full w-full object-cover object-center transition-opacity duration-[1000ms] ease-in-out ${
+                  idx === activeVideo ? "opacity-100" : "opacity-0"
+                }`}
+              />
+            ))}
           {isDesktop && (
             <audio
               ref={audioRef}
-              src="/audio/himalayan-ambient.wav"
+              src="/audio/himalayan_sound.mp3"
               loop
               preload="none"
             />
@@ -596,44 +701,54 @@ export function Hero() {
           </div>
         </div>
 
-        {/* DESKTOP ONLY (>= 1024px) — Bottom-Left Editorial Layout + Hero-Only Sound Pill */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[28] hidden lg:flex items-end justify-between gap-10 px-10 xl:px-16 pb-12 xl:pb-14">
-          <div className="max-w-[680px]">
-            <div className="mb-3.5 flex items-center gap-3">
-              <span className="animate-hero-line h-px w-10 origin-left bg-[#a3cf75]/85" />
-              <span className="animate-hero-eyebrow text-[11px] font-medium uppercase tracking-[0.24em] text-[#a3cf75] [text-shadow:0_2px_12px_rgba(7,15,24,0.85)]">
-                Kathmandu · Sherpa-Led Expeditions
+        {/* DESKTOP ONLY (>= 1024px) — Bottom-Left Editorial Layout + Hero-Only Sound Button */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[28] hidden lg:flex items-end justify-between gap-10 px-10 xl:px-16 pb-14 xl:pb-16">
+          <div className="max-w-[900px]">
+            <div className="mb-4 flex items-center gap-3">
+              <span
+                className="hero-d-rule h-px w-10 bg-[#a3cf75]/85"
+                style={{ animationDelay: "100ms" }}
+              />
+              <span
+                className="hero-d-eyebrow text-[11px] font-medium uppercase tracking-[0.24em] text-[#a3cf75] [text-shadow:0_2px_12px_rgba(7,15,24,0.85)]"
+                style={{ animationDelay: "250ms" }}
+              >
+                {EYEBROW_TEXT}
               </span>
             </div>
 
-            <h1 className="font-serif font-bold uppercase tracking-[0.03em] leading-[0.96] select-none">
-              <span className="block overflow-hidden pb-1">
-                <span className="animate-hero-mask-1 block text-white text-[clamp(3.1rem,5.4vw,5.2rem)] [text-shadow:0_8px_32px_rgba(7,15,24,0.65)]">
-                  Walk Above
-                </span>
-              </span>
-              <span className="block overflow-hidden pb-1">
-                <span className="animate-hero-mask-2 block text-[#9ad65c] text-[clamp(2.5rem,4.5vw,4.35rem)] [text-shadow:0_8px_32px_rgba(7,15,24,0.82)]">
-                  The Himalayan Clouds
-                </span>
-              </span>
+            {/* drop-shadow lives on the h1 so the word masks don't clip it */}
+            <h1 className="font-serif font-bold uppercase tracking-[0.03em] leading-[1.02] select-none text-[clamp(2.6rem,4.4vw,4.25rem)] [filter:drop-shadow(0_8px_24px_rgba(7,15,24,0.7))]">
+              <RevealLine text="Walk Above" className="text-white" startDelay={350} />
+              <RevealLine
+                text="The Himalayan Clouds"
+                className="text-[#9ad65c]"
+                startDelay={650}
+              />
             </h1>
 
-            <p className="animate-hero-subtitle mt-4 max-w-[520px] text-[15px] leading-relaxed text-white/85 [text-shadow:0_2px_12px_rgba(7,15,24,0.8)]">
+            <p
+              className="hero-d-fade mt-5 max-w-[480px] text-[15px] leading-relaxed text-white/85 [text-shadow:0_2px_12px_rgba(7,15,24,0.8)]"
+              style={{ animationDelay: "1250ms" }}
+            >
               Small-group Nepal treks &amp; high-altitude expeditions led by our
               local Kathmandu team.
             </p>
 
-            <div className="pointer-events-auto animate-hero-cta mt-7 flex items-center gap-3.5">
+            {/* Both CTAs: same height, same fixed width, same radius, same gap */}
+            <div
+              className="hero-d-fade pointer-events-auto mt-8 flex items-center gap-3.5"
+              style={{ animationDelay: "1400ms" }}
+            >
               <Link
                 href="/contact"
-                className="inline-flex h-12 items-center justify-center rounded-[8px] bg-[#3f6e15] hover:bg-[#315710] active:scale-[0.99] px-7 text-[14px] font-medium text-white shadow-[0_8px_24px_rgba(7,21,38,0.45)] transition-[background-color,transform] duration-150 cursor-pointer ring-1 ring-white/20 whitespace-nowrap"
+                className="inline-flex h-12 w-[180px] items-center justify-center gap-2 rounded-[8px] bg-[#3f6e15] hover:bg-[#315710] active:scale-[0.99] text-[14px] font-medium text-white shadow-[0_8px_24px_rgba(7,21,38,0.45)] transition-[background-color,transform] duration-150 cursor-pointer ring-1 ring-white/20 whitespace-nowrap"
               >
                 <span>Plan a trek</span>
               </Link>
               <Link
                 href="/destinations/country/nepal"
-                className="group inline-flex h-12 items-center justify-center gap-2 rounded-[8px] border border-white/50 bg-[#0b1720]/45 backdrop-blur-xs hover:bg-white/[0.16] hover:border-white/80 px-6 text-[14px] font-medium text-white shadow-[0_8px_24px_rgba(7,21,38,0.35)] transition-[background-color,border-color] duration-150 cursor-pointer whitespace-nowrap"
+                className="group inline-flex h-12 w-[180px] items-center justify-center gap-2 rounded-[8px] border border-white/50 bg-[#0b1720]/45 backdrop-blur-xs hover:bg-white/[0.16] hover:border-white/80 text-[14px] font-medium text-white shadow-[0_8px_24px_rgba(7,21,38,0.35)] transition-[background-color,border-color] duration-150 cursor-pointer whitespace-nowrap"
               >
                 <span>Explore treks</span>
                 <ArrowRight className="h-4 w-4 stroke-[1.7] opacity-90 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" />
@@ -641,42 +756,41 @@ export function Hero() {
             </div>
           </div>
 
-          <div className="flex flex-col items-end gap-3.5 shrink-0">
-            <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-white/75 [text-shadow:0_2px_10px_rgba(7,15,24,0.85)]">
-              Ama Dablam · 6,812 m · Khumbu
-            </span>
+          {/* Sound button: same height + radius as the CTAs, sits on the same row */}
+          <button
+            type="button"
+            onClick={toggleSound}
+            style={{ animationDelay: "1550ms" }}
+            aria-pressed={soundOn}
+            aria-label={
+              soundOn ? "Mute Himalayan ambient sound" : "Play Himalayan ambient sound"
+            }
+            className="hero-d-fade pointer-events-auto inline-flex h-12 min-w-[220px] shrink-0 items-center justify-center gap-2.5 rounded-[8px] border border-white/40 bg-[#0b1720]/45 backdrop-blur-xs hover:bg-white/[0.16] hover:border-white/80 px-5 text-[13px] font-medium text-white shadow-[0_8px_24px_rgba(7,21,38,0.35)] transition-[background-color,border-color] duration-150 cursor-pointer whitespace-nowrap"
+          >
+            {soundOn ? (
+              <>
+                <span className="flex items-end gap-[2.5px] h-3" aria-hidden="true">
+                  <span className="w-[2px] h-full rounded-full bg-[#9ad65c] animate-hero-eq-1" />
+                  <span className="w-[2px] h-full rounded-full bg-[#9ad65c] animate-hero-eq-2" />
+                  <span className="w-[2px] h-full rounded-full bg-[#9ad65c] animate-hero-eq-3" />
+                </span>
+                <span>Himalayan Sound</span>
+                <Volume2 className="h-3.5 w-3.5 text-[#9ad65c]" />
+              </>
+            ) : (
+              <>
+                <VolumeX className="h-3.5 w-3.5 text-white/75" />
+                <span>Enable Himalayan Sound</span>
+              </>
+            )}
+          </button>
+        </div>
 
-            <button
-              type="button"
-              onClick={toggleSound}
-              aria-pressed={soundOn}
-              aria-label={
-                soundOn ? "Mute Himalayan ambient sound" : "Play Himalayan ambient sound"
-              }
-              className="pointer-events-auto inline-flex items-center gap-2.5 rounded-full border border-white/30 bg-[#071018]/55 hover:bg-[#071018]/75 backdrop-blur-xs px-4 py-2 text-xs font-medium text-white shadow-[0_6px_20px_rgba(0,0,0,0.35)] transition-colors cursor-pointer"
-            >
-              {soundOn ? (
-                <>
-                  <span className="flex items-end gap-[2.5px] h-3" aria-hidden="true">
-                    <span className="w-[2px] h-full rounded-full bg-[#9ad65c] animate-hero-eq-1" />
-                    <span className="w-[2px] h-full rounded-full bg-[#9ad65c] animate-hero-eq-2" />
-                    <span className="w-[2px] h-full rounded-full bg-[#9ad65c] animate-hero-eq-3" />
-                  </span>
-                  <span>Himalayan Sound</span>
-                  <Volume2 className="h-3.5 w-3.5 text-[#9ad65c]" />
-                </>
-              ) : (
-                <>
-                  <VolumeX className="h-3.5 w-3.5 text-white/75" />
-                  <span>Enable Himalayan Sound</span>
-                </>
-              )}
-            </button>
-
-            <div className="mt-1 flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.26em] text-white/65 [text-shadow:0_2px_8px_rgba(0,0,0,0.75)]">
-              <span>Scroll to explore</span>
-              <ChevronDown className="h-3.5 w-3.5 animate-bounce" />
-            </div>
+        {/* DESKTOP ONLY — Scroll cue, bottom center */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-4 z-[28] hidden lg:flex justify-center">
+          <div className="flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.26em] text-white/65 [text-shadow:0_2px_8px_rgba(0,0,0,0.75)]">
+            <span>Scroll to explore</span>
+            <ChevronDown className="h-3.5 w-3.5 animate-bounce" />
           </div>
         </div>
       </div>
