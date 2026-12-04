@@ -10,7 +10,15 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { ArrowLeft, ArrowRight, Heart, Star } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Clock,
+  Heart,
+  Star,
+  TrendingUp,
+  Users,
+} from "lucide-react";
 import { formatPriceUsd } from "@/lib/booking";
 import type { TripCategoryDTO, TripDTO } from "@/lib/types";
 import {
@@ -59,16 +67,6 @@ function toggleSavedTripSlug(slug: string) {
   } catch {
     // Ignore storage failures in restricted browsing modes
   }
-}
-
-function formatRouteSignature(start: string, end: string): string {
-  const s = start.trim();
-  const e = end.trim();
-  if (!s && !e) return "Nepal Himalaya";
-  if (!e || s.toLowerCase() === e.toLowerCase()) {
-    return `Round trip · ${s || e}`;
-  }
-  return `${s} → ${e}`;
 }
 
 interface FocusedCategoryTab {
@@ -375,14 +373,13 @@ export default function CategoryTripsShowcase({
                     ).toFixed(1)
                   : null;
               const tripHref = `/destinations/${trip.slug}`;
-              const routeSummary = formatRouteSignature(trip.start, trip.end);
 
               return (
                 <article
                   key={trip.id}
-                  className="group w-[84vw] max-w-[340px] sm:max-w-none sm:w-[calc((100%-24px)/2)] lg:w-[calc((100%-48px)/3)] xl:w-[calc((100%-72px)/4)] shrink-0 snap-center sm:snap-start rounded-[14px] border border-[#e7e3dc] bg-white overflow-hidden transition-[border-color,box-shadow] duration-200 hover:border-[#cfc9be] hover:shadow-[0_10px_28px_-12px_rgba(31,27,22,0.12)] flex flex-col"
+                  className="group w-[84vw] max-w-[340px] sm:max-w-none sm:w-[calc((100%-24px)/2)] lg:w-[calc((100%-48px)/3)] xl:w-[calc((100%-72px)/4)] shrink-0 snap-center sm:snap-start rounded-[12px] border border-[#e7e3dc] bg-white overflow-hidden transition-[border-color,box-shadow] duration-200 hover:border-[#cfc9be] hover:shadow-[0_12px_32px_-12px_rgba(31,27,22,0.14)] flex flex-col"
                 >
-                  {/* Unobstructed Route Photograph */}
+                  {/* Clean Route Photograph */}
                   <div className="relative aspect-[16/11] w-full overflow-hidden bg-[#f5f3ef]">
                     <Link
                       href={tripHref}
@@ -398,6 +395,25 @@ export default function CategoryTripsShowcase({
                         className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                       />
                     </Link>
+
+                    {/* Subtle Price Pill + Optional Rating */}
+                    <div className="pointer-events-none absolute inset-x-3 bottom-3 flex items-center justify-between gap-2">
+                      <span className="rounded-[6px] bg-[#071018]/78 backdrop-blur-xs px-2.5 py-1 text-[12px] font-semibold text-white tabular-nums shadow-xs">
+                        From {formatPriceUsd(trip.price, trip.priceUsd)}
+                      </span>
+                      {avgRating && (
+                        <span className="inline-flex items-center gap-1 rounded-[6px] bg-white/95 px-2 py-0.5 text-[11px] font-bold text-[#111827] tabular-nums shadow-xs">
+                          <Star
+                            className="w-3 h-3 fill-amber-400 text-amber-400"
+                            aria-hidden="true"
+                          />
+                          <span>{avgRating}</span>
+                          <span className="font-medium text-[#57534d]">
+                            ({reviewCount})
+                          </span>
+                        </span>
+                      )}
+                    </div>
 
                     <button
                       type="button"
@@ -420,52 +436,66 @@ export default function CategoryTripsShowcase({
                     </button>
                   </div>
 
-                  {/* Card Details */}
-                  <div className="p-4 flex-1 flex flex-col justify-between gap-4">
+                  {/* Premium Architectural Card Body */}
+                  <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-4">
                     <div>
-                      <div className="flex items-center justify-between gap-2 text-xs font-medium text-[#374151] tabular-nums">
-                        <span className="truncate">
-                          {trip.days} {trip.days === 1 ? "day" : "days"}
-                          {trip.maxAltitude > 0
-                            ? ` · ${trip.maxAltitude.toLocaleString()} m`
-                            : ""}
-                          {trip.difficulty ? ` · ${trip.difficulty}` : ""}
-                        </span>
-
-                        {avgRating && (
-                          <span className="inline-flex items-center gap-1 shrink-0 text-[#111827] font-bold">
-                            <Star
-                              className="w-3.5 h-3.5 fill-amber-400 text-amber-400"
-                              aria-hidden="true"
-                            />
-                            <span>{avgRating}</span>
-                            <span className="font-medium text-[#374151]">
-                              ({reviewCount})
-                            </span>
-                          </span>
-                        )}
-                      </div>
-
                       <Link
                         href={tripHref}
-                        className="mt-2 block font-sans text-[16.5px] sm:text-[17px] font-bold text-[#111827] leading-snug line-clamp-2 group-hover:text-[#3f6e15] transition-colors duration-200"
+                        className="block font-heading text-[18px] font-bold uppercase tracking-[0.02em] text-[#111827] leading-snug line-clamp-2 group-hover:text-[#3f6e15] transition-colors duration-200"
                       >
                         {trip.name}
                       </Link>
+
+                      {/* 3-Column Spec Strip (Elevation · Duration · Group Size) */}
+                      <div className="mt-3.5 pt-3 border-t border-[#f0ede7] grid grid-cols-3 gap-2 text-center">
+                        <div>
+                          <div className="flex items-center justify-center gap-1 text-[11px] font-medium text-[#57534d]">
+                            <TrendingUp className="w-3.5 h-3.5 text-[#3f6e15] shrink-0" />
+                            <span>Elevation</span>
+                          </div>
+                          <p className="mt-1 text-[13px] font-semibold text-[#111827] tabular-nums">
+                            {trip.maxAltitude > 0
+                              ? `${trip.maxAltitude.toLocaleString()}m`
+                              : "—"}
+                          </p>
+                        </div>
+
+                        <div className="border-x border-[#f0ede7] px-1">
+                          <div className="flex items-center justify-center gap-1 text-[11px] font-medium text-[#57534d]">
+                            <Clock className="w-3.5 h-3.5 text-[#3f6e15] shrink-0" />
+                            <span>Duration</span>
+                          </div>
+                          <p className="mt-1 text-[13px] font-semibold text-[#111827] tabular-nums">
+                            {trip.days} {trip.days === 1 ? "Day" : "Days"}
+                          </p>
+                        </div>
+
+                        <div>
+                          <div className="flex items-center justify-center gap-1 text-[11px] font-medium text-[#57534d]">
+                            <Users className="w-3.5 h-3.5 text-[#3f6e15] shrink-0" />
+                            <span>Group</span>
+                          </div>
+                          <p className="mt-1 text-[13px] font-semibold text-[#111827] tabular-nums">
+                            1–{trip.groupMax || 10}
+                          </p>
+                        </div>
+                      </div>
                     </div>
 
-                    <div className="pt-3 border-t border-[#f0ede7] flex items-baseline justify-between gap-3">
-                      <span className="text-xs font-medium text-[#374151] truncate">
-                        {routeSummary}
-                      </span>
-                      <span className="shrink-0 tabular-nums text-right">
-                        <span className="text-[11px] font-medium text-[#4b5563]">
-                          From{" "}
-                        </span>
-                        <span className="text-[16px] font-bold text-[#111827]">
-                          {formatPriceUsd(trip.price, trip.priceUsd)}
-                        </span>
-                      </span>
+                    {/* Dual Action Row */}
+                    <div className="grid grid-cols-2 gap-2.5 pt-1">
+                      <Link
+                        href={tripHref}
+                        className="inline-flex h-9 items-center justify-center rounded-full border border-[#3f6e15] bg-white px-3 text-[12.5px] font-semibold text-[#3f6e15] hover:bg-[#f4f8ee] transition-colors whitespace-nowrap"
+                      >
+                        View Details
+                      </Link>
+                      <Link
+                        href={`${tripHref}#booking`}
+                        className="inline-flex h-9 items-center justify-center rounded-full bg-[#3f6e15] hover:bg-[#315710] px-3 text-[12.5px] font-semibold text-white shadow-xs transition-colors whitespace-nowrap"
+                      >
+                        Book Now
+                      </Link>
                     </div>
                   </div>
                 </article>

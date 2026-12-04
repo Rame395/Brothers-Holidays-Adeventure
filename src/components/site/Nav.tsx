@@ -7,6 +7,7 @@ import {
   ChevronRight,
   Menu,
   Phone,
+  Search,
   User,
   X,
 } from "lucide-react";
@@ -14,6 +15,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { SearchModal } from "@/components/site/SearchModal";
 import { CATEGORIES, REGIONS } from "@/data/trips";
 import { useCompareTripSlugs } from "@/lib/trip-client-store";
 import type {
@@ -181,6 +183,7 @@ export function Nav({
   }, [tripsSource]);
 
   const [open, setOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [activeMenu, setActiveMenu] = useState<ActiveDesktopMenu>(null);
   const [selectedTrekRegion, setSelectedTrekRegion] =
     useState<string>("popular");
@@ -341,7 +344,19 @@ export function Nav({
       if (e.key === "Escape") {
         setActiveMenu(null);
         setOpen(false);
+        setSearchOpen(false);
+      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setActiveMenu(null);
+        setOpen(false);
+        setSearchOpen((prev) => !prev);
       }
+    };
+
+    const onOpenSearch = () => {
+      setActiveMenu(null);
+      setOpen(false);
+      setSearchOpen(true);
     };
 
     lastScrollYRef.current = window.scrollY;
@@ -361,12 +376,14 @@ export function Nav({
     window.addEventListener("resize", onResize, { passive: true });
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("bha-reveal-main-nav", onRevealMainNav);
+    window.addEventListener("bha-open-search", onOpenSearch);
     return () => {
       ro?.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("bha-reveal-main-nav", onRevealMainNav);
+      window.removeEventListener("bha-open-search", onOpenSearch);
       if (raf) window.cancelAnimationFrame(raf);
     };
   }, [isTripDetailPage, pathname]);
@@ -707,8 +724,35 @@ export function Nav({
             </Link>
           </div>
 
-          {/* Right Desktop Actions: Quiet Sign In Link + Single Grounded CTA */}
+          {/* Right Desktop Actions: Search Trigger + Quiet Sign In Link + Single Grounded CTA */}
           <div className="hidden lg:flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                closeAllMenus();
+                setSearchOpen(true);
+              }}
+              onMouseEnter={scheduleCloseMenu}
+              aria-label="Search treks, regions, or days (Ctrl+K)"
+              className={`inline-flex items-center gap-2 rounded-[8px] border px-3 py-1.5 text-[13px] font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                isSolid
+                  ? "border-[#e7e3dc] bg-[#faf9f6] text-[#374151] hover:border-[#3f6e15]/45 hover:text-[#111827]"
+                  : "border-white/25 bg-black/25 text-white/90 hover:bg-black/40 hover:text-white"
+              }`}
+            >
+              <Search className="h-3.5 w-3.5 opacity-85 shrink-0" />
+              <span>Search</span>
+              <kbd
+                className={`hidden xl:inline-block rounded px-1.5 py-0.5 font-mono text-[10px] ${
+                  isSolid
+                    ? "bg-white text-[#78716c] border border-[#e7e3dc]"
+                    : "bg-white/10 text-white/75"
+                }`}
+              >
+                ⌘K
+              </kbd>
+            </button>
+
             <Link
               href={customerName ? "/account" : "/login"}
               onClick={closeAllMenus}
@@ -741,6 +785,22 @@ export function Nav({
 
           {/* Mobile Actions */}
           <div className="flex lg:hidden items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                closeAllMenus();
+                setSearchOpen(true);
+              }}
+              aria-label="Search treks and regions"
+              className={`w-9 h-9 rounded-[8px] border flex items-center justify-center transition-colors cursor-pointer ${
+                isSolid
+                  ? "bg-white border-[#e7e3dc] text-[#111827] hover:border-[#3f6e15]/50 hover:text-[#3f6e15]"
+                  : "bg-black/35 border-white/25 text-white hover:bg-black/55"
+              }`}
+            >
+              <Search className="h-4 w-4 stroke-[1.7]" />
+            </button>
+
             <Link
               href="/compare"
               onClick={closeAllMenus}
@@ -1479,6 +1539,15 @@ export function Nav({
           </div>
         )}
       </div>
+
+      {searchOpen && (
+        <SearchModal
+          onClose={() => setSearchOpen(false)}
+          trips={tripsSource}
+          regions={regions}
+          categories={categories}
+        />
+      )}
     </header>
   );
 }

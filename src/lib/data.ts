@@ -429,6 +429,7 @@ export async function getNavTrips(): Promise<NavTripDTO[]> {
       days: true,
       maxAltitude: true,
       price: true,
+      priceUsd: true,
     },
   });
 }

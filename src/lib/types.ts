@@ -211,6 +211,7 @@ export interface NavTripDTO {
   days: number;
   maxAltitude: number;
   price: number;
+  priceUsd?: number | null;
 }
 
 export interface ComparableTripDTO {
