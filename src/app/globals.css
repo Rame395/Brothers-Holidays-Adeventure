@@ -260,6 +260,12 @@
   .animate-hero-explore,
   .animate-hero-brand,
   .animate-hero-cta,
+  .animate-hero-mask-1,
+  .animate-hero-mask-2,
+  .animate-hero-subtitle,
+  .animate-hero-eq-1,
+  .animate-hero-eq-2,
+  .animate-hero-eq-3,
   .animate-hero-cloud-back,
   .animate-hero-cloud-front,
   .animate-ken-burns,
@@ -368,6 +374,53 @@
 
 .animate-hero-cta {
   animation: heroCtaRise 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.52s both;
+}
+
+@keyframes heroMaskRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 108%, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes heroEqBar {
+  0%, 100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.animate-hero-mask-1 {
+  animation: heroMaskRise 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+}
+
+.animate-hero-mask-2 {
+  animation: heroMaskRise 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.28s both;
+}
+
+.animate-hero-subtitle {
+  animation: heroCtaRise 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.44s both;
+}
+
+.animate-hero-eq-1 {
+  transform-origin: bottom;
+  animation: heroEqBar 0.85s ease-in-out infinite;
+}
+
+.animate-hero-eq-2 {
+  transform-origin: bottom;
+  animation: heroEqBar 0.65s ease-in-out 0.15s infinite;
+}
+
+.animate-hero-eq-3 {
+  transform-origin: bottom;
+  animation: heroEqBar 0.95s ease-in-out 0.3s infinite;
 }
 
 @keyframes heroCloudDriftLeft {

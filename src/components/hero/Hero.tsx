@@ -1,8 +1,8 @@
 "use client";
 
-import { ArrowRight, ChevronDown } from "lucide-react";
+import { ArrowRight, ChevronDown, Volume2, VolumeX } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 interface HeroSlide {
   bg: string;
@@ -38,9 +38,15 @@ const HERO_SLIDES: HeroSlide[] = [
 
 export function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const fadeRafRef = useRef<number>(0);
   const headlineRef = useRef<HTMLDivElement>(null);
   const peakRef = useRef<HTMLDivElement>(null);
   const ctaRef = useRef<HTMLDivElement>(null);
+  const [isDesktop, setIsDesktop] = useState(false);
+  const [videoEnding, setVideoEnding] = useState(false);
+  const [soundOn, setSoundOn] = useState(false);
   const [extraSlidesReady, setExtraSlidesReady] = useState(false);
   const [heroInView, setHeroInView] = useState(true);
   const [{ activeSlide, prevSlide }, setSlideState] = useState<{
@@ -48,15 +54,100 @@ export function Hero() {
     prevSlide: number | null;
   }>({ activeSlide: 0, prevSlide: null });
 
-  // Defer Slides 2 & 3 hydration/decoding until 1.2s after first paint for faster LCP
+  const fadeAudioTo = useCallback((targetVol: number, pauseAfter = false) => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (fadeRafRef.current) {
+      window.cancelAnimationFrame(fadeRafRef.current);
+      fadeRafRef.current = 0;
+    }
+    const startVol = audio.volume;
+    const startTime = performance.now();
+    const duration = 450;
+
+    const step = (now: number) => {
+      const progress = Math.min(1, (now - startTime) / duration);
+      audio.volume = Math.max(
+        0,
+        Math.min(1, startVol + (targetVol - startVol) * progress)
+      );
+      if (progress < 1) {
+        fadeRafRef.current = window.requestAnimationFrame(step);
+      } else {
+        fadeRafRef.current = 0;
+        if (pauseAfter && targetVol === 0) {
+          audio.pause();
+        }
+      }
+    };
+
+    fadeRafRef.current = window.requestAnimationFrame(step);
+  }, []);
+
+  const toggleSound = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (!soundOn) {
+      audio.volume = 0;
+      audio
+        .play()
+        .then(() => {
+          setSoundOn(true);
+          fadeAudioTo(0.35);
+        })
+        .catch(() => {
+          setSoundOn(false);
+        });
+    } else {
+      setSoundOn(false);
+      fadeAudioTo(0, true);
+    }
+  };
+
+  // Fade out and pause ambient sound automatically when scrolling past the hero
   useEffect(() => {
+    if (!soundOn || !isDesktop || !audioRef.current) return;
+    const audio = audioRef.current;
+    if (!heroInView) {
+      fadeAudioTo(0, true);
+    } else {
+      audio.play().catch(() => {});
+      fadeAudioTo(0.35);
+    }
+  }, [heroInView, soundOn, isDesktop, fadeAudioTo]);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    return () => {
+      if (fadeRafRef.current) {
+        window.cancelAnimationFrame(fadeRafRef.current);
+      }
+      audio?.pause();
+    };
+  }, []);
+
+  // Track desktop (>= 1024px) so mobile devices download zero video bytes
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const sync = () => setIsDesktop(mq.matches);
+    const timer = window.setTimeout(sync, 0);
+    mq.addEventListener("change", sync);
+    return () => {
+      window.clearTimeout(timer);
+      mq.removeEventListener("change", sync);
+    };
+  }, []);
+
+  // Defer Slides 2 & 3 hydration/decoding on mobile until 1.2s after first paint
+  useEffect(() => {
+    if (isDesktop) return;
     const readyTimer = window.setTimeout(() => {
       setExtraSlidesReady(true);
     }, 1200);
     return () => window.clearTimeout(readyTimer);
-  }, []);
+  }, [isDesktop]);
 
-  // Pause hero timers & cloud animations whenever scrolled below the fold
+  // Pause hero timers, video, & cloud animations whenever scrolled below the fold
   useEffect(() => {
     const el = sectionRef.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
@@ -70,9 +161,20 @@ export function Hero() {
     return () => observer.disconnect();
   }, []);
 
-  // Auto-crossfade every 5 seconds while hero is in view and reduced-motion is off
+  // Pause/resume desktop hero video cleanly based on viewport visibility & reduced motion
   useEffect(() => {
-    if (!heroInView) return;
+    if (!isDesktop || !videoRef.current) return;
+    const video = videoRef.current;
+    if (!heroInView || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      video.pause();
+    } else {
+      video.play().catch(() => {});
+    }
+  }, [heroInView, isDesktop]);
+
+  // Auto-crossfade mobile slides every 5 seconds while hero is in view
+  useEffect(() => {
+    if (!heroInView || isDesktop) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setTimeout(() => {
       setExtraSlidesReady(true);
@@ -82,7 +184,7 @@ export function Hero() {
       }));
     }, 5000);
     return () => window.clearTimeout(timer);
-  }, [activeSlide, heroInView]);
+  }, [activeSlide, heroInView, isDesktop]);
 
   // Hide previous slide cleanly after the 1200ms crossfade settles to cut GPU overdraw
   useEffect(() => {
@@ -117,13 +219,30 @@ export function Hero() {
     const easeOut = (t: number) => 1 - (1 - t) * (1 - t);
 
     const renderProgress = (p: number) => {
+      const desktopViewport = window.innerWidth >= 1024;
+      if (desktopViewport) {
+        if (headlineRef.current) {
+          headlineRef.current.style.opacity = "1";
+          headlineRef.current.style.visibility = "visible";
+          headlineRef.current.style.transform = "translate3d(0px, 0px, 0)";
+        }
+        if (peakRef.current) {
+          peakRef.current.style.transform = "translate3d(0px, 0px, 0)";
+        }
+        if (ctaRef.current) {
+          ctaRef.current.style.opacity = "1";
+          ctaRef.current.style.visibility = "visible";
+          ctaRef.current.style.transform = "translate3d(0px, 0px, 0)";
+        }
+        return;
+      }
+
       const pe = easeOut(p);
-      const isDesktop = window.innerWidth >= 1024;
 
       if (!reducedMotion) {
-        // 1. Headline glides behind the summits smoothly and responds from the first scroll tick
+        // 1. Mobile headline glides behind the summits smoothly and responds from the first scroll tick
         if (headlineRef.current) {
-          const ty = pe * cachedViewportH * (isDesktop ? 0.38 : 0.40);
+          const ty = pe * cachedViewportH * 0.4;
           const opacity =
             p <= 0.48 ? 1 : clamp01(1 - (p - 0.48) / 0.44);
           const hidden = opacity <= 0.005;
@@ -219,14 +338,67 @@ export function Hero() {
       id="hero"
       aria-label="Explore Brothers Holidays Adventure — Himalayan Trekking in Nepal"
       ref={sectionRef}
-      className="relative z-0 h-[138svh] lg:h-[142vh] bg-[#0d1520] text-white"
+      className="relative z-0 h-[138svh] lg:h-screen bg-[#0d1520] text-white"
     >
       <div
         id="top"
-        className="sticky top-0 h-svh w-full overflow-hidden [contain:layout_paint]"
+        className="sticky top-0 h-svh lg:h-screen w-full overflow-hidden [contain:layout_paint]"
       >
-        {/* LAYER 1 — Responsive Art-Directed Dawn Backdrops (9:16 Mobile, 16:9 Desktop) */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[110svh] lg:h-[110vh]">
+        {/* DESKTOP ONLY (>= 1024px) — Full-Bleed Ama Dablam Timelapse Video */}
+        <div className="pointer-events-none absolute inset-0 z-0 hidden lg:block bg-[#0a121c]">
+          <picture className="absolute inset-0 block h-full w-full">
+            <img
+              src="/images/hero-slide-2-bg.jpg"
+              alt="Ama Dablam bathed in golden Himalayan sunset light and drifting valley clouds"
+              fetchPriority="high"
+              loading="eager"
+              decoding="sync"
+              className="h-full w-full object-cover object-center"
+            />
+          </picture>
+          {isDesktop && (
+            <video
+              ref={videoRef}
+              src="/videos/hero-ama-dablam.mp4"
+              poster="/images/hero-slide-2-bg.jpg"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+              onTimeUpdate={(e) => {
+                const v = e.currentTarget;
+                if (v.duration > 0) {
+                  const nearEnd = v.duration - v.currentTime <= 0.75;
+                  setVideoEnding((prev) => (prev === nearEnd ? prev : nearEnd));
+                }
+              }}
+              className={`relative z-[1] h-full w-full object-cover object-center transition-opacity duration-700 ${
+                videoEnding ? "opacity-25" : "opacity-100"
+              }`}
+            />
+          )}
+          {isDesktop && (
+            <audio
+              ref={audioRef}
+              src="/audio/himalayan-ambient.wav"
+              loop
+              preload="none"
+            />
+          )}
+          {/* Refined dual cinematic scrim: keeps Ama Dablam peak clear while framing bottom-left text & top navbar */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-[2]"
+            style={{
+              backgroundImage:
+                "linear-gradient(to bottom, rgba(7, 16, 24, 0.62) 0%, rgba(7, 16, 24, 0) 24%), linear-gradient(to top, rgba(7, 16, 24, 0.88) 0%, rgba(7, 16, 24, 0.48) 38%, rgba(7, 16, 24, 0) 68%), linear-gradient(to right, rgba(7, 16, 24, 0.52) 0%, rgba(7, 16, 24, 0.16) 44%, rgba(7, 16, 24, 0) 72%)",
+            }}
+          />
+        </div>
+
+        {/* MOBILE ONLY — Responsive Art-Directed Dawn Backdrops (9:16 Mobile) */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[110svh] lg:hidden">
           {HERO_SLIDES.map((slide, idx) => {
             if (!extraSlidesReady && idx > 0) return null;
             return (
@@ -259,10 +431,10 @@ export function Hero() {
           />
         </div>
 
-        {/* BACK CLOUD LAYER — Rich sculpted Himalayan mist drifting behind headline */}
+        {/* MOBILE ONLY — Back Cloud Layer behind headline */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-[22svh] md:top-[10vh] z-[12] h-[28svh] md:h-[46vh] overflow-hidden opacity-75"
+          className="pointer-events-none absolute inset-x-0 top-[22svh] md:top-[10vh] z-[12] h-[28svh] md:h-[46vh] overflow-hidden opacity-75 lg:hidden"
         >
           <div
             className="flex h-full w-[200%] animate-hero-cloud-back"
@@ -279,10 +451,10 @@ export function Hero() {
           </div>
         </div>
 
-        {/* LAYER 2 — Staggered Luxury Headline Positioned Behind the Mountain Peaks */}
+        {/* MOBILE ONLY — Luxury Headline Positioned Behind the Mountain Peaks */}
         <div
           ref={headlineRef}
-          className="pointer-events-none absolute inset-x-0 top-0 z-[15] flex flex-col items-center justify-start px-4 sm:px-8 pt-[16svh] md:pt-[13.5vh] lg:pt-[13.5vh] text-center select-none will-change-[transform,opacity]"
+          className="pointer-events-none absolute inset-x-0 top-0 z-[15] flex flex-col items-center justify-start px-4 sm:px-8 pt-[16svh] md:pt-[13.5vh] text-center select-none will-change-[transform,opacity] lg:hidden"
           style={{ transform: "translate3d(0px, 0px, 0)", opacity: 1 }}
         >
           <div className="mb-3 sm:mb-4 flex items-center justify-center gap-3">
@@ -302,10 +474,10 @@ export function Hero() {
           </h1>
         </div>
 
-        {/* FRONT RIDGE MIST LAYER — Drifting gently across lower headline, still behind peaks */}
+        {/* MOBILE ONLY — Front Ridge Mist Layer */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-[34svh] md:top-[26vh] z-[18] h-[22svh] md:h-[34vh] overflow-hidden opacity-50"
+          className="pointer-events-none absolute inset-x-0 top-[34svh] md:top-[26vh] z-[18] h-[22svh] md:h-[34vh] overflow-hidden opacity-50 lg:hidden"
         >
           <div
             className="flex h-full w-[200%] animate-hero-cloud-front"
@@ -322,11 +494,11 @@ export function Hero() {
           </div>
         </div>
 
-        {/* LAYER 3 — Responsive Art-Directed Foreground Mountain Cutouts (9:16 Mobile, 16:9 Desktop) */}
+        {/* MOBILE ONLY — Foreground Mountain Cutouts (9:16 Mobile) */}
         <div
           ref={peakRef}
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[110svh] lg:h-[110vh] will-change-transform"
+          className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[110svh] will-change-transform lg:hidden"
           style={{ transform: "translate3d(0px, 0px, 0)" }}
         >
           {HERO_SLIDES.map((slide, idx) => {
@@ -351,26 +523,26 @@ export function Hero() {
           })}
         </div>
 
-        {/* Top navbar legibility scrim above peaks so white nav links stay crisp during handoff */}
+        {/* MOBILE ONLY — Top navbar legibility scrim above peaks */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 z-[25] h-24 bg-gradient-to-b from-[#061117]/60 via-[#061117]/20 to-transparent"
+          className="pointer-events-none absolute inset-x-0 top-0 z-[25] h-24 bg-gradient-to-b from-[#061117]/60 via-[#061117]/20 to-transparent lg:hidden"
         />
 
-        {/* Subtle Dark Alpine Bottom Grounding for CTAs */}
+        {/* MOBILE ONLY — Subtle Dark Alpine Bottom Grounding for CTAs */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-[25] h-40 sm:h-48"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[25] h-40 sm:h-48 lg:hidden"
           style={{
             background:
               "linear-gradient(to top, rgba(9, 16, 23, 0.86) 0%, rgba(9, 16, 23, 0.42) 52%, rgba(9, 16, 23, 0) 100%)",
           }}
         />
 
-        {/* LAYER 4 — Website Forest-Green CTA Controls, Slide Dots & Scroll Cue */}
+        {/* MOBILE ONLY — CTA Controls, Slide Dots & Scroll Cue */}
         <div
           ref={ctaRef}
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-[32] flex flex-col items-center px-5 pb-6 sm:pb-8 lg:pb-10 will-change-[transform,opacity]"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[32] flex flex-col items-center px-5 pb-6 sm:pb-8 will-change-[transform,opacity] lg:hidden"
           style={{ transform: "translate3d(0px, 0px, 0)", opacity: 1 }}
         >
           <div className="pointer-events-auto animate-hero-cta grid grid-cols-2 gap-2.5 sm:gap-3.5 w-full max-w-[360px] sm:max-w-[392px]">
@@ -382,7 +554,7 @@ export function Hero() {
             </Link>
             <Link
               href="/destinations/country/nepal"
-              className="group inline-flex h-11 sm:h-12 w-full items-center justify-center gap-2 rounded-[8px] border border-white/50 bg-[#0b1720]/65 lg:bg-[#0b1720]/45 lg:backdrop-blur-xs hover:bg-white/[0.16] hover:border-white/80 px-4 sm:px-5 text-[13.5px] sm:text-[14px] font-medium text-white shadow-[0_8px_24px_rgba(7,21,38,0.35)] transition-[background-color,border-color] duration-150 cursor-pointer whitespace-nowrap"
+              className="group inline-flex h-11 sm:h-12 w-full items-center justify-center gap-2 rounded-[8px] border border-white/50 bg-[#0b1720]/65 hover:bg-white/[0.16] hover:border-white/80 px-4 sm:px-5 text-[13.5px] sm:text-[14px] font-medium text-white shadow-[0_8px_24px_rgba(7,21,38,0.35)] transition-[background-color,border-color] duration-150 cursor-pointer whitespace-nowrap"
             >
               <span>Explore treks</span>
               <ArrowRight className="h-4 w-4 stroke-[1.7] opacity-90 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" />
@@ -421,6 +593,90 @@ export function Hero() {
           <div className="mt-3 flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.26em] text-white/75 [text-shadow:0_2px_8px_rgba(0,0,0,0.75)]">
             <span>Scroll to explore</span>
             <ChevronDown className="h-3.5 w-3.5 animate-bounce" />
+          </div>
+        </div>
+
+        {/* DESKTOP ONLY (>= 1024px) — Bottom-Left Editorial Layout + Hero-Only Sound Pill */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[28] hidden lg:flex items-end justify-between gap-10 px-10 xl:px-16 pb-12 xl:pb-14">
+          <div className="max-w-[680px]">
+            <div className="mb-3.5 flex items-center gap-3">
+              <span className="animate-hero-line h-px w-10 origin-left bg-[#a3cf75]/85" />
+              <span className="animate-hero-eyebrow text-[11px] font-medium uppercase tracking-[0.24em] text-[#a3cf75] [text-shadow:0_2px_12px_rgba(7,15,24,0.85)]">
+                Kathmandu · Sherpa-Led Expeditions
+              </span>
+            </div>
+
+            <h1 className="font-serif font-bold uppercase tracking-[0.03em] leading-[0.96] select-none">
+              <span className="block overflow-hidden pb-1">
+                <span className="animate-hero-mask-1 block text-white text-[clamp(3.1rem,5.4vw,5.2rem)] [text-shadow:0_8px_32px_rgba(7,15,24,0.65)]">
+                  Walk Above
+                </span>
+              </span>
+              <span className="block overflow-hidden pb-1">
+                <span className="animate-hero-mask-2 block text-[#9ad65c] text-[clamp(2.5rem,4.5vw,4.35rem)] [text-shadow:0_8px_32px_rgba(7,15,24,0.82)]">
+                  The Himalayan Clouds
+                </span>
+              </span>
+            </h1>
+
+            <p className="animate-hero-subtitle mt-4 max-w-[520px] text-[15px] leading-relaxed text-white/85 [text-shadow:0_2px_12px_rgba(7,15,24,0.8)]">
+              Small-group Nepal treks &amp; high-altitude expeditions led by our
+              local Kathmandu team.
+            </p>
+
+            <div className="pointer-events-auto animate-hero-cta mt-7 flex items-center gap-3.5">
+              <Link
+                href="/contact"
+                className="inline-flex h-12 items-center justify-center rounded-[8px] bg-[#3f6e15] hover:bg-[#315710] active:scale-[0.99] px-7 text-[14px] font-medium text-white shadow-[0_8px_24px_rgba(7,21,38,0.45)] transition-[background-color,transform] duration-150 cursor-pointer ring-1 ring-white/20 whitespace-nowrap"
+              >
+                <span>Plan a trek</span>
+              </Link>
+              <Link
+                href="/destinations/country/nepal"
+                className="group inline-flex h-12 items-center justify-center gap-2 rounded-[8px] border border-white/50 bg-[#0b1720]/45 backdrop-blur-xs hover:bg-white/[0.16] hover:border-white/80 px-6 text-[14px] font-medium text-white shadow-[0_8px_24px_rgba(7,21,38,0.35)] transition-[background-color,border-color] duration-150 cursor-pointer whitespace-nowrap"
+              >
+                <span>Explore treks</span>
+                <ArrowRight className="h-4 w-4 stroke-[1.7] opacity-90 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" />
+              </Link>
+            </div>
+          </div>
+
+          <div className="flex flex-col items-end gap-3.5 shrink-0">
+            <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-white/75 [text-shadow:0_2px_10px_rgba(7,15,24,0.85)]">
+              Ama Dablam · 6,812 m · Khumbu
+            </span>
+
+            <button
+              type="button"
+              onClick={toggleSound}
+              aria-pressed={soundOn}
+              aria-label={
+                soundOn ? "Mute Himalayan ambient sound" : "Play Himalayan ambient sound"
+              }
+              className="pointer-events-auto inline-flex items-center gap-2.5 rounded-full border border-white/30 bg-[#071018]/55 hover:bg-[#071018]/75 backdrop-blur-xs px-4 py-2 text-xs font-medium text-white shadow-[0_6px_20px_rgba(0,0,0,0.35)] transition-colors cursor-pointer"
+            >
+              {soundOn ? (
+                <>
+                  <span className="flex items-end gap-[2.5px] h-3" aria-hidden="true">
+                    <span className="w-[2px] h-full rounded-full bg-[#9ad65c] animate-hero-eq-1" />
+                    <span className="w-[2px] h-full rounded-full bg-[#9ad65c] animate-hero-eq-2" />
+                    <span className="w-[2px] h-full rounded-full bg-[#9ad65c] animate-hero-eq-3" />
+                  </span>
+                  <span>Himalayan Sound</span>
+                  <Volume2 className="h-3.5 w-3.5 text-[#9ad65c]" />
+                </>
+              ) : (
+                <>
+                  <VolumeX className="h-3.5 w-3.5 text-white/75" />
+                  <span>Enable Himalayan Sound</span>
+                </>
+              )}
+            </button>
+
+            <div className="mt-1 flex items-center gap-1.5 text-[10px] font-medium uppercase tracking-[0.26em] text-white/65 [text-shadow:0_2px_8px_rgba(0,0,0,0.75)]">
+              <span>Scroll to explore</span>
+              <ChevronDown className="h-3.5 w-3.5 animate-bounce" />
+            </div>
           </div>
         </div>
       </div>
