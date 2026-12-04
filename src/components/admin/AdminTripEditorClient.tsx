@@ -1085,6 +1085,17 @@ function ImageUploadZone({
   );
 }
 
+const VALID_EDITOR_TABS: ReadonlySet<EditorTabKey> = new Set([
+  "overview",
+  "media",
+  "itinerary",
+  "includes",
+  "cost",
+  "prep",
+  "faqs",
+  "reviews",
+]);
+
 export default function AdminTripEditorClient({
   admin,
   permissions,
@@ -1108,6 +1119,38 @@ export default function AdminTripEditorClient({
 }) {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<EditorTabKey>("overview");
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      try {
+        const tabParam = new URLSearchParams(window.location.search).get(
+          "tab"
+        ) as EditorTabKey | null;
+        if (tabParam && VALID_EDITOR_TABS.has(tabParam)) {
+          setActiveTab(tabParam);
+        }
+      } catch {
+        // ignore URL parse errors
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  function selectTab(tab: EditorTabKey) {
+    setActiveTab(tab);
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set("tab", tab);
+      url.searchParams.delete("saved");
+      window.history.replaceState(
+        null,
+        "",
+        `${url.pathname}${url.search}${url.hash}`
+      );
+    } catch {
+      // ignore history errors
+    }
+  }
   const [categoryList, setCategoryList] =
     useState<CategoryOption[]>(categories);
   const [form, setForm] = useState<TripFormState>(() =>
@@ -1456,33 +1499,37 @@ export default function AdminTripEditorClient({
     setStatusMsg(null);
 
     if (!form.name.trim() || form.name.trim().length < 2) {
-      setActiveTab("overview");
+      selectTab("overview");
       setStatusMsg({ type: "err", text: "Trip title is required (min 2 chars)." });
+      statusBannerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
     if (!form.area.trim() || form.area.trim().length < 2) {
-      setActiveTab("overview");
+      selectTab("overview");
       setStatusMsg({
         type: "err",
         text: "Area / display region label is required (e.g. Khumbu, Nepal).",
       });
+      statusBannerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
     if (form.categories.length === 0) {
-      setActiveTab("overview");
+      selectTab("overview");
       setStatusMsg({
         type: "err",
         text: "Select at least one category for this trip.",
       });
+      statusBannerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
     if (!form.tagline.trim() || form.tagline.trim().length < 2) {
-      setActiveTab("overview");
+      selectTab("overview");
       setStatusMsg({ type: "err", text: "Short tagline is required." });
+      statusBannerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
     if (!form.overview.trim() || form.overview.trim().length < 10) {
-      setActiveTab("overview");
+      selectTab("overview");
       setStatusMsg({
         type: "err",
         text: "Detailed overview is required (min 10 characters).",
@@ -1495,7 +1542,7 @@ export default function AdminTripEditorClient({
     for (let i = 0; i < form.itinerary.length; i += 1) {
       const d = form.itinerary[i];
       if (!d.dayLabel.trim() || d.title.trim().length < 2) {
-        setActiveTab("itinerary");
+        selectTab("itinerary");
         setExpandedDays((prev) => ({ ...prev, [i]: true }));
         setStatusMsg({
           type: "err",
@@ -1505,11 +1552,67 @@ export default function AdminTripEditorClient({
         return;
       }
       if (d.note.trim().length > 12000) {
-        setActiveTab("itinerary");
+        selectTab("itinerary");
         setExpandedDays((prev) => ({ ...prev, [i]: true }));
         setStatusMsg({
           type: "err",
           text: `Itinerary stage #${i + 1} (${d.dayLabel.trim()}) description exceeds 12,000 characters (${d.note.trim().length}).`,
+        });
+        statusBannerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+    }
+
+    // Never silently drop incomplete include/exclude groups
+    for (let i = 0; i < form.includeGroups.length; i += 1) {
+      const g = form.includeGroups[i];
+      const items = g.items.map((x) => x.trim()).filter(Boolean);
+      if ((g.title.trim().length > 0 || items.length > 0) && (g.title.trim().length < 2 || items.length === 0)) {
+        selectTab("includes");
+        setStatusMsg({
+          type: "err",
+          text: `Included Group #${i + 1} needs a title (min 2 chars) and at least one item before saving — nothing was deleted.`,
+        });
+        statusBannerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+    }
+    for (let i = 0; i < form.excludeGroups.length; i += 1) {
+      const g = form.excludeGroups[i];
+      const items = g.items.map((x) => x.trim()).filter(Boolean);
+      if ((g.title.trim().length > 0 || items.length > 0) && (g.title.trim().length < 2 || items.length === 0)) {
+        selectTab("includes");
+        setStatusMsg({
+          type: "err",
+          text: `Excluded Group #${i + 1} needs a title (min 2 chars) and at least one item before saving — nothing was deleted.`,
+        });
+        statusBannerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+    }
+
+    // Never silently drop incomplete departures or price tiers
+    for (let i = 0; i < form.departures.length; i += 1) {
+      const dep = form.departures[i];
+      const hasAny = Boolean(dep.endDate.trim() || dep.priceOverride.trim() || dep.notes.trim());
+      if (hasAny && !dep.startDate.trim()) {
+        selectTab("cost");
+        setStatusMsg({
+          type: "err",
+          text: `Departure #${i + 1} is missing a Start Date — fill it or remove the row before saving so nothing is lost.`,
+        });
+        statusBannerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+    }
+    for (let i = 0; i < form.priceTiers.length; i += 1) {
+      const t = form.priceTiers[i];
+      const hasAny = Boolean(t.minGroup.trim() || t.maxGroup.trim() || t.label.trim() || t.price.trim() || t.priceUsd.trim());
+      if (hasAny && (!t.minGroup.trim() || !t.maxGroup.trim() || !t.price.trim())) {
+        selectTab("cost");
+        setStatusMsg({
+          type: "err",
+          text: `Group Pricing Tier #${i + 1} needs Min Group, Max Group, and Price before saving — nothing was deleted.`,
         });
         statusBannerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
         return;
@@ -1521,10 +1624,25 @@ export default function AdminTripEditorClient({
       const f = form.faqs[i];
       const hasAny = Boolean(f.question.trim() || f.answer.trim());
       if (hasAny && (f.question.trim().length < 3 || f.answer.trim().length < 3)) {
-        setActiveTab("faqs");
+        selectTab("faqs");
         setStatusMsg({
           type: "err",
           text: `FAQ #${i + 1} needs both a question and an answer (min 3 characters each) before saving — nothing was deleted.`,
+        });
+        statusBannerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+    }
+
+    // Never silently drop partially typed Reviews
+    for (let i = 0; i < form.reviews.length; i += 1) {
+      const r = form.reviews[i];
+      const hasAny = Boolean(r.authorName.trim() || r.authorCountry.trim() || r.title.trim() || r.comment.trim());
+      if (hasAny && (r.authorName.trim().length < 2 || r.comment.trim().length < 5)) {
+        selectTab("reviews");
+        setStatusMsg({
+          type: "err",
+          text: `Review #${i + 1} needs Reviewer Name (min 2 chars) and Comment (min 5 chars) before saving — nothing was deleted.`,
         });
         statusBannerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
         return;
@@ -1536,7 +1654,7 @@ export default function AdminTripEditorClient({
       const s = form.customSections[i];
       const hasAny = Boolean(s.title.trim() || s.content.trim());
       if (hasAny && (s.title.trim().length < 2 || s.content.trim().length < 5)) {
-        setActiveTab("prep");
+        selectTab("prep");
         setStatusMsg({
           type: "err",
           text: `Custom Section #${i + 1} needs a title (min 2 chars) and content (min 5 chars) before saving — nothing was deleted.`,
@@ -1733,7 +1851,7 @@ export default function AdminTripEditorClient({
         ok: boolean;
         code?: string;
         error?: string;
-        trip?: { id: string; slug: string; updatedAt?: string };
+        trip?: AdminTripEditorDTO;
       };
       if (!res.ok || !json.ok || !json.trip) {
         if (res.status === 409 && json.code === "CONFLICT") {
@@ -1764,21 +1882,17 @@ export default function AdminTripEditorClient({
         return;
       }
 
-      const nextForm: TripFormState = {
-        ...form,
-        slug: json.trip?.slug ?? form.slug,
-        isPublished: nextPublished,
-      };
-      setForm(nextForm);
-      setSavedSnapshot(JSON.stringify(nextForm));
+      const syncedForm = buildInitialFormState(json.trip, countries, categoryList);
+      setForm(syncedForm);
+      setSavedSnapshot(JSON.stringify(syncedForm));
       if (json.trip.updatedAt) {
         setLastUpdatedAt(json.trip.updatedAt);
       }
       setStatusMsg({
         type: "ok",
-        text: nextPublished
-          ? `Saved and published "${payload.name}" (${cleanItinerary.length} itinerary stages).`
-          : `Saved "${payload.name}" as draft (${cleanItinerary.length} itinerary stages).`,
+        text: syncedForm.isPublished
+          ? `Saved and published "${syncedForm.name}" (${syncedForm.itinerary.length} itinerary stages).`
+          : `Saved "${syncedForm.name}" as draft (${syncedForm.itinerary.length} itinerary stages).`,
       });
       router.refresh();
     } catch {
@@ -2149,7 +2263,7 @@ export default function AdminTripEditorClient({
               <button
                 key={t.key}
                 type="button"
-                onClick={() => setActiveTab(t.key)}
+                onClick={() => selectTab(t.key)}
                 className={`inline-flex items-center gap-2 rounded-[4px] px-3 py-1.5 text-xs sm:text-[13px] font-medium whitespace-nowrap cursor-pointer transition-colors ${
                   active
                     ? "bg-[#3f6e15] text-white font-semibold shadow-xs"
@@ -5054,6 +5168,54 @@ export default function AdminTripEditorClient({
             </p>
           )}
         </section>
+      )}
+
+      {canWrite && (
+        <div className="sticky bottom-3 z-30 mt-6 flex flex-wrap items-center justify-between gap-3 rounded-[4px] border border-slate-200 bg-white/95 px-4 py-3 shadow-md backdrop-blur-xs">
+          <div className="flex items-center gap-2 text-xs font-medium">
+            {isDirty ? (
+              <span className="inline-flex items-center gap-1.5 text-amber-700 font-semibold">
+                <span className="h-2 w-2 rounded-full bg-amber-500" />
+                Unsaved changes — local backup active
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 text-emerald-700">
+                <Check className="h-3.5 w-3.5" />
+                All changes saved to database
+              </span>
+            )}
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => void saveTrip(false)}
+              className="inline-flex items-center gap-1.5 rounded-[4px] border border-slate-300 bg-white px-3.5 py-2 text-xs sm:text-sm font-medium text-[#1c1917] hover:border-[#3f6e15] hover:text-[#3f6e15] disabled:opacity-60 cursor-pointer"
+            >
+              <Save className="h-3.5 w-3.5" />
+              <span>Save Draft</span>
+            </button>
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => void saveTrip(true)}
+              className="inline-flex items-center gap-1.5 rounded-[4px] bg-[#3f6e15] hover:bg-[#315710] px-4 py-2 text-xs sm:text-sm font-semibold text-white disabled:opacity-60 cursor-pointer shadow-xs"
+            >
+              {saving ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Check className="h-3.5 w-3.5" />
+              )}
+              <span>
+                {saving
+                  ? "Saving..."
+                  : form.isPublished && mode === "edit"
+                  ? "Save Changes"
+                  : "Save & Publish"}
+              </span>
+            </button>
+          </div>
+        </div>
       )}
     </AdminShell>
   );

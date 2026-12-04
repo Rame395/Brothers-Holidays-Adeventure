@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowUpRight,
   BookOpen,
@@ -81,6 +82,7 @@ export default function AdminGuidesClient({
   canWrite: boolean;
   initialGuides: AdminTravelGuideDTO[];
 }) {
+  const router = useRouter();
   const [guides, setGuides] = useState<AdminTravelGuideDTO[]>(initialGuides);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
@@ -92,6 +94,52 @@ export default function AdminGuidesClient({
     text: string;
   } | null>(null);
 
+  const syncEditUrl = (id: string | null) => {
+    try {
+      const url = new URL(window.location.href);
+      if (id) {
+        url.searchParams.set("edit", id);
+      } else {
+        url.searchParams.delete("edit");
+      }
+      window.history.replaceState(
+        null,
+        "",
+        `${url.pathname}${url.search}${url.hash}`
+      );
+    } catch {
+      // ignore history errors
+    }
+  };
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      try {
+        const editId = new URLSearchParams(window.location.search).get("edit");
+        if (!editId) return;
+        const target = initialGuides.find((g) => g.id === editId);
+        if (!target) return;
+        setEditingId(target.id);
+        setSlugManuallyEdited(true);
+        setForm({
+          title: target.title,
+          slug: target.slug,
+          subtitle: target.subtitle,
+          location: target.location,
+          heroImage: target.heroImage,
+          content: target.content,
+          focusKeyword: target.focusKeyword ?? "",
+          metaTitle: target.metaTitle ?? "",
+          metaDescription: target.metaDescription ?? "",
+          isPublished: target.isPublished,
+        });
+      } catch {
+        // ignore URL errors
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [initialGuides]);
+
   const effectiveSlug = useMemo(
     () => (form.slug.trim() ? quickSlugify(form.slug) : quickSlugify(form.title)),
     [form.slug, form.title]
@@ -102,6 +150,7 @@ export default function AdminGuidesClient({
     setSlugManuallyEdited(false);
     setForm(EMPTY_FORM);
     setStatusMsg(null);
+    syncEditUrl(null);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -121,6 +170,7 @@ export default function AdminGuidesClient({
       isPublished: g.isPublished,
     });
     setStatusMsg(null);
+    syncEditUrl(g.id);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -179,6 +229,7 @@ export default function AdminGuidesClient({
 
       setEditingId(savedGuide.id);
       setSlugManuallyEdited(true);
+      syncEditUrl(savedGuide.id);
       setForm({
         title: savedGuide.title,
         slug: savedGuide.slug,
@@ -198,6 +249,7 @@ export default function AdminGuidesClient({
           ? `Updated "${savedGuide.title}" and revalidated /guides/${savedGuide.slug}.`
           : `Created "${savedGuide.title}" at /guides/${savedGuide.slug}.`,
       });
+      router.refresh();
     } catch {
       setStatusMsg({
         type: "err",
@@ -239,6 +291,7 @@ export default function AdminGuidesClient({
         type: "ok",
         text: `Deleted "${guide.title}".`,
       });
+      router.refresh();
     } catch {
       setStatusMsg({
         type: "err",

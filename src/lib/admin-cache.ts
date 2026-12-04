@@ -19,6 +19,10 @@ export function revalidatePublicCatalog(extraPaths: string[] = []): void {
   for (const path of extraPaths) {
     if (path && path.startsWith("/")) {
       revalidatePath(path);
+      const match = /^\/destinations\/([^/]+)$/.exec(path);
+      if (match && match[1]) {
+        revalidateTag(`trip-${match[1]}`, { expire: 0 });
+      }
     }
   }
 }
@@ -67,4 +71,5 @@ export function revalidateLegalDocuments(): void {
 export function revalidateTeamMembers(): void {
   revalidateTag("team-members", { expire: 0 });
   revalidatePath("/about");
+  revalidatePath("/our-team");
 }

@@ -1,11 +1,11 @@
 import { Suspense } from "react";
 import { requireAdmin } from "@/lib/auth/guards";
-import { getSiteSettings } from "@/lib/data";
+import { getSiteSettingsDirect } from "@/lib/data";
 import AdminCompanyClient from "@/components/admin/AdminCompanyClient";
 
 async function AdminCompanyGate() {
   const auth = await requireAdmin({ permission: "seo:write" });
-  const settings = await getSiteSettings();
+  const settings = await getSiteSettingsDirect();
 
   return (
     <AdminCompanyClient

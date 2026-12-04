@@ -3,6 +3,11 @@ import prisma from "@/lib/prisma";
 import { requireAdminApi } from "@/lib/auth/guards";
 import { revalidatePublicCatalog, slugify } from "@/lib/admin-cache";
 import { tripPatchSchema } from "@/lib/admin-trip-schemas";
+import {
+  parseCustomSections,
+  parsePriceTiers,
+  parseServiceGroups,
+} from "@/lib/weather-locations";
 
 class DepartureConflictError extends Error {}
 
@@ -350,12 +355,118 @@ export async function PATCH(
         }
       }
 
-      return trip;
+      const full = await tx.trip.findUniqueOrThrow({
+        where: { id: trip.id },
+        include: {
+          itinerary: { orderBy: { dayOrder: "asc" } },
+          departures: {
+            orderBy: { startDate: "asc" },
+            include: {
+              _count: { select: { bookings: true } },
+            },
+          },
+          faqs: { orderBy: { sortOrder: "asc" } },
+          reviews: { orderBy: { createdAt: "desc" } },
+        },
+      });
+
+      return {
+        id: full.id,
+        updatedAt: full.updatedAt.toISOString(),
+        slug: full.slug,
+        name: full.name,
+        country: full.country,
+        categories: full.categories,
+        region: full.region,
+        area: full.area,
+        image: full.image,
+        gallery: full.gallery,
+        mapImage: full.mapImage,
+        videoUrl: full.videoUrl,
+        days: full.days,
+        maxAltitude: full.maxAltitude,
+        difficulty: full.difficulty,
+        price: full.price,
+        priceUsd: full.priceUsd,
+        groupMax: full.groupMax,
+        seasonMonths: full.seasonMonths,
+        startPoint: full.startPoint,
+        endPoint: full.endPoint,
+        tagline: full.tagline,
+        overview: full.overview,
+        itineraryIntro: full.itineraryIntro,
+        highlights: full.highlights,
+        includes: full.includes,
+        excludes: full.excludes,
+        gearList: full.gearList,
+        accommodationSummary: full.accommodationSummary,
+        mealsSummary: full.mealsSummary,
+        transportSummary: full.transportSummary,
+        weatherLocation: full.weatherLocation,
+        weatherLat: full.weatherLat,
+        weatherLon: full.weatherLon,
+        customSections: parseCustomSections(full.customSections),
+        includeGroups: parseServiceGroups(full.includeGroups),
+        excludeGroups: parseServiceGroups(full.excludeGroups),
+        priceTiers: parsePriceTiers(full.priceTiers),
+        badge: full.badge,
+        isPublished: full.isPublished,
+        isFeatured: full.isFeatured,
+        isTopTrek: Boolean(full.isTopTrek),
+        featuredOrder: full.featuredOrder,
+        metaTitle: full.metaTitle,
+        metaDescription: full.metaDescription,
+        itinerary: full.itinerary.map((day) => ({
+          id: day.id,
+          dayLabel: day.dayLabel,
+          title: day.title,
+          altitude: day.altitude,
+          note: day.note,
+          meals: day.meals,
+          accommodation: day.accommodation,
+          distanceKm: day.distanceKm,
+          durationHrs: day.durationHrs,
+          transport: day.transport,
+          image: day.image,
+          guideLabel: day.guideLabel,
+          guideUrl: day.guideUrl,
+          tips: day.tips ?? [],
+        })),
+        departures: full.departures.map((dep) => ({
+          id: dep.id,
+          startDate: dep.startDate.toISOString(),
+          endDate: dep.endDate ? dep.endDate.toISOString() : null,
+          priceOverride: dep.priceOverride,
+          seatsTotal: dep.seatsTotal,
+          seatsBooked: dep.seatsBooked,
+          status: dep.status,
+          notes: dep.notes,
+          bookingCount: dep._count.bookings,
+        })),
+        faqs: full.faqs.map((f) => ({
+          id: f.id,
+          question: f.question,
+          answer: f.answer,
+        })),
+        reviews: full.reviews.map((r) => ({
+          id: r.id,
+          authorName: r.authorName,
+          authorCountry: r.authorCountry,
+          rating: r.rating,
+          title: r.title,
+          comment: r.comment,
+          tripDate: r.tripDate ? r.tripDate.toISOString() : null,
+          verified: r.verified,
+          isPublished: r.isPublished,
+        })),
+      };
     });
 
     revalidatePublicCatalog([
       `/destinations/${existing.slug}`,
       `/destinations/${updated.slug}`,
+      "/admin/trips",
+      `/admin/trips/${id}`,
     ]);
     return NextResponse.json({ ok: true, trip: updated });
   } catch (err) {

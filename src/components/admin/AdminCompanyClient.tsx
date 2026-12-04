@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { AdminRole } from "@prisma/client";
 import {
@@ -38,6 +39,7 @@ export default function AdminCompanyClient({
   permissions: readonly AdminPermission[];
   initialSettings: SiteSettingDTO;
 }) {
+  const router = useRouter();
   const canWrite = permissions.includes("seo:write");
 
   const [form, setForm] = useState({
@@ -203,6 +205,7 @@ export default function AdminCompanyClient({
         type: "ok",
         text: "Company profile, office details, WhatsApp numbers, and social channels updated across the site.",
       });
+      router.refresh();
     } catch {
       setStatusMsg({
         type: "err",

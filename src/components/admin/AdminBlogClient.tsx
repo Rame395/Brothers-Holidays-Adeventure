@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AdminRole } from "@prisma/client";
 import {
   ArrowUpRight,
@@ -132,6 +133,7 @@ export default function AdminBlogClient({
   permissions: readonly AdminPermission[];
   initialPosts: AdminBlogPostRecord[];
 }) {
+  const router = useRouter();
   const canWrite =
     permissions.includes("journal:write") ||
     permissions.includes("trips:write");
@@ -140,6 +142,62 @@ export default function AdminBlogClient({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<BlogFormState>(EMPTY_FORM);
   const [slugManuallyEdited, setSlugManuallyEdited] = useState(false);
+
+  const syncEditUrl = (id: string | null) => {
+    try {
+      const url = new URL(window.location.href);
+      if (id) {
+        url.searchParams.set("edit", id);
+      } else {
+        url.searchParams.delete("edit");
+      }
+      window.history.replaceState(
+        null,
+        "",
+        `${url.pathname}${url.search}${url.hash}`
+      );
+    } catch {
+      // ignore history errors
+    }
+  };
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      try {
+        const editId = new URLSearchParams(window.location.search).get("edit");
+        if (!editId) return;
+        const post = initialPosts.find((p) => p.id === editId);
+        if (!post) return;
+        setEditingId(post.id);
+        setSlugManuallyEdited(true);
+        setForm({
+          title: post.title,
+          slug: post.slug,
+          subtitle: post.subtitle,
+          excerpt: post.excerpt,
+          content: post.content,
+          image: post.image ?? "",
+          category: post.category,
+          tagsText: post.tags.join(", "),
+          authorName: post.authorName,
+          authorRole: post.authorRole,
+          badge: post.badge,
+          dispatchNo: post.dispatchNo,
+          isPublished: post.isPublished,
+          isFeatured: post.isFeatured,
+          focusKeyword: post.focusKeyword ?? "",
+          metaTitle: post.metaTitle ?? "",
+          metaDescription: post.metaDescription ?? "",
+          metaKeywordsText: post.metaKeywords.join(", "),
+          ogImage: post.ogImage ?? "",
+          canonicalUrl: post.canonicalUrl ?? "",
+        });
+      } catch {
+        // ignore URL errors
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [initialPosts]);
 
   const [saving, setSaving] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
@@ -181,6 +239,7 @@ export default function AdminBlogClient({
     setForm(EMPTY_FORM);
     setSlugManuallyEdited(false);
     setStatusMsg(null);
+    syncEditUrl(null);
   };
 
   const startEdit = (post: AdminBlogPostRecord) => {
@@ -209,6 +268,7 @@ export default function AdminBlogClient({
     });
     setSlugManuallyEdited(true);
     setStatusMsg(null);
+    syncEditUrl(post.id);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -326,6 +386,7 @@ export default function AdminBlogClient({
         setPosts((prev) =>
           prev.map((p) => (p.id === savedPost.id ? savedPost : p))
         );
+        syncEditUrl(savedPost.id);
         setStatusMsg({
           type: "ok",
           text: `Saved changes to "${savedPost.title}".`,
@@ -334,11 +395,13 @@ export default function AdminBlogClient({
         setPosts((prev) => [savedPost, ...prev]);
         setEditingId(savedPost.id);
         setSlugManuallyEdited(true);
+        syncEditUrl(savedPost.id);
         setStatusMsg({
           type: "ok",
           text: `Created blog post "${savedPost.title}".`,
         });
       }
+      router.refresh();
     } catch {
       setStatusMsg({
         type: "err",
@@ -382,6 +445,7 @@ export default function AdminBlogClient({
         type: "ok",
         text: `Deleted blog post "${post.title}".`,
       });
+      router.refresh();
     } catch {
       setStatusMsg({
         type: "err",

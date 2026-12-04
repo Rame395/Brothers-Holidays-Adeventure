@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   BadgeCheck,
   Check,
@@ -116,6 +117,7 @@ export default function AdminReviewsClient({
   trips: ReviewTripOption[];
   canWrite: boolean;
 }) {
+  const router = useRouter();
   const [reviews, setReviews] = useState<TripReviewDTO[]>(initialReviews);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<ReviewFormState>(EMPTY_FORM);
@@ -282,6 +284,7 @@ export default function AdminReviewsClient({
         setNotice(`Added review by ${saved.authorName}.`);
       }
       resetForm();
+      router.refresh();
     } catch {
       setError("Network error saving review.");
     } finally {
@@ -320,6 +323,7 @@ export default function AdminReviewsClient({
       setReviews((prev) =>
         prev.map((item) => (item.id === review.id ? json.review! : item))
       );
+      router.refresh();
     } catch {
       setError("Network error updating review.");
     } finally {
@@ -348,6 +352,7 @@ export default function AdminReviewsClient({
       }
       setConfirmDeleteId(null);
       setNotice("Review deleted.");
+      router.refresh();
     } catch {
       setError("Network error deleting review.");
     } finally {

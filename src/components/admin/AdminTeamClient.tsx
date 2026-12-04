@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   Check,
   Edit3,
@@ -48,6 +49,7 @@ export default function AdminTeamClient({
   initialMembers: TeamMemberDTO[];
   canWrite: boolean;
 }) {
+  const router = useRouter();
   const [members, setMembers] = useState<TeamMemberDTO[]>(initialMembers);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formOpen, setFormOpen] = useState(false);
@@ -187,6 +189,7 @@ export default function AdminTeamClient({
           ? "Team member updated."
           : "Team member added and live on /our-team.",
       });
+      router.refresh();
     } catch {
       setFeedback({ type: "err", text: "Network error while saving." });
     } finally {
@@ -219,6 +222,7 @@ export default function AdminTeamClient({
       setMembers((prev) =>
         prev.map((item) => (item.id === member.id ? json.member! : item))
       );
+      router.refresh();
     } finally {
       setBusyId(null);
     }
@@ -243,6 +247,7 @@ export default function AdminTeamClient({
       }
       setMembers((prev) => prev.filter((item) => item.id !== member.id));
       setFeedback({ type: "ok", text: "Team member removed." });
+      router.refresh();
     } finally {
       setBusyId(null);
     }

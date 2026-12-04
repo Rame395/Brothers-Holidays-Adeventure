@@ -1,14 +1,14 @@
 import { Suspense } from "react";
 import prisma from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth/guards";
-import { getSiteSettings } from "@/lib/data";
+import { getSiteSettingsDirect } from "@/lib/data";
 import { getSiteUrl } from "@/lib/seo";
 import AdminSeoClient from "@/components/admin/AdminSeoClient";
 
 async function AdminSeoGate() {
   const auth = await requireAdmin({ permission: "seo:write" });
   const [settings, pageSeos] = await Promise.all([
-    getSiteSettings(),
+    getSiteSettingsDirect(),
     prisma.pageSeo.findMany({ orderBy: { routePath: "asc" } }),
   ]);
 
