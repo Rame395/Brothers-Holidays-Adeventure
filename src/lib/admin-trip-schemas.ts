@@ -6,6 +6,11 @@ const optionalTrimmedString = (max: number) =>
     z.string().trim().max(max).nullable().optional()
   );
 
+const optionalUnlimitedString = z.preprocess(
+  (val) => (typeof val === "string" && val.trim() === "" ? null : val),
+  z.string().trim().nullable().optional()
+);
+
 const validDateStringSchema = z
   .string()
   .trim()
@@ -26,7 +31,7 @@ export const itineraryDayInputSchema = z.object({
   dayLabel: z.string().trim().min(1, "Day label is required").max(32),
   title: z.string().trim().min(2, "Day title is required").max(200),
   altitude: z.coerce.number().int().min(0).max(9000).default(0),
-  note: optionalTrimmedString(12000),
+  note: optionalUnlimitedString,
   meals: optionalTrimmedString(120),
   accommodation: optionalTrimmedString(160),
   distanceKm: z.preprocess(
@@ -39,8 +44,7 @@ export const itineraryDayInputSchema = z.object({
   guideLabel: optionalTrimmedString(200),
   guideUrl: optionalTrimmedString(300),
   tips: z
-    .array(z.string().trim().min(1).max(600))
-    .max(20)
+    .array(z.string().trim().min(1))
     .optional()
     .default([]),
 });
@@ -63,7 +67,7 @@ export const departureInputSchema = z.object({
 
 export const faqInputSchema = z.object({
   question: z.string().trim().min(3, "FAQ question is required").max(300),
-  answer: z.string().trim().min(3, "FAQ answer is required").max(8000),
+  answer: z.string().trim().min(3, "FAQ answer is required"),
 });
 
 export const reviewInputSchema = z.object({
@@ -71,7 +75,7 @@ export const reviewInputSchema = z.object({
   authorCountry: optionalTrimmedString(80),
   rating: z.coerce.number().int().min(1).max(5).default(5),
   title: optionalTrimmedString(160),
-  comment: z.string().trim().min(5, "Review comment is required").max(3000),
+  comment: z.string().trim().min(5, "Review comment is required"),
   tripDate: optionalDateStringSchema,
   verified: z.boolean().optional().default(true),
   isPublished: z.boolean().optional().default(true),
@@ -83,8 +87,7 @@ export const customSectionInputSchema = z.object({
   content: z
     .string()
     .trim()
-    .min(5, "Section content must be at least 5 characters")
-    .max(24000),
+    .min(5, "Section content must be at least 5 characters"),
   style: z.enum(["callout", "note", "article", "warning"]).default("article"),
   placement: z
     .enum(["overview", "itinerary", "know_before_you_go", "bottom"])
@@ -108,7 +111,7 @@ export const serviceGroupInputSchema = z.object({
     .default("info"),
   subtitle: optionalTrimmedString(240),
   items: z
-    .array(z.string().trim().min(1).max(500))
+    .array(z.string().trim().min(1))
     .min(1, "Add at least one bullet item to each category"),
 });
 
@@ -161,8 +164,8 @@ export const tripCreateSchema = z.object({
   startPoint: z.string().trim().min(2).max(120).default("Kathmandu"),
   endPoint: z.string().trim().min(2).max(120).default("Kathmandu"),
   tagline: z.string().trim().min(2, "Tagline is required").max(240),
-  overview: z.string().trim().min(10, "Overview must be at least 10 characters").max(24000),
-  itineraryIntro: optionalTrimmedString(12000),
+  overview: z.string().trim().min(10, "Overview must be at least 10 characters"),
+  itineraryIntro: optionalUnlimitedString,
   highlights: z.array(z.string().trim().min(1)).optional().default([]),
   includes: z.array(z.string().trim().min(1)).optional().default([]),
   excludes: z.array(z.string().trim().min(1)).optional().default([]),
@@ -179,7 +182,7 @@ export const tripCreateSchema = z.object({
     (val) => (val === "" || val === null || val === undefined ? null : val),
     z.coerce.number().min(-180).max(180).nullable().optional()
   ),
-  customSections: z.array(customSectionInputSchema).max(30).optional().default([]),
+  customSections: z.array(customSectionInputSchema).optional().default([]),
   includeGroups: z.array(serviceGroupInputSchema).max(20).optional().default([]),
   excludeGroups: z.array(serviceGroupInputSchema).max(20).optional().default([]),
   priceTiers: z.array(priceTierInputSchema).max(15).optional().default([]),
@@ -220,8 +223,8 @@ export const tripPatchSchema = z.object({
   startPoint: z.string().trim().min(2).max(120).optional(),
   endPoint: z.string().trim().min(2).max(120).optional(),
   tagline: z.string().trim().min(2).max(240).optional(),
-  overview: z.string().trim().min(10).max(24000).optional(),
-  itineraryIntro: optionalTrimmedString(12000),
+  overview: z.string().trim().min(10).optional(),
+  itineraryIntro: optionalUnlimitedString,
   expectedUpdatedAt: z.string().trim().optional().nullable(),
   highlights: z.array(z.string().trim().min(1)).optional(),
   includes: z.array(z.string().trim().min(1)).optional(),
@@ -239,7 +242,7 @@ export const tripPatchSchema = z.object({
     (val) => (val === "" || val === null || val === undefined ? null : val),
     z.coerce.number().min(-180).max(180).nullable().optional()
   ),
-  customSections: z.array(customSectionInputSchema).max(30).optional(),
+  customSections: z.array(customSectionInputSchema).optional(),
   includeGroups: z.array(serviceGroupInputSchema).max(20).optional(),
   excludeGroups: z.array(serviceGroupInputSchema).max(20).optional(),
   priceTiers: z.array(priceTierInputSchema).max(15).optional(),

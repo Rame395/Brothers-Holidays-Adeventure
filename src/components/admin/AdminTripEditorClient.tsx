@@ -1551,16 +1551,6 @@ export default function AdminTripEditorClient({
         statusBannerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
         return;
       }
-      if (d.note.trim().length > 12000) {
-        selectTab("itinerary");
-        setExpandedDays((prev) => ({ ...prev, [i]: true }));
-        setStatusMsg({
-          type: "err",
-          text: `Itinerary stage #${i + 1} (${d.dayLabel.trim()}) description exceeds 12,000 characters (${d.note.trim().length}).`,
-        });
-        statusBannerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-        return;
-      }
     }
 
     // Never silently drop incomplete include/exclude groups
