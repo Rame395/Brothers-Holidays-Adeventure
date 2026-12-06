@@ -11,6 +11,7 @@ import type {
   ComparableTripDTO,
   DestinationTaxonomyDTO,
   ExpeditionObjectiveDTO,
+  GalleryItemDTO,
   JournalPostDTO,
   LegalDocumentDTO,
   NavTripDTO,
@@ -928,5 +929,29 @@ export async function getPublishedTeamMembers(): Promise<TeamMemberDTO[]> {
     isPublished: m.isPublished,
     createdAt: m.createdAt.toISOString(),
     updatedAt: m.updatedAt.toISOString(),
+  }));
+}
+
+export async function getPublishedGalleryItems(): Promise<GalleryItemDTO[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("gallery");
+
+  const rows = await prisma.galleryItem.findMany({
+    where: { isPublished: true },
+    orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
+  });
+
+  return rows.map((g) => ({
+    id: g.id,
+    title: g.title,
+    imageUrl: g.imageUrl,
+    category: g.category,
+    location: g.location,
+    caption: g.caption,
+    sortOrder: g.sortOrder,
+    isPublished: g.isPublished,
+    createdAt: g.createdAt.toISOString(),
+    updatedAt: g.updatedAt.toISOString(),
   }));
 }

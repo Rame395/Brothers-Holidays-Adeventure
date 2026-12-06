@@ -25,6 +25,7 @@ export default function Header({
     pathname === "/" ||
     pathname === "/about" ||
     pathname === "/our-team" ||
+    pathname === "/gallery" ||
     pathname === "/our-vision" ||
     pathname === "/legal-documents" ||
     pathname === "/why-brothers-holidays" ||

@@ -73,3 +73,8 @@ export function revalidateTeamMembers(): void {
   revalidatePath("/about");
   revalidatePath("/our-team");
 }
+
+export function revalidateGallery(): void {
+  revalidateTag("gallery", { expire: 0 });
+  revalidatePath("/gallery");
+}

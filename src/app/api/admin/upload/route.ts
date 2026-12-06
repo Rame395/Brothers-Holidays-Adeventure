@@ -5,7 +5,15 @@ import { NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/auth/guards";
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
-const ALLOWED_FOLDERS = new Set(["trips", "maps", "blog", "reviews", "legal", "team"]);
+const ALLOWED_FOLDERS = new Set([
+  "trips",
+  "maps",
+  "blog",
+  "reviews",
+  "legal",
+  "team",
+  "gallery",
+]);
 
 function detectImageExtension(
   buffer: Buffer,

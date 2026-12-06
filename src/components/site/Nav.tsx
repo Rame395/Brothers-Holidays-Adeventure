@@ -78,6 +78,7 @@ const COMPANY_SUB_LINKS = [
   { label: "Our Team", href: "/our-team" },
   { label: "Our Vision", href: "/our-vision" },
   { label: "Legal Documents", href: "/legal-documents" },
+  { label: "Photo Gallery", href: "/gallery" },
   { label: "Why Brothers Holidays", href: "/why-brothers-holidays" },
   { label: "Responsible Travel", href: "/responsible-travel" },
   { label: "Terms and Conditions", href: "/terms-and-conditions" },
@@ -216,6 +217,7 @@ export function Nav({
     pathname === "/" ||
     pathname === "/about" ||
     pathname === "/our-team" ||
+    pathname === "/gallery" ||
     pathname === "/our-vision" ||
     pathname === "/legal-documents" ||
     pathname === "/why-brothers-holidays" ||
@@ -493,6 +495,7 @@ export function Nav({
   const isCompanyActive =
     pathname === "/about" ||
     pathname === "/our-team" ||
+    pathname === "/gallery" ||
     pathname === "/our-vision" ||
     pathname === "/legal-documents" ||
     pathname === "/why-brothers-holidays" ||

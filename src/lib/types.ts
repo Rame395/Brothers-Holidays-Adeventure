@@ -415,3 +415,16 @@ export interface TeamMemberDTO {
   createdAt: string;
   updatedAt: string;
 }
+
+export interface GalleryItemDTO {
+  id: string;
+  title: string;
+  imageUrl: string;
+  category: string;
+  location?: string | null;
+  caption?: string | null;
+  sortOrder: number;
+  isPublished: boolean;
+  createdAt: string;
+  updatedAt: string;
+}

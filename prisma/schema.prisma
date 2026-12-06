@@ -861,3 +861,19 @@ model TeamMember {
 
   @@index([isPublished, sortOrder])
 }
+
+model GalleryItem {
+  id          String   @id @default(cuid())
+  title       String
+  imageUrl    String
+  category    String   @default("Treks & Trails")
+  location    String?
+  caption     String?  @db.Text
+  sortOrder   Int      @default(0)
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isPublished, sortOrder])
+  @@index([category, isPublished])
+}
