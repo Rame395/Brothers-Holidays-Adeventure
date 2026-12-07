@@ -31,7 +31,21 @@ import {
 } from "lucide-react";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return buildPageMetadata("/");
+  return buildPageMetadata("/", {
+    title:
+      "Brother Holidays | Nepal Trekking & Himalayan Expeditions — BROTHERS Holidays Adventure",
+    keywords: [
+      "Brother Holiday",
+      "Brother Holidays",
+      "Brothers Holidays",
+      "BROTHERS Holidays Adventure",
+      "Nepal trekking",
+      "Himalayan expeditions",
+      "Everest Base Camp Trek",
+      "Annapurna Circuit",
+      "Manaslu Circuit",
+    ],
+  });
 }
 
 export default async function HomePage() {

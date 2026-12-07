@@ -269,6 +269,12 @@ export function buildOrganizationJsonLd(settings: SiteSettingDTO) {
     "@context": "https://schema.org",
     "@type": ["TravelAgency", "LocalBusiness"],
     name: settings.siteName,
+    alternateName: [
+      "Brother Holiday",
+      "Brother Holidays",
+      "Brothers Holidays",
+      "BROTHERS Holidays Adventure",
+    ],
     description: settings.defaultMetaDescription,
     url: getSiteUrl(),
     logo: absoluteUrl("/images/brothers_holidays_adventure_logo_8k.png"),
@@ -366,6 +372,12 @@ export function buildWebSiteJsonLd(settings: SiteSettingDTO) {
     "@context": "https://schema.org",
     "@type": "WebSite",
     name: settings.siteName,
+    alternateName: [
+      "Brother Holiday",
+      "Brother Holidays",
+      "Brothers Holidays",
+      "BROTHERS Holidays Adventure",
+    ],
     url: getSiteUrl(),
     potentialAction: {
       "@type": "SearchAction",

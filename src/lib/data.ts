@@ -52,7 +52,7 @@ const DEFAULT_SITE_SETTINGS: SiteSettingDTO = {
   bingSiteVerification: null,
   facebookPixelId: null,
   defaultMetaTitle:
-    "Nepal Trekking & Himalayan Expeditions | Everest, Annapurna & Manaslu — BROTHERS Holidays Adventure",
+    "Brother Holidays | Nepal Trekking & Himalayan Expeditions — BROTHERS Holidays Adventure",
   defaultMetaDescription:
     "Licensed Kathmandu Sherpa guides leading Everest Base Camp, Annapurna Circuit, Manaslu, Langtang, Tibet & Bhutan treks. Transparent pricing, acclimatization-first itineraries, and 24/7 mountain safety.",
   defaultOgImage: "/images/trips/hero-ama-dablam.jpg",

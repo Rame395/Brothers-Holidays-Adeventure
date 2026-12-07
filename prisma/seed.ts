@@ -53,15 +53,18 @@ const PAGE_SEO_DEFAULTS = [
   {
     routePath: "/",
     pageLabel: "Homepage",
-    metaTitle: "BROTHERS Holidays Adventure — Himalayan Field Journal & Premium Expeditions",
+    metaTitle: "Brother Holidays | Nepal Trekking & Himalayan Expeditions — BROTHERS Holidays Adventure",
     metaDescription:
       "An alpine editorial journal and luxury trekking outfitter in Kathmandu, Nepal. Explore Everest, Annapurna, Manaslu, Langtang, Tibet, and Bhutan with certified Sherpa leads.",
     metaKeywords: [
+      "Brother Holiday",
+      "Brother Holidays",
+      "Brothers Holidays",
+      "BROTHERS Holidays Adventure",
       "Himalayan trekking",
       "Nepal expeditions",
       "Everest Base Camp Trek",
       "Manaslu Circuit",
-      "BROTHERS Holidays Adventure",
     ],
     ogImage: "/images/trips/hero-ama-dablam.jpg",
   },
@@ -703,7 +706,7 @@ async function main() {
       defaultCurrency: "USD",
       usdExchangeRate: 135.0,
       announcementActive: false,
-      defaultMetaTitle: "BROTHERS Holidays Adventure — Himalayan Field Journal & Premium Expeditions",
+      defaultMetaTitle: "Brother Holidays | Nepal Trekking & Himalayan Expeditions — BROTHERS Holidays Adventure",
       defaultMetaDescription:
         "An alpine editorial journal of routes across Nepal, mapped with absolute elevation, topographic precision, and zero commercial filler.",
       defaultOgImage: "/images/trips/hero-ama-dablam.jpg",
