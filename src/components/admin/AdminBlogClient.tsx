@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AdminRole } from "@prisma/client";
 import {
+  ArrowDown,
+  ArrowUp,
   ArrowUpRight,
   CheckCircle2,
   Edit3,
@@ -14,6 +16,7 @@ import {
   Save,
   Search,
   Sparkles,
+  Star,
   Trash2,
   Upload,
   X,
@@ -43,6 +46,7 @@ export interface AdminBlogPostRecord {
   readingTimeMin: number;
   isPublished: boolean;
   isFeatured: boolean;
+  sortOrder: number;
   publishedAt: string;
   updatedAt: string;
   focusKeyword: string | null;
@@ -68,6 +72,7 @@ interface BlogFormState {
   dispatchNo: string;
   isPublished: boolean;
   isFeatured: boolean;
+  sortOrder: number;
   focusKeyword: string;
   metaTitle: string;
   metaDescription: string;
@@ -100,6 +105,7 @@ const EMPTY_FORM: BlogFormState = {
   dispatchNo: "JOURNAL",
   isPublished: true,
   isFeatured: false,
+  sortOrder: 100,
   focusKeyword: "",
   metaTitle: "",
   metaDescription: "",
@@ -185,6 +191,7 @@ export default function AdminBlogClient({
           dispatchNo: post.dispatchNo,
           isPublished: post.isPublished,
           isFeatured: post.isFeatured,
+          sortOrder: post.sortOrder,
           focusKeyword: post.focusKeyword ?? "",
           metaTitle: post.metaTitle ?? "",
           metaDescription: post.metaDescription ?? "",
@@ -259,6 +266,7 @@ export default function AdminBlogClient({
       dispatchNo: post.dispatchNo,
       isPublished: post.isPublished,
       isFeatured: post.isFeatured,
+      sortOrder: post.sortOrder,
       focusKeyword: post.focusKeyword ?? "",
       metaTitle: post.metaTitle ?? "",
       metaDescription: post.metaDescription ?? "",
@@ -349,6 +357,9 @@ export default function AdminBlogClient({
       dispatchNo: form.dispatchNo.trim() || "JOURNAL",
       isPublished: form.isPublished,
       isFeatured: form.isFeatured,
+      sortOrder: Number.isFinite(Number(form.sortOrder))
+        ? Math.max(0, Math.round(Number(form.sortOrder)))
+        : 100,
       focusKeyword: form.focusKeyword.trim() || null,
       metaTitle: form.metaTitle.trim() || null,
       metaDescription: form.metaDescription.trim() || null,
@@ -384,7 +395,9 @@ export default function AdminBlogClient({
       const savedPost = json.post;
       if (editingId) {
         setPosts((prev) =>
-          prev.map((p) => (p.id === savedPost.id ? savedPost : p))
+          prev
+            .map((p) => (p.id === savedPost.id ? savedPost : p))
+            .sort((a, b) => a.sortOrder - b.sortOrder)
         );
         syncEditUrl(savedPost.id);
         setStatusMsg({
@@ -392,7 +405,9 @@ export default function AdminBlogClient({
           text: `Saved changes to "${savedPost.title}".`,
         });
       } else {
-        setPosts((prev) => [savedPost, ...prev]);
+        setPosts((prev) =>
+          [savedPost, ...prev].sort((a, b) => a.sortOrder - b.sortOrder)
+        );
         setEditingId(savedPost.id);
         setSlugManuallyEdited(true);
         syncEditUrl(savedPost.id);
@@ -410,6 +425,81 @@ export default function AdminBlogClient({
     } finally {
       setSaving(false);
     }
+  };
+
+  const [reordering, setReordering] = useState(false);
+
+  const commitOrder = async (
+    nextPosts: AdminBlogPostRecord[],
+    options?: { mainId?: string; message?: string }
+  ) => {
+    if (!canWrite || reordering) return;
+    setReordering(true);
+    setStatusMsg(null);
+    try {
+      const res = await authFetch("/api/admin/blog/reorder", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderedIds: nextPosts.map((p) => p.id),
+          ...(options?.mainId ? { mainId: options.mainId } : {}),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        setStatusMsg({
+          type: "err",
+          text: data.error || "Could not update blog order.",
+        });
+        return;
+      }
+      setPosts(data.posts);
+      if (editingId) {
+        const updated = (data.posts as AdminBlogPostRecord[]).find(
+          (p) => p.id === editingId
+        );
+        if (updated) {
+          setForm((prev) => ({
+            ...prev,
+            sortOrder: updated.sortOrder,
+            isFeatured: updated.isFeatured,
+          }));
+        }
+      }
+      setStatusMsg({
+        type: "ok",
+        text: options?.message || "Blog display order updated.",
+      });
+      router.refresh();
+    } catch {
+      setStatusMsg({
+        type: "err",
+        text: "Network error while updating blog order.",
+      });
+    } finally {
+      setReordering(false);
+    }
+  };
+
+  const handleMovePost = async (postId: string, direction: -1 | 1) => {
+    const idx = posts.findIndex((p) => p.id === postId);
+    const targetIdx = idx + direction;
+    if (idx < 0 || targetIdx < 0 || targetIdx >= posts.length) return;
+    const next = [...posts];
+    const [moved] = next.splice(idx, 1);
+    next.splice(targetIdx, 0, moved);
+    await commitOrder(next, {
+      message: `Moved "${moved.title}" to position #${targetIdx + 1}.`,
+    });
+  };
+
+  const handleSetMainBlog = async (post: AdminBlogPostRecord) => {
+    const remaining = posts.filter((p) => p.id !== post.id);
+    const next = [post, ...remaining];
+    await commitOrder(next, {
+      mainId: post.id,
+      message: `"${post.title}" is now the Main Lead Blog (#1) on the homepage.`,
+    });
   };
 
   const handleDelete = async (post: AdminBlogPostRecord) => {
@@ -1009,6 +1099,26 @@ export default function AdminBlogClient({
                     Featured Story
                   </span>
                 </label>
+
+                <label className="inline-flex items-center gap-2 text-sm font-medium text-[#1c1917]">
+                  <span>Display Order</span>
+                  <input
+                    type="number"
+                    min={0}
+                    disabled={!canWrite}
+                    value={form.sortOrder}
+                    onChange={(e) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        sortOrder: Number(e.target.value),
+                      }))
+                    }
+                    className="w-20 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-sm font-semibold text-[#1c1917] tabular-nums focus:border-[#3f6e15] focus:outline-none"
+                  />
+                  <span className="text-xs text-[#57534d]">
+                    (1 = Main Blog)
+                  </span>
+                </label>
               </div>
             </div>
 
@@ -1108,6 +1218,8 @@ export default function AdminBlogClient({
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {filteredPosts.map((post) => {
+                const globalIndex = posts.findIndex((p) => p.id === post.id);
+                const isMainLead = globalIndex === 0;
                 const seo = analyzeRegionSeo({
                   name: post.title,
                   slug: post.slug,
@@ -1150,6 +1262,16 @@ export default function AdminBlogClient({
                       <div className="min-w-0 flex-1 space-y-1">
                         <div className="flex flex-wrap items-center gap-1.5">
                           <span
+                            className={`rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tabular-nums ${
+                              isMainLead
+                                ? "border-amber-300 bg-amber-50 text-amber-800"
+                                : "border-slate-200 bg-white text-[#57534d]"
+                            }`}
+                          >
+                            #{globalIndex + 1}
+                            {isMainLead ? " · Main Blog" : ""}
+                          </span>
+                          <span
                             className={`rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${
                               post.isPublished
                                 ? "border-emerald-200 bg-emerald-50 text-emerald-700"
@@ -1188,7 +1310,43 @@ export default function AdminBlogClient({
                       </Link>
 
                       {canWrite && (
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {!isMainLead && (
+                            <button
+                              type="button"
+                              disabled={reordering}
+                              onClick={() => handleSetMainBlog(post)}
+                              title="Set as Main Lead Blog (#1) on homepage"
+                              className="inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50/80 hover:bg-amber-100 px-2 py-1.5 text-xs font-semibold text-amber-800 transition-colors cursor-pointer disabled:opacity-50"
+                            >
+                              <Star className="h-3.5 w-3.5" />
+                              <span>Set Main</span>
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            disabled={reordering || globalIndex <= 0}
+                            onClick={() => handleMovePost(post.id, -1)}
+                            title="Move up"
+                            aria-label={`Move ${post.title} up`}
+                            className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white hover:border-[#3f6e15] hover:text-[#3f6e15] p-1.5 text-xs text-[#1c1917] transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                          >
+                            <ArrowUp className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={
+                              reordering ||
+                              globalIndex < 0 ||
+                              globalIndex >= posts.length - 1
+                            }
+                            onClick={() => handleMovePost(post.id, 1)}
+                            title="Move down"
+                            aria-label={`Move ${post.title} down`}
+                            className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white hover:border-[#3f6e15] hover:text-[#3f6e15] p-1.5 text-xs text-[#1c1917] transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                          >
+                            <ArrowDown className="h-3.5 w-3.5" />
+                          </button>
                           <button
                             type="button"
                             onClick={() => startEdit(post)}

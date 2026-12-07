@@ -672,7 +672,7 @@ export async function getPublishedJournalPosts(): Promise<JournalPostDTO[]> {
 
   const rows = await prisma.journalPost.findMany({
     where: { isPublished: true },
-    orderBy: [{ isFeatured: "desc" }, { publishedAt: "desc" }],
+    orderBy: [{ sortOrder: "asc" }, { isFeatured: "desc" }, { publishedAt: "desc" }],
   });
 
   return rows.map((p) => ({
@@ -704,6 +704,7 @@ export async function getPublishedJournalPosts(): Promise<JournalPostDTO[]> {
     mirrored: p.mirrored,
     readingTimeMin: p.readingTimeMin,
     isFeatured: p.isFeatured,
+    sortOrder: p.sortOrder,
     publishedAt: p.publishedAt.toISOString(),
     updatedAt: p.updatedAt.toISOString(),
     focusKeyword: p.focusKeyword,
@@ -757,6 +758,7 @@ export async function getJournalPostBySlug(
     mirrored: p.mirrored,
     readingTimeMin: p.readingTimeMin,
     isFeatured: p.isFeatured,
+    sortOrder: p.sortOrder,
     publishedAt: p.publishedAt.toISOString(),
     updatedAt: p.updatedAt.toISOString(),
     focusKeyword: p.focusKeyword,

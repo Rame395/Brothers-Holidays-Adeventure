@@ -9,7 +9,7 @@ async function AdminBlogGate() {
   const auth = await requireAdmin({ permission: "trips:read" });
 
   const rows = await prisma.journalPost.findMany({
-    orderBy: [{ updatedAt: "desc" }, { publishedAt: "desc" }],
+    orderBy: [{ sortOrder: "asc" }, { isFeatured: "desc" }, { publishedAt: "desc" }],
   });
 
   const initialPosts: AdminBlogPostRecord[] = rows.map((p) => ({
@@ -29,6 +29,7 @@ async function AdminBlogGate() {
     readingTimeMin: p.readingTimeMin,
     isPublished: p.isPublished,
     isFeatured: p.isFeatured,
+    sortOrder: p.sortOrder,
     publishedAt: p.publishedAt.toISOString(),
     updatedAt: p.updatedAt.toISOString(),
     focusKeyword: p.focusKeyword,

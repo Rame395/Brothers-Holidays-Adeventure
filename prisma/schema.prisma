@@ -443,6 +443,7 @@ model JournalPost {
   readingTimeMin   Int        @default(5)
   isPublished      Boolean    @default(true)
   isFeatured       Boolean    @default(false)
+  sortOrder        Int        @default(100)
   publishedAt      DateTime   @default(now())
 
   // SEO Controls
@@ -458,7 +459,7 @@ model JournalPost {
 
   author AdminUser? @relation(fields: [authorId], references: [id], onDelete: SetNull)
 
-  @@index([isPublished, publishedAt])
+  @@index([isPublished, sortOrder, publishedAt])
 }
 
 model TravelGuide {

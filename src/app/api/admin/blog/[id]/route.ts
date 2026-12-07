@@ -114,6 +114,7 @@ export async function PATCH(
           : {}),
         ...(d.isPublished !== undefined ? { isPublished: d.isPublished } : {}),
         ...(d.isFeatured !== undefined ? { isFeatured: d.isFeatured } : {}),
+        ...(d.sortOrder !== undefined ? { sortOrder: d.sortOrder } : {}),
         ...(d.focusKeyword !== undefined
           ? { focusKeyword: d.focusKeyword?.trim() || null }
           : {}),

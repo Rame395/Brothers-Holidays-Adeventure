@@ -318,6 +318,7 @@ export interface JournalPostDTO {
   mirrored: boolean;
   readingTimeMin: number;
   isFeatured: boolean;
+  sortOrder: number;
   publishedAt: string;
   updatedAt: string;
   focusKeyword?: string | null;

@@ -16,6 +16,7 @@ export const blogPostBodySchema = z.object({
   dispatchNo: z.string().trim().optional(),
   isPublished: z.boolean().optional(),
   isFeatured: z.boolean().optional(),
+  sortOrder: z.coerce.number().int().min(0).optional(),
   focusKeyword: z.string().trim().optional().nullable(),
   metaTitle: z.string().trim().optional().nullable(),
   metaDescription: z.string().trim().optional().nullable(),

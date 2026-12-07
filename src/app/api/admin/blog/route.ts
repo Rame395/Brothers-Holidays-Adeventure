@@ -15,7 +15,7 @@ export async function GET(request: Request) {
 
   try {
     const posts = await prisma.journalPost.findMany({
-      orderBy: [{ updatedAt: "desc" }, { publishedAt: "desc" }],
+      orderBy: [{ sortOrder: "asc" }, { isFeatured: "desc" }, { publishedAt: "desc" }],
     });
     return NextResponse.json({ ok: true, posts });
   } catch (err) {
@@ -91,6 +91,7 @@ export async function POST(request: Request) {
         readingTimeMin,
         isPublished: d.isPublished ?? true,
         isFeatured: d.isFeatured ?? false,
+        sortOrder: d.sortOrder ?? 100,
         focusKeyword: d.focusKeyword?.trim() || null,
         metaTitle: d.metaTitle?.trim() || null,
         metaDescription: d.metaDescription?.trim() || null,
