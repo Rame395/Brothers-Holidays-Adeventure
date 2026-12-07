@@ -28,15 +28,15 @@ const optionalDateStringSchema = z.preprocess(
 );
 
 export const itineraryDayInputSchema = z.object({
-  dayLabel: z.string().trim().min(1, "Day label is required").max(64),
+  dayLabel: z.string().trim().min(1, "Day label is required"),
   title: z.string().trim().min(2, "Day title is required"),
-  altitude: z.coerce.number().int().min(0).max(9000).default(0),
+  altitude: z.coerce.number().int().min(0).default(0),
   note: optionalUnlimitedString,
   meals: optionalUnlimitedString,
   accommodation: optionalUnlimitedString,
   distanceKm: z.preprocess(
     (val) => (val === "" || val === null || val === undefined ? null : val),
-    z.coerce.number().min(0).max(500).nullable().optional()
+    z.coerce.number().min(0).nullable().optional()
   ),
   durationHrs: optionalUnlimitedString,
   transport: optionalUnlimitedString,
@@ -55,14 +55,14 @@ export const departureInputSchema = z.object({
   endDate: optionalDateStringSchema,
   priceOverride: z.preprocess(
     (val) => (val === "" || val === null || val === undefined ? null : val),
-    z.coerce.number().int().min(0).max(50000000).nullable().optional()
+    z.coerce.number().int().min(0).nullable().optional()
   ),
-  seatsTotal: z.coerce.number().int().min(1).max(100).default(8),
-  seatsBooked: z.coerce.number().int().min(0).max(100).default(0),
+  seatsTotal: z.coerce.number().int().min(1).default(8),
+  seatsBooked: z.coerce.number().int().min(0).default(0),
   status: z
     .enum(["OPEN", "LIMITED", "GUARANTEED", "SOLD_OUT", "CANCELLED"])
     .default("OPEN"),
-  notes: optionalTrimmedString(500),
+  notes: optionalUnlimitedString,
 });
 
 export const faqInputSchema = z.object({
@@ -71,8 +71,8 @@ export const faqInputSchema = z.object({
 });
 
 export const reviewInputSchema = z.object({
-  authorName: z.string().trim().min(2, "Reviewer name is required").max(160),
-  authorCountry: optionalTrimmedString(120),
+  authorName: z.string().trim().min(2, "Reviewer name is required"),
+  authorCountry: optionalUnlimitedString,
   rating: z.coerce.number().int().min(1).max(5).default(5),
   title: optionalUnlimitedString,
   comment: z.string().trim().min(5, "Review comment is required"),
@@ -117,14 +117,14 @@ export const serviceGroupInputSchema = z.object({
 
 export const priceTierInputSchema = z
   .object({
-    id: z.string().trim().min(1).max(64),
-    minGroup: z.coerce.number().int().min(1).max(100),
-    maxGroup: z.coerce.number().int().min(1).max(100),
-    label: optionalTrimmedString(100),
-    price: z.coerce.number().int().min(1000).max(50000000),
+    id: z.string().trim().min(1),
+    minGroup: z.coerce.number().int().min(1),
+    maxGroup: z.coerce.number().int().min(1),
+    label: optionalUnlimitedString,
+    price: z.coerce.number().int().min(0),
     priceUsd: z.preprocess(
       (val) => (val === "" || val === null || val === undefined ? null : val),
-      z.coerce.number().int().min(0).max(500000).nullable().optional()
+      z.coerce.number().int().min(0).nullable().optional()
     ),
   })
   .refine((t) => t.maxGroup >= t.minGroup, {
@@ -132,31 +132,30 @@ export const priceTierInputSchema = z
   });
 
 export const tripCreateSchema = z.object({
-  name: z.string().trim().min(2, "Trip name is required").max(160),
-  slug: z.string().trim().max(120).optional().nullable(),
-  country: z.string().trim().min(1, "Country is required").max(96),
+  name: z.string().trim().min(2, "Trip name is required"),
+  slug: z.string().trim().optional().nullable(),
+  country: z.string().trim().min(1, "Country is required"),
   categories: z
     .array(z.string().trim().min(1))
     .min(1, "Select at least one category"),
-  region: optionalTrimmedString(96),
+  region: optionalUnlimitedString,
   area: z
     .string()
     .trim()
-    .min(2, "Area / region display label is required")
-    .max(120),
-  image: z.string().trim().min(1).max(300).default("/images/trips/everest.jpg"),
+    .min(2, "Area / region display label is required"),
+  image: z.string().trim().min(1).default("/images/trips/everest.jpg"),
   gallery: z.array(z.string().trim().min(1)).optional().default([]),
-  mapImage: optionalTrimmedString(300),
-  videoUrl: optionalTrimmedString(300),
-  days: z.coerce.number().int().min(1).max(120),
-  maxAltitude: z.coerce.number().int().min(0).max(9000),
-  difficulty: z.string().trim().min(2).max(60).default("Moderate"),
-  price: z.coerce.number().int().min(1000).max(50000000),
+  mapImage: optionalUnlimitedString,
+  videoUrl: optionalUnlimitedString,
+  days: z.coerce.number().int().min(1),
+  maxAltitude: z.coerce.number().int().min(0),
+  difficulty: z.string().trim().min(2).default("Moderate"),
+  price: z.coerce.number().int().min(0),
   priceUsd: z.preprocess(
     (val) => (val === "" || val === null || val === undefined ? null : val),
-    z.coerce.number().int().min(0).max(500000).nullable().optional()
+    z.coerce.number().int().min(0).nullable().optional()
   ),
-  groupMax: z.coerce.number().int().min(1).max(50).default(8),
+  groupMax: z.coerce.number().int().min(1).default(8),
   seasonMonths: z
     .array(z.coerce.number().int().min(1).max(12))
     .optional()
@@ -190,7 +189,7 @@ export const tripCreateSchema = z.object({
   isPublished: z.boolean().optional().default(true),
   isFeatured: z.boolean().optional().default(false),
   isTopTrek: z.boolean().optional().default(false),
-  featuredOrder: z.coerce.number().int().min(0).max(999).optional().default(0),
+  featuredOrder: z.coerce.number().int().min(0).optional().default(0),
   metaTitle: optionalUnlimitedString,
   metaDescription: optionalUnlimitedString,
   itinerary: z.array(itineraryDayInputSchema).optional().default([]),
@@ -200,25 +199,25 @@ export const tripCreateSchema = z.object({
 });
 
 export const tripPatchSchema = z.object({
-  name: z.string().trim().min(2).max(160).optional(),
-  slug: z.string().trim().max(120).optional(),
-  country: z.string().trim().min(1).max(96).optional(),
+  name: z.string().trim().min(2).optional(),
+  slug: z.string().trim().optional(),
+  country: z.string().trim().min(1).optional(),
   categories: z.array(z.string().trim().min(1)).min(1).optional(),
-  region: optionalTrimmedString(96),
-  area: z.string().trim().min(2).max(120).optional(),
-  image: z.string().trim().min(1).max(300).optional(),
+  region: optionalUnlimitedString,
+  area: z.string().trim().min(2).optional(),
+  image: z.string().trim().min(1).optional(),
   gallery: z.array(z.string().trim().min(1)).optional(),
-  mapImage: optionalTrimmedString(300),
-  videoUrl: optionalTrimmedString(300),
-  days: z.coerce.number().int().min(1).max(120).optional(),
-  maxAltitude: z.coerce.number().int().min(0).max(9000).optional(),
-  difficulty: z.string().trim().min(2).max(60).optional(),
-  price: z.coerce.number().int().min(1000).max(50000000).optional(),
+  mapImage: optionalUnlimitedString,
+  videoUrl: optionalUnlimitedString,
+  days: z.coerce.number().int().min(1).optional(),
+  maxAltitude: z.coerce.number().int().min(0).optional(),
+  difficulty: z.string().trim().min(2).optional(),
+  price: z.coerce.number().int().min(0).optional(),
   priceUsd: z.preprocess(
     (val) => (val === "" || val === null || val === undefined ? null : val),
-    z.coerce.number().int().min(0).max(500000).nullable().optional()
+    z.coerce.number().int().min(0).nullable().optional()
   ),
-  groupMax: z.coerce.number().int().min(1).max(50).optional(),
+  groupMax: z.coerce.number().int().min(1).optional(),
   seasonMonths: z.array(z.coerce.number().int().min(1).max(12)).optional(),
   startPoint: z.string().trim().min(2).optional(),
   endPoint: z.string().trim().min(2).optional(),
@@ -250,7 +249,7 @@ export const tripPatchSchema = z.object({
   isPublished: z.boolean().optional(),
   isFeatured: z.boolean().optional(),
   isTopTrek: z.boolean().optional(),
-  featuredOrder: z.coerce.number().int().min(0).max(999).optional(),
+  featuredOrder: z.coerce.number().int().min(0).optional(),
   metaTitle: optionalUnlimitedString,
   metaDescription: optionalUnlimitedString,
   itinerary: z.array(itineraryDayInputSchema).optional(),
