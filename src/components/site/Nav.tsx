@@ -184,33 +184,29 @@ export function Nav({
     [taxonomy]
   );
   const destinationCountries = useMemo(() => {
-    const activeFromDb = (taxonomy?.countries ?? []).filter(
-      (c) => c.isActive !== false
-    );
-    const bySlug = new Map(activeFromDb.map((c) => [c.slug, c]));
-    const ordered: { slug: string; name: string; desc: string }[] = [];
-    for (const def of DEFAULT_DESTINATION_COUNTRIES) {
-      const dbMatch = bySlug.get(def.slug);
-      ordered.push({
-        slug: def.slug,
-        name: dbMatch?.name ?? def.name,
+    const activeFromDb = (taxonomy?.countries ?? [])
+      .filter((c) => c.isActive !== false)
+      .slice()
+      .sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name));
+
+    if (activeFromDb.length > 0) {
+      return activeFromDb.map((c) => ({
+        slug: c.slug,
+        name: c.name,
         desc:
-          dbMatch?.blurb?.trim() ||
-          DESTINATION_COUNTRY_DESCS[def.slug] ||
-          `Guided treks & tours in ${dbMatch?.name ?? def.name}`,
-      });
-      bySlug.delete(def.slug);
+          c.blurb?.trim() ||
+          DESTINATION_COUNTRY_DESCS[c.slug] ||
+          `Guided treks & adventure tours in ${c.name}`,
+      }));
     }
-    for (const extra of bySlug.values()) {
-      ordered.push({
-        slug: extra.slug,
-        name: extra.name,
-        desc:
-          extra.blurb?.trim() ||
-          `Guided treks & adventure tours in ${extra.name}`,
-      });
-    }
-    return ordered;
+
+    return DEFAULT_DESTINATION_COUNTRIES.map((def) => ({
+      slug: def.slug,
+      name: def.name,
+      desc:
+        DESTINATION_COUNTRY_DESCS[def.slug] ||
+        `Guided treks & tours in ${def.name}`,
+    }));
   }, [taxonomy]);
 
   const tripsSource = useMemo<NavTripDTO[]>(() => {
