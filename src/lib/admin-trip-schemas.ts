@@ -28,20 +28,20 @@ const optionalDateStringSchema = z.preprocess(
 );
 
 export const itineraryDayInputSchema = z.object({
-  dayLabel: z.string().trim().min(1, "Day label is required").max(32),
-  title: z.string().trim().min(2, "Day title is required").max(200),
+  dayLabel: z.string().trim().min(1, "Day label is required").max(64),
+  title: z.string().trim().min(2, "Day title is required"),
   altitude: z.coerce.number().int().min(0).max(9000).default(0),
   note: optionalUnlimitedString,
-  meals: optionalTrimmedString(120),
-  accommodation: optionalTrimmedString(160),
+  meals: optionalUnlimitedString,
+  accommodation: optionalUnlimitedString,
   distanceKm: z.preprocess(
     (val) => (val === "" || val === null || val === undefined ? null : val),
     z.coerce.number().min(0).max(500).nullable().optional()
   ),
-  durationHrs: optionalTrimmedString(60),
-  transport: optionalTrimmedString(120),
+  durationHrs: optionalUnlimitedString,
+  transport: optionalUnlimitedString,
   image: optionalTrimmedString(300),
-  guideLabel: optionalTrimmedString(200),
+  guideLabel: optionalUnlimitedString,
   guideUrl: optionalTrimmedString(300),
   tips: z
     .array(z.string().trim().min(1))
@@ -66,15 +66,15 @@ export const departureInputSchema = z.object({
 });
 
 export const faqInputSchema = z.object({
-  question: z.string().trim().min(3, "FAQ question is required").max(300),
+  question: z.string().trim().min(3, "FAQ question is required"),
   answer: z.string().trim().min(3, "FAQ answer is required"),
 });
 
 export const reviewInputSchema = z.object({
-  authorName: z.string().trim().min(2, "Reviewer name is required").max(120),
-  authorCountry: optionalTrimmedString(80),
+  authorName: z.string().trim().min(2, "Reviewer name is required").max(160),
+  authorCountry: optionalTrimmedString(120),
   rating: z.coerce.number().int().min(1).max(5).default(5),
-  title: optionalTrimmedString(160),
+  title: optionalUnlimitedString,
   comment: z.string().trim().min(5, "Review comment is required"),
   tripDate: optionalDateStringSchema,
   verified: z.boolean().optional().default(true),
@@ -83,7 +83,7 @@ export const reviewInputSchema = z.object({
 
 export const customSectionInputSchema = z.object({
   id: z.string().trim().min(1).max(64),
-  title: z.string().trim().min(2, "Section title is required").max(160),
+  title: z.string().trim().min(2, "Section title is required"),
   content: z
     .string()
     .trim()
@@ -96,7 +96,7 @@ export const customSectionInputSchema = z.object({
 
 export const serviceGroupInputSchema = z.object({
   id: z.string().trim().min(1).max(64),
-  title: z.string().trim().min(2, "Category title is required").max(160),
+  title: z.string().trim().min(2, "Category title is required"),
   icon: z
     .enum([
       "accommodation",
@@ -109,7 +109,7 @@ export const serviceGroupInputSchema = z.object({
       "info",
     ])
     .default("info"),
-  subtitle: optionalTrimmedString(240),
+  subtitle: optionalUnlimitedString,
   items: z
     .array(z.string().trim().min(1))
     .min(1, "Add at least one bullet item to each category"),
@@ -161,19 +161,19 @@ export const tripCreateSchema = z.object({
     .array(z.coerce.number().int().min(1).max(12))
     .optional()
     .default([3, 4, 5, 10, 11]),
-  startPoint: z.string().trim().min(2).max(120).default("Kathmandu"),
-  endPoint: z.string().trim().min(2).max(120).default("Kathmandu"),
-  tagline: z.string().trim().min(2, "Tagline is required").max(240),
+  startPoint: z.string().trim().min(2).default("Kathmandu"),
+  endPoint: z.string().trim().min(2).default("Kathmandu"),
+  tagline: z.string().trim().min(2, "Tagline is required"),
   overview: z.string().trim().min(10, "Overview must be at least 10 characters"),
   itineraryIntro: optionalUnlimitedString,
   highlights: z.array(z.string().trim().min(1)).optional().default([]),
   includes: z.array(z.string().trim().min(1)).optional().default([]),
   excludes: z.array(z.string().trim().min(1)).optional().default([]),
   gearList: z.array(z.string().trim().min(1)).optional().default([]),
-  accommodationSummary: optionalTrimmedString(240),
-  mealsSummary: optionalTrimmedString(240),
-  transportSummary: optionalTrimmedString(240),
-  weatherLocation: optionalTrimmedString(160),
+  accommodationSummary: optionalUnlimitedString,
+  mealsSummary: optionalUnlimitedString,
+  transportSummary: optionalUnlimitedString,
+  weatherLocation: optionalUnlimitedString,
   weatherLat: z.preprocess(
     (val) => (val === "" || val === null || val === undefined ? null : val),
     z.coerce.number().min(-90).max(90).nullable().optional()
@@ -183,16 +183,16 @@ export const tripCreateSchema = z.object({
     z.coerce.number().min(-180).max(180).nullable().optional()
   ),
   customSections: z.array(customSectionInputSchema).optional().default([]),
-  includeGroups: z.array(serviceGroupInputSchema).max(20).optional().default([]),
-  excludeGroups: z.array(serviceGroupInputSchema).max(20).optional().default([]),
-  priceTiers: z.array(priceTierInputSchema).max(15).optional().default([]),
-  badge: optionalTrimmedString(60),
+  includeGroups: z.array(serviceGroupInputSchema).optional().default([]),
+  excludeGroups: z.array(serviceGroupInputSchema).optional().default([]),
+  priceTiers: z.array(priceTierInputSchema).optional().default([]),
+  badge: optionalUnlimitedString,
   isPublished: z.boolean().optional().default(true),
   isFeatured: z.boolean().optional().default(false),
   isTopTrek: z.boolean().optional().default(false),
   featuredOrder: z.coerce.number().int().min(0).max(999).optional().default(0),
-  metaTitle: optionalTrimmedString(160),
-  metaDescription: optionalTrimmedString(320),
+  metaTitle: optionalUnlimitedString,
+  metaDescription: optionalUnlimitedString,
   itinerary: z.array(itineraryDayInputSchema).optional().default([]),
   departures: z.array(departureInputSchema).optional().default([]),
   faqs: z.array(faqInputSchema).optional().default([]),
@@ -220,9 +220,9 @@ export const tripPatchSchema = z.object({
   ),
   groupMax: z.coerce.number().int().min(1).max(50).optional(),
   seasonMonths: z.array(z.coerce.number().int().min(1).max(12)).optional(),
-  startPoint: z.string().trim().min(2).max(120).optional(),
-  endPoint: z.string().trim().min(2).max(120).optional(),
-  tagline: z.string().trim().min(2).max(240).optional(),
+  startPoint: z.string().trim().min(2).optional(),
+  endPoint: z.string().trim().min(2).optional(),
+  tagline: z.string().trim().min(2).optional(),
   overview: z.string().trim().min(10).optional(),
   itineraryIntro: optionalUnlimitedString,
   expectedUpdatedAt: z.string().trim().optional().nullable(),
@@ -230,10 +230,10 @@ export const tripPatchSchema = z.object({
   includes: z.array(z.string().trim().min(1)).optional(),
   excludes: z.array(z.string().trim().min(1)).optional(),
   gearList: z.array(z.string().trim().min(1)).optional(),
-  accommodationSummary: optionalTrimmedString(240),
-  mealsSummary: optionalTrimmedString(240),
-  transportSummary: optionalTrimmedString(240),
-  weatherLocation: optionalTrimmedString(160),
+  accommodationSummary: optionalUnlimitedString,
+  mealsSummary: optionalUnlimitedString,
+  transportSummary: optionalUnlimitedString,
+  weatherLocation: optionalUnlimitedString,
   weatherLat: z.preprocess(
     (val) => (val === "" || val === null || val === undefined ? null : val),
     z.coerce.number().min(-90).max(90).nullable().optional()
@@ -243,16 +243,16 @@ export const tripPatchSchema = z.object({
     z.coerce.number().min(-180).max(180).nullable().optional()
   ),
   customSections: z.array(customSectionInputSchema).optional(),
-  includeGroups: z.array(serviceGroupInputSchema).max(20).optional(),
-  excludeGroups: z.array(serviceGroupInputSchema).max(20).optional(),
-  priceTiers: z.array(priceTierInputSchema).max(15).optional(),
-  badge: optionalTrimmedString(60),
+  includeGroups: z.array(serviceGroupInputSchema).optional(),
+  excludeGroups: z.array(serviceGroupInputSchema).optional(),
+  priceTiers: z.array(priceTierInputSchema).optional(),
+  badge: optionalUnlimitedString,
   isPublished: z.boolean().optional(),
   isFeatured: z.boolean().optional(),
   isTopTrek: z.boolean().optional(),
   featuredOrder: z.coerce.number().int().min(0).max(999).optional(),
-  metaTitle: optionalTrimmedString(160),
-  metaDescription: optionalTrimmedString(320),
+  metaTitle: optionalUnlimitedString,
+  metaDescription: optionalUnlimitedString,
   itinerary: z.array(itineraryDayInputSchema).optional(),
   departures: z.array(departureInputSchema).optional(),
   faqs: z.array(faqInputSchema).optional(),

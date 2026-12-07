@@ -52,10 +52,13 @@ export async function POST(request: Request) {
     const body = await request.json();
     const parsed = tripCreateSchema.safeParse(body);
     if (!parsed.success) {
+      const issue = parsed.error.issues[0];
+      const fieldPrefix =
+        issue?.path && issue.path.length > 0 ? `${issue.path.join(".")}: ` : "";
       return NextResponse.json(
         {
           ok: false,
-          error: parsed.error.issues[0]?.message || "Invalid trip payload",
+          error: `${fieldPrefix}${issue?.message || "Invalid trip payload"}`,
         },
         { status: 400 }
       );
