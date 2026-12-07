@@ -25,8 +25,20 @@ import type {
   TripCategoryDTO,
 } from "@/lib/types";
 
-type ActiveDesktopMenu = "treks" | "activities" | "guides" | "company" | null;
-type MobileSection = "treks" | "activities" | "guides" | "company" | null;
+type ActiveDesktopMenu =
+  | "destinations"
+  | "treks"
+  | "activities"
+  | "guides"
+  | "company"
+  | null;
+type MobileSection =
+  | "destinations"
+  | "treks"
+  | "activities"
+  | "guides"
+  | "company"
+  | null;
 
 const PRIORITY_TREK_ORDER: readonly string[] = [
   "everest-base-camp-trek",
@@ -73,6 +85,17 @@ const FALLBACK_REGIONS: DestinationRegionDTO[] = REGIONS.map((r, i) => ({
   isActive: true,
 }));
 
+const DESTINATION_COUNTRY_DESCS: Record<string, string> = {
+  nepal: "Everest, Annapurna, Manaslu, Langtang & Mustang",
+  tibet: "Lhasa, Everest North Base Camp & Mount Kailash",
+  bhutan: "Paro, Thimphu, Punakha & Tiger's Nest",
+};
+
+const DEFAULT_DESTINATION_COUNTRIES = [
+  { slug: "nepal", name: "Nepal" },
+  { slug: "tibet", name: "Tibet" },
+  { slug: "bhutan", name: "Bhutan" },
+];
 const COMPANY_SUB_LINKS = [
   { label: "About Us", href: "/about" },
   { label: "Our Team", href: "/our-team" },
@@ -160,6 +183,35 @@ export function Nav({
       ),
     [taxonomy]
   );
+  const destinationCountries = useMemo(() => {
+    const activeFromDb = (taxonomy?.countries ?? []).filter(
+      (c) => c.isActive !== false
+    );
+    const bySlug = new Map(activeFromDb.map((c) => [c.slug, c]));
+    const ordered: { slug: string; name: string; desc: string }[] = [];
+    for (const def of DEFAULT_DESTINATION_COUNTRIES) {
+      const dbMatch = bySlug.get(def.slug);
+      ordered.push({
+        slug: def.slug,
+        name: dbMatch?.name ?? def.name,
+        desc:
+          dbMatch?.blurb?.trim() ||
+          DESTINATION_COUNTRY_DESCS[def.slug] ||
+          `Guided treks & tours in ${dbMatch?.name ?? def.name}`,
+      });
+      bySlug.delete(def.slug);
+    }
+    for (const extra of bySlug.values()) {
+      ordered.push({
+        slug: extra.slug,
+        name: extra.name,
+        desc:
+          extra.blurb?.trim() ||
+          `Guided treks & adventure tours in ${extra.name}`,
+      });
+    }
+    return ordered;
+  }, [taxonomy]);
 
   const tripsSource = useMemo<NavTripDTO[]>(() => {
     if (navTrips && navTrips.length > 0) return navTrips;
@@ -486,8 +538,12 @@ export function Nav({
         : "text-white/92 hover:bg-white/12 hover:text-white"
     }`;
 
+  const isDestinationsActive =
+    pathname === "/destinations" ||
+    pathname.startsWith("/destinations/country/");
   const isTreksActive =
-    pathname.startsWith("/destinations") || pathname.startsWith("/treks");
+    (pathname.startsWith("/destinations") && !isDestinationsActive) ||
+    pathname.startsWith("/treks");
   const isGuidesActive =
     pathname.startsWith("/guides") ||
     pathname.startsWith("/journal") ||
@@ -569,6 +625,72 @@ export function Nav({
 
           {/* Center: Calm Editorial Navigation */}
           <div className="hidden lg:flex items-center gap-1">
+            {/* 0. Destinations */}
+            <div className="relative flex items-center">
+              <button
+                type="button"
+                onMouseEnter={() => openMenu("destinations")}
+                onFocus={() => openMenu("destinations")}
+                onClick={() =>
+                  setActiveMenu((m) =>
+                    m === "destinations" ? null : "destinations"
+                  )
+                }
+                aria-expanded={activeMenu === "destinations"}
+                className={triggerBtnClass(
+                  activeMenu === "destinations",
+                  isDestinationsActive
+                )}
+              >
+                <span>Destinations</span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 opacity-70 transition-transform duration-150 ${
+                    activeMenu === "destinations" ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+
+              {activeMenu === "destinations" && (
+                <div
+                  onMouseEnter={() => openMenu("destinations")}
+                  className="absolute left-0 top-full pt-2 w-80 z-50"
+                >
+                  <div className="rounded-[16px] border border-[#e7e3dc] bg-white p-2 shadow-[0_20px_50px_-18px_rgba(28,25,23,0.18)]">
+                    <div className="space-y-0.5">
+                      {destinationCountries.map((country) => (
+                        <Link
+                          key={country.slug}
+                          href={`/destinations/country/${country.slug}`}
+                          onClick={closeAllMenus}
+                          className="group block rounded-[10px] px-3.5 py-2.5 hover:bg-[#faf9f6] transition-colors"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[13.5px] font-semibold text-[#111827] group-hover:text-[#3f6e15] transition-colors">
+                              {country.name}
+                            </span>
+                            <ChevronRight className="w-3.5 h-3.5 text-[#a8a29e] group-hover:text-[#3f6e15] shrink-0 transition-colors" />
+                          </div>
+                          <div className="text-[12px] text-[#57534d] mt-0.5 leading-snug line-clamp-1">
+                            {country.desc}
+                          </div>
+                        </Link>
+                      ))}
+                    </div>
+                    <div className="mt-1.5 pt-1.5 border-t border-[#efece6]">
+                      <Link
+                        href="/destinations"
+                        onClick={closeAllMenus}
+                        className="flex items-center justify-between rounded-[10px] px-3.5 py-2 text-[12.5px] font-semibold text-[#3f6e15] hover:bg-[#faf9f6] transition-colors"
+                      >
+                        <span>Explore All Destinations</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
             {/* 1. Treks in Nepal */}
             <button
               type="button"
@@ -1266,6 +1388,51 @@ export function Nav({
         {open && (
           <div className="border-t border-[#e7e3dc] bg-white text-[#111827] px-4 sm:px-6 py-4 lg:hidden shadow-xl max-h-[82vh] overflow-y-auto">
             <div className="divide-y divide-[#efece6]">
+              {/* Mobile Accordion 0: Destinations */}
+              <div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setMobileSection((s) =>
+                      s === "destinations" ? null : "destinations"
+                    )
+                  }
+                  className="flex w-full min-h-[44px] items-center justify-between py-2.5 text-left text-[14px] font-semibold text-[#111827]"
+                >
+                  <span>Destinations</span>
+                  <ChevronDown
+                    className={`w-4 h-4 transition-transform ${
+                      mobileSection === "destinations"
+                        ? "rotate-180 text-[#3f6e15]"
+                        : "text-[#78716c]"
+                    }`}
+                  />
+                </button>
+                {mobileSection === "destinations" && (
+                  <div className="pb-3 space-y-1.5">
+                    {destinationCountries.map((country) => (
+                      <Link
+                        key={country.slug}
+                        href={`/destinations/country/${country.slug}`}
+                        onClick={closeAllMenus}
+                        className="flex items-center justify-between rounded-[10px] border border-[#e7e3dc] bg-[#faf9f6] px-3.5 py-2.5 text-[13.5px] font-semibold text-[#111827] hover:text-[#3f6e15]"
+                      >
+                        <span>{country.name}</span>
+                        <ChevronRight className="w-4 h-4 text-[#78716c]" />
+                      </Link>
+                    ))}
+                    <Link
+                      href="/destinations"
+                      onClick={closeAllMenus}
+                      className="inline-flex items-center gap-1.5 pt-1 text-[13px] font-medium text-[#3f6e15] hover:underline"
+                    >
+                      <span>Explore All Destinations</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
+                )}
+              </div>
+
               {/* Mobile Accordion 1: Treks in Nepal */}
               <div>
                 <button
