@@ -1598,11 +1598,11 @@ export default function AdminTripEditorClient({
     for (let i = 0; i < form.priceTiers.length; i += 1) {
       const t = form.priceTiers[i];
       const hasAny = Boolean(t.minGroup.trim() || t.maxGroup.trim() || t.label.trim() || t.price.trim() || t.priceUsd.trim());
-      if (hasAny && (!t.minGroup.trim() || !t.maxGroup.trim() || !t.price.trim())) {
+      if (hasAny && (!t.minGroup.trim() || !t.maxGroup.trim() || (!t.priceUsd.trim() && !t.price.trim()))) {
         selectTab("cost");
         setStatusMsg({
           type: "err",
-          text: `Group Pricing Tier #${i + 1} needs Min Group, Max Group, and Price before saving — nothing was deleted.`,
+          text: `Group Pricing Tier #${i + 1} needs Min Group, Max Group, and Price (USD) before saving — nothing was deleted.`,
         });
         statusBannerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
         return;
@@ -1734,10 +1734,15 @@ export default function AdminTripEditorClient({
       days: Math.max(1, Number.parseInt(form.days || "1", 10) || 1),
       maxAltitude: Math.max(0, Number.parseInt(form.maxAltitude || "0", 10) || 0),
       difficulty: form.difficulty,
-      price: Math.max(1000, Number.parseInt(form.price || "1000", 10) || 1000),
+      price:
+        form.price.trim() !== ""
+          ? Math.max(0, Number.parseInt(form.price, 10) || 0)
+          : form.priceUsd.trim() !== ""
+          ? Math.round((Number.parseInt(form.priceUsd, 10) || 0) * 135)
+          : 1000,
       priceUsd:
         form.priceUsd.trim() !== ""
-          ? Number.parseInt(form.priceUsd, 10)
+          ? Math.max(0, Number.parseInt(form.priceUsd, 10) || 0)
           : null,
       groupMax: Math.max(1, Number.parseInt(form.groupMax || "8", 10) || 8),
       seasonMonths:
@@ -1795,7 +1800,7 @@ export default function AdminTripEditorClient({
           (t) =>
             t.minGroup.trim() !== "" &&
             t.maxGroup.trim() !== "" &&
-            t.price.trim() !== ""
+            (t.priceUsd.trim() !== "" || t.price.trim() !== "")
         )
         .map((t) => {
           const minG = Math.max(1, Number.parseInt(t.minGroup || "1", 10) || 1);
@@ -1803,19 +1808,23 @@ export default function AdminTripEditorClient({
             minG,
             Number.parseInt(t.maxGroup || String(minG), 10) || minG
           );
+          const usdVal =
+            t.priceUsd.trim() !== ""
+              ? Math.max(0, Number.parseInt(t.priceUsd, 10) || 0)
+              : null;
+          const nprVal =
+            t.price.trim() !== ""
+              ? Math.max(0, Number.parseInt(t.price, 10) || 0)
+              : usdVal !== null
+              ? Math.round(usdVal * 135)
+              : 0;
           return {
             id: t.id,
             minGroup: minG,
             maxGroup: maxG,
             label: t.label.trim() || null,
-            price: Math.max(
-              1000,
-              Number.parseInt(t.price || "1000", 10) || 1000
-            ),
-            priceUsd:
-              t.priceUsd.trim() !== ""
-                ? Number.parseInt(t.priceUsd, 10)
-                : null,
+            price: nprVal,
+            priceUsd: usdVal,
           };
         }),
       badge: form.badge.trim() || null,
@@ -3915,20 +3924,7 @@ export default function AdminTripEditorClient({
             </p>
             <div className="grid gap-4 sm:grid-cols-3">
               <div>
-                <label className={LABEL_CLS}>Price (NPR Rs.) *</label>
-                <input
-                  type="number"
-                  min={1000}
-                  disabled={!canWrite}
-                  value={form.price}
-                  onChange={(e) =>
-                    setForm((prev) => ({ ...prev, price: e.target.value }))
-                  }
-                  className={`${INPUT_CLS} font-mono`}
-                />
-              </div>
-              <div>
-                <label className={LABEL_CLS}>Price (USD $) — Optional</label>
+                <label className={LABEL_CLS}>Price (USD $) *</label>
                 <input
                   type="number"
                   min={0}
@@ -3938,6 +3934,20 @@ export default function AdminTripEditorClient({
                     setForm((prev) => ({ ...prev, priceUsd: e.target.value }))
                   }
                   placeholder="e.g. 1290"
+                  className={`${INPUT_CLS} font-mono`}
+                />
+              </div>
+              <div>
+                <label className={LABEL_CLS}>Price (NPR Rs.) — Optional</label>
+                <input
+                  type="number"
+                  min={0}
+                  disabled={!canWrite}
+                  value={form.price}
+                  onChange={(e) =>
+                    setForm((prev) => ({ ...prev, price: e.target.value }))
+                  }
+                  placeholder="Auto from USD if blank"
                   className={`${INPUT_CLS} font-mono`}
                 />
               </div>
@@ -3973,14 +3983,20 @@ export default function AdminTripEditorClient({
                   <button
                     type="button"
                     onClick={() => {
-                      const base = Math.max(
-                        1000,
-                        Number.parseInt(form.price || "100000", 10) || 100000
-                      );
                       const baseUsd =
                         form.priceUsd.trim() !== ""
-                          ? Number.parseInt(form.priceUsd, 10)
-                          : null;
+                          ? Math.max(0, Number.parseInt(form.priceUsd, 10) || 0)
+                          : Math.max(
+                              1,
+                              Math.round(
+                                (Number.parseInt(form.price || "155000", 10) ||
+                                  155000) / 135
+                              )
+                            );
+                      const base =
+                        form.price.trim() !== ""
+                          ? Math.max(0, Number.parseInt(form.price, 10) || 0)
+                          : Math.round(baseUsd * 135);
                       const ts = Date.now();
                       setForm((prev) => ({
                         ...prev,
@@ -3990,30 +4006,28 @@ export default function AdminTripEditorClient({
                             minGroup: "1",
                             maxGroup: "1",
                             label: "1 person",
-                            price: String(base),
-                            priceUsd: baseUsd !== null ? String(baseUsd) : "",
+                            price: prev.price.trim() ? String(base) : "",
+                            priceUsd: String(baseUsd),
                           },
                           {
                             id: `tier-${ts}-2`,
                             minGroup: "2",
                             maxGroup: "5",
                             label: "2 - 5 people",
-                            price: String(Math.round((base * 0.95) / 100) * 100),
-                            priceUsd:
-                              baseUsd !== null
-                                ? String(Math.round(baseUsd * 0.95))
-                                : "",
+                            price: prev.price.trim()
+                              ? String(Math.round((base * 0.95) / 100) * 100)
+                              : "",
+                            priceUsd: String(Math.round(baseUsd * 0.95)),
                           },
                           {
                             id: `tier-${ts}-3`,
                             minGroup: "6",
                             maxGroup: "12",
                             label: "6 - 12 people",
-                            price: String(Math.round((base * 0.9) / 100) * 100),
-                            priceUsd:
-                              baseUsd !== null
-                                ? String(Math.round(baseUsd * 0.9))
-                                : "",
+                            price: prev.price.trim()
+                              ? String(Math.round((base * 0.9) / 100) * 100)
+                              : "",
+                            priceUsd: String(Math.round(baseUsd * 0.9)),
                           },
                         ],
                       }));
@@ -4035,7 +4049,7 @@ export default function AdminTripEditorClient({
                             minGroup: String(prev.priceTiers.length === 0 ? 1 : 2),
                             maxGroup: String(prev.priceTiers.length === 0 ? 1 : 8),
                             label: "",
-                            price: prev.price || "100000",
+                            price: "",
                             priceUsd: prev.priceUsd || "",
                           },
                         ],
@@ -4105,22 +4119,7 @@ export default function AdminTripEditorClient({
                       />
                     </div>
                     <div>
-                      <label className={LABEL_CLS}>Price (NPR)</label>
-                      <input
-                        type="number"
-                        min={1000}
-                        disabled={!canWrite}
-                        value={tier.price}
-                        onChange={(e) => {
-                          const next = [...form.priceTiers];
-                          next[idx] = { ...next[idx], price: e.target.value };
-                          setForm((prev) => ({ ...prev, priceTiers: next }));
-                        }}
-                        className={`${INPUT_CLS} font-mono`}
-                      />
-                    </div>
-                    <div>
-                      <label className={LABEL_CLS}>Price (USD)</label>
+                      <label className={LABEL_CLS}>Price (USD) *</label>
                       <input
                         type="number"
                         min={0}
@@ -4129,6 +4128,22 @@ export default function AdminTripEditorClient({
                         onChange={(e) => {
                           const next = [...form.priceTiers];
                           next[idx] = { ...next[idx], priceUsd: e.target.value };
+                          setForm((prev) => ({ ...prev, priceTiers: next }));
+                        }}
+                        placeholder="e.g. 2600"
+                        className={`${INPUT_CLS} font-mono`}
+                      />
+                    </div>
+                    <div>
+                      <label className={LABEL_CLS}>Price (NPR) — Opt.</label>
+                      <input
+                        type="number"
+                        min={0}
+                        disabled={!canWrite}
+                        value={tier.price}
+                        onChange={(e) => {
+                          const next = [...form.priceTiers];
+                          next[idx] = { ...next[idx], price: e.target.value };
                           setForm((prev) => ({ ...prev, priceTiers: next }));
                         }}
                         placeholder="Opt."
