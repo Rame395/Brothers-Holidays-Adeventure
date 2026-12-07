@@ -756,20 +756,40 @@ export function TripDetailView({
   const countryLabel =
     trip.country.charAt(0).toUpperCase() + trip.country.slice(1);
   const activityLabel = formatSlugLabel(primaryCategorySlug, "category");
-  const accommodationSummary =
+  const cleanSummaryText = (raw: string) =>
+    raw
+      .replace(/^\*{0,2}\s*(Accommodation|Meals|Transport)\s*(Summary)?\s*:?\s*\*{0,2}\s*/i, "")
+      .replace(/\*\*/g, "")
+      .trim();
+
+  const accommodationSummary = cleanSummaryText(
     trip.accommodationSummary?.trim() ||
-    trip.itinerary.find((d) => d.accommodation?.trim())?.accommodation?.trim() ||
-    "Hotel & Mountain Lodges";
-  const mealsSummary =
+      trip.itinerary.find((d) => d.accommodation?.trim())?.accommodation?.trim() ||
+      "Hotel & Mountain Lodges"
+  );
+  const mealsSummary = cleanSummaryText(
     trip.mealsSummary?.trim() ||
-    (trip.days > 1 ? "Breakfast, Lunch & Dinner" : "Meals as per itinerary");
-  const transportSummary =
-    trip.transportSummary?.trim() || "Private Vehicle & Transfers";
+      (trip.days > 1 ? "Breakfast, Lunch & Dinner" : "Meals as per itinerary")
+  );
+  const transportSummary = cleanSummaryText(
+    trip.transportSummary?.trim() || "Private Vehicle & Transfers"
+  );
   const startEndSummary =
     trip.start.trim().toLowerCase() === trip.end.trim().toLowerCase()
       ? trip.start
       : `${trip.start} – ${trip.end}`;
   const seasonsSummary = formatSeasonRange(trip.seasonMonths);
+
+  const hasLongLogistics =
+    accommodationSummary.length > 50 ||
+    mealsSummary.length > 50 ||
+    transportSummary.length > 50;
+
+  const logisticsFacts = [
+    { icon: BedDouble, label: "Accommodation", value: accommodationSummary },
+    { icon: Utensils, label: "Meals", value: mealsSummary },
+    { icon: Bus, label: "Transport", value: transportSummary },
+  ];
 
   const tripFacts = [
     { icon: Globe, label: "Destination", value: countryLabel },
@@ -786,9 +806,7 @@ export function TripDetailView({
       value: `${trip.maxAltitude.toLocaleString("en-US")} m`,
     },
     { icon: Users, label: "Group Size", value: `Up to ${trip.groupMax}` },
-    { icon: BedDouble, label: "Accommodation", value: accommodationSummary },
-    { icon: Utensils, label: "Meals", value: mealsSummary },
-    { icon: Bus, label: "Transport", value: transportSummary },
+    ...(!hasLongLogistics ? logisticsFacts : []),
     { icon: MapPin, label: "Start & End Point", value: startEndSummary },
     { icon: Sun, label: "Best Seasons", value: seasonsSummary },
   ];
@@ -1398,6 +1416,29 @@ export function TripDetailView({
                   </div>
                 ))}
               </dl>
+
+              {hasLongLogistics && (
+                <div className="space-y-3 pt-1">
+                  {logisticsFacts.map((fact) => (
+                    <div
+                      key={fact.label}
+                      className="flex items-start gap-3.5 rounded-[12px] border border-[#e2ddd3] bg-[#faf9f5] hover:border-[#3f6e15]/35 transition-colors p-4 sm:p-5"
+                    >
+                      <div className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-white border border-[#e2ddd3] text-[#3f6e15] mt-0.5">
+                        <fact.icon className="h-4 w-4 stroke-[1.75]" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <h3 className="text-xs font-bold uppercase tracking-[0.12em] text-[#3f6e15]">
+                          {fact.label}
+                        </h3>
+                        <p className="mt-1.5 text-sm sm:text-[15px] font-normal text-[#374151] leading-relaxed">
+                          {fact.value}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
 
               <div className="pt-4 border-t border-[#ece7de]">
                 <TripWeatherWidget
