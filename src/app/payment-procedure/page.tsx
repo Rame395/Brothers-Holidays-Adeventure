@@ -5,7 +5,7 @@ import { CompanyPageHero } from "@/components/company/CompanyPageHero";
 import { CompanyPagesFooterNav } from "@/components/company/CompanyPagesFooterNav";
 import { RidgeTrekkerWatermark } from "@/components/company/RidgeTrekkerWatermark";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { buildBreadcrumbJsonLd } from "@/lib/seo";
+import { buildBreadcrumbJsonLd, buildFaqJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Payment Procedure & Details",
@@ -73,6 +73,22 @@ export default function PaymentProcedurePage() {
           { name: "Home", path: "/" },
           { name: "Company", path: "/about" },
           { name: "Payment Procedure & Details", path: "/payment-procedure" },
+        ])}
+      />
+      <JsonLd
+        data={buildFaqJsonLd([
+          {
+            question:
+              "How do I pay for a trek or tour with Brothers Holidays Adventure?",
+            answer:
+              "You pay a 20% advance deposit via wire transfer or verified payment link to confirm your booking, and settle the remaining 80% balance upon arrival at our Thamel office in Kathmandu.",
+          },
+          {
+            question:
+              "Which currencies are accepted for the arrival balance in Kathmandu?",
+            answer:
+              "We accept USD, EUR, GBP, AUD, JPY, and NPR at prevailing Nepal Rastra Bank rates, with an official stamped invoice issued at your pre-trip briefing.",
+          },
         ])}
       />
 

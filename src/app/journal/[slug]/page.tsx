@@ -24,7 +24,9 @@ import {
 import {
   buildArticleJsonLd,
   buildBreadcrumbJsonLd,
+  buildFaqJsonLd,
   buildJournalMetadata,
+  extractFaqFromArticleContent,
 } from "@/lib/seo";
 
 function getAuthorInitials(name: string): string {
@@ -167,6 +169,7 @@ async function JournalArticleContent({
     }
   );
   const hasRichHtml = /<[a-z][\s\S]*>/i.test(post.content);
+  const extractedFaqs = extractFaqFromArticleContent(post.content);
 
   return (
     <div className="min-h-screen bg-[#faf9f7] text-[#1c1917] pb-20">
@@ -179,6 +182,9 @@ async function JournalArticleContent({
           { name: post.title, path: `/journal/${post.slug}` },
         ])}
       />
+      {extractedFaqs.length > 0 && (
+        <JsonLd data={buildFaqJsonLd(extractedFaqs)} />
+      )}
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 space-y-10">
         {/* Top Navigation Row */}
@@ -263,6 +269,25 @@ async function JournalArticleContent({
 
         {/* Paper Editorial Article Body */}
         <article className="max-w-4xl mx-auto rounded-2xl border border-stone-200/85 bg-white p-6 sm:p-10 lg:p-12 shadow-[0_2px_20px_-6px_rgba(28,25,23,0.06)] space-y-8">
+          {post.excerpt?.trim() && (
+            <aside
+              aria-label="Key takeaways"
+              className="rounded-xl border border-[#3f6e15]/20 bg-[#3f6e15]/[0.04] p-5 space-y-2"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#3f6e15]">
+                  Quick Summary &amp; Key Takeaways
+                </span>
+                <span className="text-[11px] font-medium text-[#57534d]">
+                  {post.category} · {post.readingTimeMin} min read
+                </span>
+              </div>
+              <p className="text-sm sm:text-[15px] text-[#1c1917] leading-relaxed">
+                {post.excerpt}
+              </p>
+            </aside>
+          )}
+
           {post.telemetryWarning && (
             <div className="rounded-xl border border-amber-500/30 bg-amber-50/70 px-5 py-4 flex items-center gap-3.5">
               <FieldIcon

@@ -10,7 +10,11 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
+import {
+  buildBreadcrumbJsonLd,
+  buildFaqJsonLd,
+  buildPageMetadata,
+} from "@/lib/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   return buildPageMetadata("/booking-policy");
@@ -71,6 +75,26 @@ export default function BookingPolicyPage() {
         data={buildBreadcrumbJsonLd([
           { name: "Home", path: "/" },
           { name: "Risk-Free Booking Policy", path: "/booking-policy" },
+        ])}
+      />
+      <JsonLd
+        data={buildFaqJsonLd([
+          {
+            question:
+              "How much deposit is required to book a trek with Brothers Holidays Adventure?",
+            answer:
+              "Only a 20% advance deposit is required to reserve your trek, peak climbing permit, or private tour. The remaining 80% balance is paid upon arrival in Kathmandu before departure.",
+          },
+          {
+            question: "What happens to my deposit if my travel plans change?",
+            answer:
+              "With 15 or more days' notice before arrival, you receive free date rescheduling within 24 months or 100% lifetime trip credit across any Nepal, Tibet, or Bhutan route.",
+          },
+          {
+            question: "Are there hidden booking fees or card surcharges?",
+            answer:
+              "No. We maintain transparent itemized pricing with direct local booking in Kathmandu and no hidden broker commissions.",
+          },
         ])}
       />
 

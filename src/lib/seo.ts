@@ -6,7 +6,6 @@ import type {
   SiteSettingDTO,
   TrekRouteDTO,
   TripDTO,
-  TripFaqDTO,
 } from "@/lib/types";
 
 export function getSiteUrl(): string {
@@ -296,10 +295,37 @@ export function buildOrganizationJsonLd(settings: SiteSettingDTO) {
     },
     areaServed: [
       "Nepal",
+      "Tibet",
+      "Bhutan",
       "Everest Region",
       "Annapurna Region",
       "Manaslu Region",
       "Langtang Region",
+    ],
+    knowsAbout: [
+      "Nepal Trekking",
+      "Everest Base Camp Trek",
+      "Annapurna Circuit Trek",
+      "Manaslu Circuit Trek",
+      "Tibet Overland & Mount Kailash Tours",
+      "Bhutan Cultural & Trekking Tours",
+      "Himalayan Peak Climbing",
+      "High-Altitude Acclimatization Safety",
+    ],
+    ...(settings.registrationNo ? { identifier: settings.registrationNo } : {}),
+    memberOf: [
+      {
+        "@type": "Organization",
+        name: "Trekking Agencies' Association of Nepal (TAAN)",
+      },
+      {
+        "@type": "Organization",
+        name: "Nepal Mountaineering Association (NMA)",
+      },
+      {
+        "@type": "Organization",
+        name: "Nepal Tourism Board (NTB)",
+      },
     ],
     contactPoint: {
       "@type": "ContactPoint",
@@ -545,7 +571,9 @@ export function buildCollectionItemListJsonLd({
   };
 }
 
-export function buildFaqJsonLd(faqs: TripFaqDTO[]) {
+export function buildFaqJsonLd(
+  faqs: { question: string; answer: string }[]
+) {
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -558,6 +586,40 @@ export function buildFaqJsonLd(faqs: TripFaqDTO[]) {
       },
     })),
   };
+}
+
+export function extractFaqFromArticleContent(
+  content: string
+): { question: string; answer: string }[] {
+  const out: { question: string; answer: string }[] = [];
+  if (!content) return out;
+
+  // Match HTML <h2>/<h3> questions followed by a paragraph
+  const htmlRegex =
+    /<h[23][^>]*>([\s\S]*?\?)<\/h[23]>\s*<p[^>]*>([\s\S]*?)<\/p>/gi;
+  let match: RegExpExecArray | null;
+  while ((match = htmlRegex.exec(content)) !== null && out.length < 10) {
+    const q = match[1].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    const a = match[2].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    if (q.length >= 8 && a.length >= 15) {
+      out.push({ question: q, answer: a });
+    }
+  }
+  if (out.length > 0) return out;
+
+  // Fallback for Markdown ## / ### blocks
+  const blocks = content.split(/\n{2,}/).map((b) => b.trim());
+  for (let i = 0; i < blocks.length - 1 && out.length < 10; i++) {
+    const cur = blocks[i];
+    if (/^#{2,3}\s+.+\?$/.test(cur)) {
+      const q = cur.replace(/^#{2,3}\s+/, "").trim();
+      const next = blocks[i + 1].replace(/^[-*#>]+\s+/gm, "").trim();
+      if (q.length >= 8 && next.length >= 15 && !next.startsWith("#")) {
+        out.push({ question: q, answer: next });
+      }
+    }
+  }
+  return out;
 }
 
 export function buildArticleJsonLd(

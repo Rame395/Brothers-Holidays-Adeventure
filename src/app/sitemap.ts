@@ -54,6 +54,7 @@ async function getSitemapEntries(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/treks`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/expeditions`, changeFrequency: "monthly", priority: 0.85 },
     { url: `${base}/journal`, changeFrequency: "weekly", priority: 0.85 },
+    { url: `${base}/gallery`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${base}/about`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${base}/our-team`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${base}/our-vision`, changeFrequency: "monthly", priority: 0.65 },

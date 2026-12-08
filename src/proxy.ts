@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { getRedirectForPath } from "@/lib/redirects-cache";
 
 const ADMIN_PUBLIC_PATHS = new Set([
   "/admin/login",
@@ -38,11 +39,31 @@ function isHttpsProductionRequest(request: NextRequest): boolean {
   );
 }
 
+const CSRF_COOKIE_PREFIXES = [
+  "/admin",
+  "/account",
+  "/login",
+  "/signup",
+  "/forgot-password",
+  "/reset-password",
+  "/verify-email",
+];
+
+function shouldSetCsrfCookie(pathname: string): boolean {
+  return CSRF_COOKIE_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+  );
+}
+
 function applyCsrfCookieIfMissing(
   request: NextRequest,
   response: NextResponse
 ): void {
-  if (request.method !== "GET" || request.nextUrl.pathname.startsWith("/api/")) {
+  if (
+    request.method !== "GET" ||
+    request.nextUrl.pathname.startsWith("/api/") ||
+    !shouldSetCsrfCookie(request.nextUrl.pathname)
+  ) {
     return;
   }
   if (request.cookies.get("bha_csrf")?.value) {
@@ -57,8 +78,23 @@ function applyCsrfCookieIfMissing(
   });
 }
 
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
+
+  if (
+    (request.method === "GET" || request.method === "HEAD") &&
+    !pathname.startsWith("/admin") &&
+    !pathname.startsWith("/api/") &&
+    !pathname.startsWith("/account")
+  ) {
+    const match = await getRedirectForPath(pathname);
+    if (match) {
+      const destination = match.targetPath.startsWith("http")
+        ? match.targetPath
+        : new URL(match.targetPath, request.url);
+      return NextResponse.redirect(destination, match.statusCode);
+    }
+  }
 
   if (pathname.startsWith("/admin") && !ADMIN_PUBLIC_PATHS.has(pathname)) {
     if (!hasAdminCookie(request)) {
@@ -89,15 +125,6 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/admin/:path*",
-    "/account/:path*",
-    "/login/:path*",
-    "/signup",
-    "/forgot-password",
-    "/reset-password",
-    "/verify-email",
-    "/api/auth/:path*",
-    "/api/admin/:path*",
-    "/api/account/:path*",
+    "/((?!_next/static|_next/image|favicon\\.ico|images/|videos/|audio/|robots\\.txt|sitemap\\.xml|llms\\.txt|llms-full\\.txt).*)",
   ],
 };

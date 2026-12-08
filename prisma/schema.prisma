@@ -878,3 +878,16 @@ model GalleryItem {
   @@index([isPublished, sortOrder])
   @@index([category, isPublished])
 }
+
+model UrlRedirect {
+  id         String   @id @default(cuid())
+  sourcePath String   @unique
+  targetPath String
+  statusCode Int      @default(301)
+  isActive   Boolean  @default(true)
+  note       String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([isActive])
+}

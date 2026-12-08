@@ -13,6 +13,7 @@ import {
   absoluteUrl,
   buildBreadcrumbJsonLd,
   buildCollectionItemListJsonLd,
+  buildFaqJsonLd,
 } from "@/lib/seo";
 
 export async function generateStaticParams() {
@@ -128,6 +129,24 @@ async function CountryLandingContent({
           path: `/destinations/country/${country.slug}`,
           trips,
         })}
+      />
+      <JsonLd
+        data={buildFaqJsonLd([
+          {
+            question: `What are the best trekking and tour options in ${country.name}?`,
+            answer:
+              trips.length > 0
+                ? `We currently offer ${trips.length} curated ${country.name} routes including ${trips
+                    .slice(0, 4)
+                    .map((t) => `${t.name} (${t.days} days)`)
+                    .join(", ")}.`
+                : description,
+          },
+          {
+            question: `How do I book a ${country.name} trek or tour with Brothers Holidays Adventure?`,
+            answer: `You can book any ${country.name} departure directly with our Kathmandu operations team using a 20% advance deposit, with lifetime trip credit flexibility and the remaining 80% payable on arrival.`,
+          },
+        ])}
       />
       <TaxonomyLandingView
         eyebrow="Himalayan Country Guide"
