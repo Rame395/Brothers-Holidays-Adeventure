@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { SafeImage } from "@/components/site/SafeImage";
 import { usePathname } from "next/navigation";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { SearchModal } from "@/components/site/SearchModal";
@@ -1190,11 +1191,12 @@ export function Nav({
                   {previewTrip ? (
                     <div className="flex flex-col h-full rounded-[12px] border border-[#e7e3dc] bg-white overflow-hidden">
                       <div className="relative aspect-[4/3] w-full bg-[#e7e3dc] overflow-hidden shrink-0">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
+                        <SafeImage
                           src={previewTrip.image}
                           alt={previewTrip.name}
-                          className="h-full w-full object-cover transition-opacity duration-200"
+                          fill
+                          sizes="320px"
+                          className="object-cover transition-opacity duration-200"
                         />
                       </div>
                       <div className="p-4 flex flex-col justify-between flex-1 gap-3">

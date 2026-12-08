@@ -6,6 +6,7 @@ import { trackNewsletterSignup } from "@/lib/analytics";
 
 export function QuickDispatchForm() {
   const [quickEmail, setQuickEmail] = useState("");
+  const [website, setWebsite] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [quickSuccess, setQuickSuccess] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
@@ -23,6 +24,7 @@ export function QuickDispatchForm() {
         body: JSON.stringify({
           email: quickEmail.trim(),
           source: "home-cta",
+          website,
         }),
       });
       const json = (await res.json()) as { ok: boolean; error?: string };
@@ -51,6 +53,16 @@ export function QuickDispatchForm() {
           className="relative flex items-center rounded-xl border border-white/20 bg-[#0b181f]/85 px-4 py-1.5 shadow-lg transition-colors focus-within:border-[#c89b4b]"
           onSubmit={handleQuickSubmit}
         >
+          <input
+            aria-hidden="true"
+            name="website"
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            value={website}
+            onChange={(e) => setWebsite(e.target.value)}
+            className="pointer-events-none absolute -left-[9999px] h-px w-px overflow-hidden opacity-0"
+          />
           <Mail className="w-4 h-4 text-[#e5b96b] shrink-0 mr-3" />
           <input
             className="bg-transparent text-white placeholder-white/45 text-sm focus:outline-none flex-1 min-w-0 pr-2 py-2"

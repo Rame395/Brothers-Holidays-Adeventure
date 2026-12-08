@@ -176,6 +176,7 @@ function BookingPanelInner({
     email: "",
     phone: "",
     notes: "",
+    website: "",
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitError, setSubmitError] = useState("");
@@ -378,6 +379,7 @@ function BookingPanelInner({
             groupSize: travellers,
             message: form.notes.trim() || null,
             sourcePage: `/destinations/${trip.slug}`,
+            website: form.website,
             ...utm,
           }),
         });
@@ -419,6 +421,7 @@ function BookingPanelInner({
           phone: form.phone.trim() || null,
           notes: form.notes.trim() || null,
           sourcePage: `/destinations/${trip.slug}`,
+          website: form.website,
           ...utm,
         }),
       });
@@ -776,6 +779,19 @@ function BookingPanelInner({
 
       {(step === "details" || step === "inquiry") && (
         <form onSubmit={submitForm} className="p-5 sm:p-6 space-y-4" noValidate>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-[9999px] h-px w-px overflow-hidden opacity-0"
+          >
+            <input
+              name="website"
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              value={form.website}
+              onChange={(e) => setForm({ ...form, website: e.target.value })}
+            />
+          </div>
           <div className="rounded-[10px] bg-[#f6f5f0] border border-[#e2ddd3] px-3.5 py-2.5 text-xs text-[#1f2937] flex items-center justify-between gap-2">
             <span className="truncate font-semibold">
               {formattedSelectedDate} · {travellers}{" "}

@@ -10,6 +10,7 @@ import {
   Tag,
 } from "lucide-react";
 import { FieldIcon } from "@/components/site/FieldIcon";
+import { SafeImage } from "@/components/site/SafeImage";
 import { sanitizeRichHtml } from "@/lib/html-sanitize";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
@@ -363,14 +364,14 @@ async function JournalArticleContent({
                   className="group rounded-2xl border border-stone-200/85 bg-white overflow-hidden shadow-2xs hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between"
                 >
                   <div>
-                    <div className="aspect-[16/10] w-full overflow-hidden bg-stone-100">
+                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-stone-100">
                       {rel.image?.trim() ? (
-                        /* eslint-disable-next-line @next/next/no-img-element */
-                        <img
+                        <SafeImage
                           src={rel.image}
                           alt={rel.title}
-                          loading="lazy"
-                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          fill
+                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                          className="object-cover transition-transform duration-500 group-hover:scale-105"
                         />
                       ) : (
                         <div className="h-full w-full bg-gradient-to-br from-[#1b3209] to-[#0f172a] grid place-items-center p-4">

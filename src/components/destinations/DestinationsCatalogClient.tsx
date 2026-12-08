@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { SafeImage } from "@/components/site/SafeImage";
 import { useSearchParams, useRouter } from "next/navigation";
 import {
   Search,
@@ -372,12 +373,14 @@ export function DestinationsCatalogClient({
           aria-hidden="true"
           className="absolute inset-0 will-change-transform"
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
+          <SafeImage
             key={heroImg}
             src={heroImg}
             alt={title}
-            className={`h-full w-full object-cover opacity-85 ${
+            fill
+            priority
+            sizes="100vw"
+            className={`object-cover opacity-85 ${
               reducedMotion ? "" : "animate-ken-burns"
             }`}
           />

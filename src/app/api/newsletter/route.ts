@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import prisma from "@/lib/prisma";
+import {
+  enforceEmailRateLimit,
+  enforceIpRateLimit,
+  isHoneypotTriggered,
+} from "@/lib/public-form-guard";
 
 const newsletterSchema = z.object({
   email: z.string().trim().email("Please enter a valid email address").max(160),
@@ -10,7 +15,26 @@ const newsletterSchema = z.object({
 
 export async function POST(request: Request) {
   try {
-    const json = await request.json();
+    let json: unknown;
+    try {
+      json = await request.json();
+    } catch {
+      return NextResponse.json(
+        { ok: false, error: "Invalid request payload" },
+        { status: 400 }
+      );
+    }
+
+    if (isHoneypotTriggered(json)) {
+      return NextResponse.json(
+        { ok: true, alreadySubscribed: false },
+        { status: 200 }
+      );
+    }
+
+    const ipLimited = await enforceIpRateLimit(request, "newsletter", 8);
+    if (ipLimited) return ipLimited;
+
     const parsed = newsletterSchema.safeParse(json);
 
     if (!parsed.success) {
@@ -22,6 +46,13 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
+
+    const emailLimited = await enforceEmailRateLimit(
+      "newsletter",
+      parsed.data.email,
+      4
+    );
+    if (emailLimited) return emailLimited;
 
     const emailNormalized = parsed.data.email.toLowerCase();
     const existing = await prisma.newsletterSubscriber.findUnique({

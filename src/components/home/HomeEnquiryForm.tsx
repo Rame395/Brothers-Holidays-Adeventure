@@ -16,6 +16,7 @@ export function HomeEnquiryForm() {
     name: "",
     email: "",
     interest: "",
+    website: "",
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [enquirySuccess, setEnquirySuccess] = useState(false);
@@ -38,6 +39,7 @@ export function HomeEnquiryForm() {
           email: formData.email.trim(),
           interest: formData.interest || "General Expedition Brief",
           sourcePage: "/",
+          website: formData.website,
           ...utm,
         }),
       });
@@ -69,6 +71,21 @@ export function HomeEnquiryForm() {
     <div className="lg:col-span-7 p-6 sm:p-10 lg:p-12 bg-white flex flex-col justify-center">
       {!enquirySuccess ? (
         <form className="space-y-5" onSubmit={handleEnquirySubmit}>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-[9999px] h-px w-px overflow-hidden opacity-0"
+          >
+            <input
+              name="website"
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              value={formData.website}
+              onChange={(e) =>
+                setFormData({ ...formData, website: e.target.value })
+              }
+            />
+          </div>
           <div className="space-y-1.5">
             <label
               htmlFor="enquiry-name"
@@ -206,6 +223,7 @@ export function HomeEnquiryForm() {
                 name: "",
                 email: "",
                 interest: "",
+                website: "",
               });
             }}
             className="mt-2 px-5 py-2 rounded-lg border border-[#d6cfc2] bg-[#faf8f4] hover:bg-[#f2efe8] text-[#0f4c54] font-semibold text-xs tracking-wider uppercase transition-colors cursor-pointer"

@@ -1,3 +1,5 @@
+import Image from "next/image";
+
 export function TrekkingCanvasArt() {
   return (
     <div
@@ -36,40 +38,46 @@ export function TrekkingCanvasArt() {
 
       {/* 2. Upper Horizon: Painted Himalayan Peaks Artwork Blended Into Warm Canvas */}
       <div className="absolute top-0 inset-x-0 h-[250px] sm:h-[320px] overflow-hidden [mask-image:linear-gradient(to_bottom,black_55%,transparent_100%)]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
           src="/images/footer-himalaya-peaks.jpg"
           alt=""
-          className="h-full w-full object-cover object-center mix-blend-multiply opacity-50"
+          fill
+          sizes="100vw"
+          className="object-cover object-center mix-blend-multiply opacity-50"
         />
       </div>
 
       {/* 3. Outer Side Margins: Alpine Pine Watercolor Art (Desktop Wide Screens) */}
       <div className="hidden xl:block absolute left-0 top-[28%] w-[260px] h-[300px] opacity-35 mix-blend-multiply [mask-image:radial-gradient(ellipse_at_left,black_35%,transparent_80%)]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
           src="/images/footer-alpine-pines.jpg"
           alt=""
-          className="h-full w-full object-cover object-left"
+          fill
+          sizes="260px"
+          className="object-cover object-left"
         />
       </div>
       <div className="hidden xl:block absolute right-0 top-[52%] w-[260px] h-[300px] opacity-35 mix-blend-multiply [mask-image:radial-gradient(ellipse_at_right,black_35%,transparent_80%)]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
           src="/images/footer-alpine-pines.jpg"
           alt=""
-          className="h-full w-full object-cover object-right -scale-x-100"
+          fill
+          sizes="260px"
+          className="object-cover object-right -scale-x-100"
         />
       </div>
 
       {/* 4. Bottom Panorama: Editorial Watercolor Himalayan Trekkers & Bridge Illustration */}
       <div className="absolute bottom-0 inset-x-0 flex justify-center [mask-image:linear-gradient(to_bottom,transparent_0%,black_22%,black_100%)]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/images/trekking-bg-illustration.jpg"
-          alt=""
-          className="w-full max-w-[1380px] h-[250px] sm:h-[330px] lg:h-[400px] object-contain object-bottom mix-blend-multiply opacity-85"
-        />
+        <div className="relative w-full max-w-[1380px] h-[250px] sm:h-[330px] lg:h-[400px]">
+          <Image
+            src="/images/trekking-bg-illustration.jpg"
+            alt=""
+            fill
+            sizes="(max-width: 1380px) 100vw, 1380px"
+            className="object-contain object-bottom mix-blend-multiply opacity-85"
+          />
+        </div>
       </div>
     </div>
   );

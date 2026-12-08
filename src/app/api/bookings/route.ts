@@ -4,6 +4,11 @@ import { z } from "zod";
 import prisma from "@/lib/prisma";
 import { getOptionalCustomer } from "@/lib/auth/guards";
 import { bookingReference, clampTravellers, nprToUsd } from "@/lib/booking";
+import {
+  enforceEmailRateLimit,
+  enforceIpRateLimit,
+  isHoneypotTriggered,
+} from "@/lib/public-form-guard";
 import { parsePriceTiers, resolveTierPrice } from "@/lib/weather-locations";
 
 const bookingSchema = z.object({
@@ -24,7 +29,26 @@ const bookingSchema = z.object({
 
 export async function POST(request: Request) {
   try {
-    const json = await request.json();
+    let json: unknown;
+    try {
+      json = await request.json();
+    } catch {
+      return NextResponse.json(
+        { ok: false, error: "Invalid request payload" },
+        { status: 400 }
+      );
+    }
+
+    if (isHoneypotTriggered(json)) {
+      return NextResponse.json(
+        { ok: true, reference: "KH-VERIFIED" },
+        { status: 200 }
+      );
+    }
+
+    const ipLimited = await enforceIpRateLimit(request, "booking", 6);
+    if (ipLimited) return ipLimited;
+
     const parsed = bookingSchema.safeParse(json);
 
     if (!parsed.success) {
@@ -36,6 +60,13 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
+
+    const emailLimited = await enforceEmailRateLimit(
+      "booking",
+      parsed.data.email,
+      4
+    );
+    if (emailLimited) return emailLimited;
 
     const data = parsed.data;
     const trip = await prisma.trip.findFirst({

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -16,6 +17,7 @@ import {
 } from "lucide-react";
 import type { JournalPostDTO } from "@/lib/types";
 import { trackNewsletterSignup } from "@/lib/analytics";
+import { SafeImage } from "@/components/site/SafeImage";
 
 function formatPublishedDate(iso: string): string {
   try {
@@ -78,13 +80,14 @@ function BlogCoverInner({
   }
 
   return (
-    /* eslint-disable-next-line @next/next/no-img-element */
-    <img
+    <SafeImage
       src={src}
       alt={alt}
-      loading={priority ? "eager" : "lazy"}
+      fill
+      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+      priority={priority}
       onError={() => setFailed(true)}
-      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+      className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
     />
   );
 }
@@ -271,6 +274,7 @@ export function JournalClient({ stories }: { stories: JournalPostDTO[] }) {
   const [searchQuery, setSearchQuery] = useState<string>("");
 
   const [subscriberEmail, setSubscriberEmail] = useState("");
+  const [website, setWebsite] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [subscribeSuccess, setSubscribeSuccess] = useState(false);
   const [subscribeError, setSubscribeError] = useState("");
@@ -341,6 +345,7 @@ export function JournalClient({ stories }: { stories: JournalPostDTO[] }) {
         body: JSON.stringify({
           email: subscriberEmail.trim(),
           source: "journal",
+          website,
         }),
       });
       const json = (await res.json()) as { ok: boolean; error?: string };
@@ -362,11 +367,13 @@ export function JournalClient({ stories }: { stories: JournalPostDTO[] }) {
     <div className="min-h-screen bg-[#faf9f7] text-[#111827] flex flex-col w-full">
       {/* 1. Cinematic Editorial Hero */}
       <section className="relative overflow-hidden bg-[#15280d] text-white">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
           src="/images/trips/hero-ama-dablam.jpg"
           alt="Himalayan peaks at golden hour"
-          className="absolute inset-0 h-full w-full object-cover opacity-35"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover opacity-35"
         />
         <div
           className="absolute inset-0"
@@ -869,6 +876,16 @@ export function JournalClient({ stories }: { stories: JournalPostDTO[] }) {
                   </div>
                 ) : (
                   <form onSubmit={handleSubscribe} className="space-y-3">
+                    <input
+                      aria-hidden="true"
+                      name="website"
+                      type="text"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={website}
+                      onChange={(e) => setWebsite(e.target.value)}
+                      className="pointer-events-none absolute -left-[9999px] h-px w-px overflow-hidden opacity-0"
+                    />
                     <input
                       type="email"
                       required

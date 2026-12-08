@@ -3,6 +3,11 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import prisma from "@/lib/prisma";
 import { getOptionalCustomer } from "@/lib/auth/guards";
+import {
+  enforceEmailRateLimit,
+  enforceIpRateLimit,
+  isHoneypotTriggered,
+} from "@/lib/public-form-guard";
 
 const inquirySchema = z.object({
   type: z
@@ -38,7 +43,26 @@ function buildInquiryRef(): string {
 
 export async function POST(request: Request) {
   try {
-    const json = await request.json();
+    let json: unknown;
+    try {
+      json = await request.json();
+    } catch {
+      return NextResponse.json(
+        { ok: false, error: "Invalid request payload" },
+        { status: 400 }
+      );
+    }
+
+    if (isHoneypotTriggered(json)) {
+      return NextResponse.json(
+        { ok: true, reference: buildInquiryRef() },
+        { status: 200 }
+      );
+    }
+
+    const ipLimited = await enforceIpRateLimit(request, "inquiry", 6);
+    if (ipLimited) return ipLimited;
+
     const parsed = inquirySchema.safeParse(json);
 
     if (!parsed.success) {
@@ -50,6 +74,13 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
+
+    const emailLimited = await enforceEmailRateLimit(
+      "inquiry",
+      parsed.data.email,
+      4
+    );
+    if (emailLimited) return emailLimited;
 
     const data = parsed.data;
     const emailNormalized = data.email.toLowerCase();

@@ -72,6 +72,7 @@ export function ContactClient({ settings }: { settings: SiteSettingDTO }) {
     city: "",
     country: "",
     message: "",
+    website: "",
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -122,6 +123,7 @@ export function ContactClient({ settings }: { settings: SiteSettingDTO }) {
           interest: selectedInterest,
           message: formattedMessage,
           sourcePage: "/contact",
+          website: formState.website,
           ...utm,
         }),
       });
@@ -162,6 +164,7 @@ export function ContactClient({ settings }: { settings: SiteSettingDTO }) {
       city: "",
       country: "",
       message: "",
+      website: "",
     });
   };
 
@@ -197,6 +200,23 @@ export function ContactClient({ settings }: { settings: SiteSettingDTO }) {
                 onSubmit={handleSubmit}
                 className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-5"
               >
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -left-[9999px] h-px w-px overflow-hidden opacity-0"
+                >
+                  <label htmlFor="contact-website">Website</label>
+                  <input
+                    id="contact-website"
+                    name="website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={formState.website}
+                    onChange={(e) =>
+                      setFormState({ ...formState, website: e.target.value })
+                    }
+                  />
+                </div>
                 <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-stone-100">
                   <div>
                     <h2 className="font-serif text-xl sm:text-2xl font-bold text-[#111827]">
