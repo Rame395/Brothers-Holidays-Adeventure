@@ -499,6 +499,10 @@ export function TripDetailView({
   const compareSlugs = useCompareTripSlugs();
   const isSaved = savedSlugs.includes(trip.slug);
   const isInCompare = compareSlugs.includes(trip.slug);
+  const [requestedDeparture, setRequestedDeparture] = useState<{
+    isoDate: string;
+    token: number;
+  } | null>(null);
 
   const handleOpenCompare = () => {
     addCompareTripSlug(trip.slug);
@@ -2122,11 +2126,18 @@ export function TripDetailView({
                         dep.status === "CANCELLED" ||
                         seatsLeft === 0;
                       const effectivePrice = dep.priceOverride ?? trip.price;
+                      const depIsoDate = dep.startDate.slice(0, 10);
+                      const isSelectedDep =
+                        requestedDeparture?.isoDate === depIsoDate;
 
                       return (
                         <div
                           key={dep.id}
-                          className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:px-5 hover:bg-[#faf9f5] transition-colors"
+                          className={`flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:px-5 transition-colors ${
+                            isSelectedDep
+                              ? "bg-[#3f6e15]/[0.06]"
+                              : "hover:bg-[#faf9f5]"
+                          }`}
                         >
                           <div className="space-y-1.5">
                             <div className="flex flex-wrap items-center gap-2">
@@ -2171,12 +2182,28 @@ export function TripDetailView({
                                 Full
                               </span>
                             ) : (
-                              <a
-                                href="#booking"
-                                className="rounded-[10px] bg-[#3f6e15] hover:bg-[#315710] px-4 py-2 text-xs font-semibold text-white transition-colors"
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setRequestedDeparture({
+                                    isoDate: depIsoDate,
+                                    token: Date.now(),
+                                  });
+                                  document
+                                    .getElementById("booking")
+                                    ?.scrollIntoView({
+                                      behavior: "smooth",
+                                      block: "start",
+                                    });
+                                }}
+                                className={`rounded-[10px] px-4 py-2 text-xs font-semibold text-white transition-colors cursor-pointer ${
+                                  isSelectedDep
+                                    ? "bg-[#315710] ring-2 ring-[#3f6e15]/30"
+                                    : "bg-[#3f6e15] hover:bg-[#315710]"
+                                }`}
                               >
-                                Book Now
-                              </a>
+                                {isSelectedDep ? "Selected" : "Book Now"}
+                              </button>
                             )}
                           </div>
                         </div>
@@ -2626,7 +2653,11 @@ export function TripDetailView({
           style={{ top: "calc(var(--bha-subnav-top, 0px) + 76px)" }}
           className="min-w-0 scroll-mt-28 lg:scroll-mt-20 lg:sticky transition-[top] duration-300 lg:self-start lg:max-h-[calc(100vh-92px)] lg:overflow-y-auto no-scrollbar"
         >
-          <BookingPanel trip={trip} whatsappNumber={whatsappNumber} />
+          <BookingPanel
+            trip={trip}
+            whatsappNumber={whatsappNumber}
+            requestedDeparture={requestedDeparture}
+          />
         </aside>
         </div>
       </div>

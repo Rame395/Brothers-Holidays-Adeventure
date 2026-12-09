@@ -109,15 +109,18 @@ function toUtcDate(iso: string): Date {
 export function BookingPanel({
   trip,
   whatsappNumber,
+  requestedDeparture,
 }: {
   trip: TripDTO;
   whatsappNumber?: string;
+  requestedDeparture?: { isoDate: string; token: number } | null;
 }) {
   return (
     <BookingPanelInner
-      key={trip.slug}
+      key={`${trip.slug}|${requestedDeparture?.token ?? 0}`}
       trip={trip}
       whatsappNumber={whatsappNumber}
+      initialSelectedDateIso={requestedDeparture?.isoDate ?? null}
     />
   );
 }
@@ -125,9 +128,11 @@ export function BookingPanel({
 function BookingPanelInner({
   trip,
   whatsappNumber,
+  initialSelectedDateIso,
 }: {
   trip: TripDTO;
   whatsappNumber?: string;
+  initialSelectedDateIso: string | null;
 }) {
   const clientDay = useSyncExternalStore(
     emptySubscribe,
@@ -148,12 +153,21 @@ function BookingPanelInner({
       }));
   }, [trip.departures]);
 
-  const [selectedDateIso, setSelectedDateIso] = useState<string | null>(null);
+  const [selectedDateIso, setSelectedDateIso] = useState<string | null>(
+    initialSelectedDateIso
+  );
   const activeDateIso = selectedDateIso ?? clientDay;
+  const initialCalendarParts = initialSelectedDateIso
+    ? parseIsoParts(initialSelectedDateIso)
+    : todayParts;
 
   const [calendarOpen, setCalendarOpen] = useState(false);
-  const [viewYear, setViewYear] = useState<number>(() => todayParts.year);
-  const [viewMonth, setViewMonth] = useState<number>(() => todayParts.month0);
+  const [viewYear, setViewYear] = useState<number>(
+    () => initialCalendarParts.year
+  );
+  const [viewMonth, setViewMonth] = useState<number>(
+    () => initialCalendarParts.month0
+  );
   const calendarContainerRef = useRef<HTMLDivElement>(null);
 
   const maxGroupCapacity = useMemo(
