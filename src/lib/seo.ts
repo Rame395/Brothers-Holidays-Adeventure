@@ -481,7 +481,7 @@ export function buildTouristTripJsonLd(
 
   return {
     "@context": "https://schema.org",
-    "@type": ["TouristTrip", "Product"],
+    "@type": "TouristTrip",
     name: trip.name,
     description: trip.overview,
     duration: `P${Math.max(1, trip.days)}D`,
@@ -491,10 +491,6 @@ export function buildTouristTripJsonLd(
     ...(trip.metaKeywords?.length
       ? { keywords: trip.metaKeywords.join(", ") }
       : {}),
-    brand: {
-      "@type": "Organization",
-      name: settings.siteName,
-    },
     provider: {
       "@type": "TravelAgency",
       name: settings.siteName,

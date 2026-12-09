@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Clock, Compass, MapPin, Mountain } from "lucide-react";
-import { TripCard } from "@/components/destinations/TripCard";
+import { LoadMoreTripsGrid } from "@/components/destinations/LoadMoreTripsGrid";
 import { RegionSeoContentSection } from "@/components/destinations/RegionSeoContentSection";
 import type { TripDTO } from "@/lib/types";
 
@@ -166,11 +166,12 @@ export function TaxonomyLandingView({
 
         {/* Trips Grid */}
         {trips.length > 0 ? (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {trips.map((trip, i) => (
-              <TripCard key={trip.slug} trip={trip} index={i} />
-            ))}
-          </div>
+          <LoadMoreTripsGrid
+            trips={trips}
+            initialCount={6}
+            stepCount={6}
+            withReveal={false}
+          />
         ) : (
           <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center space-y-4">
             <h2 className="font-heading font-bold text-2xl text-[#111827]">

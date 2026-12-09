@@ -21,9 +21,8 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { TripCard } from "@/components/destinations/TripCard";
+import { LoadMoreTripsGrid } from "@/components/destinations/LoadMoreTripsGrid";
 import { RegionSeoContentSection } from "@/components/destinations/RegionSeoContentSection";
-import { ScrollReveal } from "@/components/motion/ScrollReveal";
 import {
   PEAK_BRACKETS,
   isPeakBracketId,
@@ -889,19 +888,15 @@ export function DestinationsCatalogClient({
 
       {/* Trips Grid */}
       <section className="mx-auto max-w-7xl px-5 py-12 lg:px-8">
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {results.map((t, i) => (
-            <ScrollReveal
-              key={t.slug}
-              delay={(i % 3) * 95}
-              distance={48}
-              duration={780}
-              className="h-full"
-            >
-              <TripCard trip={t} index={i} />
-            </ScrollReveal>
-          ))}
-        </div>
+        {results.length > 0 && (
+          <LoadMoreTripsGrid
+            key={`${country ?? ""}|${category ?? ""}|${region ?? ""}|${peakBand ?? ""}|${q.trim()}`}
+            trips={results}
+            initialCount={6}
+            stepCount={6}
+            withReveal
+          />
+        )}
 
         {results.length === 0 && (
           <div className="py-24 text-center max-w-md mx-auto space-y-4">
