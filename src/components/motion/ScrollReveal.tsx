@@ -75,7 +75,7 @@ export function ScrollReveal({
           }
         }
       },
-      { threshold: 0.05, rootMargin: "0px 0px -16px 0px" }
+      { threshold: 0, rootMargin: "0px" }
     );
 
     observer.observe(el);

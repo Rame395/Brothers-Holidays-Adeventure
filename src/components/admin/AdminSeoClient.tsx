@@ -10,6 +10,7 @@ import {
   Check,
   CheckCircle2,
   Globe,
+  ImageIcon,
   Loader2,
   Plus,
   Route,
@@ -18,6 +19,7 @@ import {
   ShieldCheck,
   Sparkles,
   Trash2,
+  Upload,
   X,
 } from "lucide-react";
 import { authFetch } from "@/lib/auth/client";
@@ -130,6 +132,9 @@ export default function AdminSeoClient({
   const router = useRouter();
   const [tab, setTab] = useState<SeoTab>("global");
   const [saving, setSaving] = useState(false);
+  const [uploadingTarget, setUploadingTarget] = useState<
+    "global" | "page" | null
+  >(null);
   const [statusMsg, setStatusMsg] = useState<{
     type: "ok" | "err";
     text: string;
@@ -297,6 +302,57 @@ export default function AdminSeoClient({
   const itemsWithIssues = auditItems.filter((item) => item.issues.length > 0);
   const displayedAuditItems =
     auditFilter === "issues" ? itemsWithIssues : auditItems;
+
+  async function handleOgImageUpload(
+    event: React.ChangeEvent<HTMLInputElement>,
+    target: "global" | "page"
+  ) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    setUploadingTarget(target);
+    setStatusMsg(null);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      fd.append("folder", "trips");
+
+      const res = await authFetch("/api/admin/upload", {
+        method: "POST",
+        body: fd,
+      });
+      const json = (await res.json()) as {
+        ok: boolean;
+        url?: string;
+        error?: string;
+      };
+      if (!res.ok || !json.ok || !json.url) {
+        setStatusMsg({
+          type: "err",
+          text: json.error || "Unable to upload OpenGraph image.",
+        });
+        return;
+      }
+
+      if (target === "global") {
+        setSettings((p) => ({ ...p, defaultOgImage: json.url! }));
+      } else {
+        setPageForm((p) => ({ ...p, ogImage: json.url! }));
+      }
+      setStatusMsg({
+        type: "ok",
+        text: "OpenGraph image uploaded. Click Save to apply changes.",
+      });
+    } catch {
+      setStatusMsg({
+        type: "err",
+        text: "Network error while uploading OpenGraph image.",
+      });
+    } finally {
+      setUploadingTarget(null);
+    }
+  }
 
   async function handleCreateRedirect(e: React.FormEvent) {
     e.preventDefault();
@@ -612,45 +668,87 @@ export default function AdminSeoClient({
               </div>
 
               <div>
-                <label className={LABEL_CLS}>Default OpenGraph Image</label>
-                <input
-                  type="text"
-                  required
-                  value={settings.defaultOgImage}
-                  onChange={(e) =>
-                    setSettings((p) => ({
-                      ...p,
-                      defaultOgImage: e.target.value,
-                    }))
-                  }
-                  className={`${INPUT_CLS} font-mono text-xs`}
-                />
-                <select
-                  aria-label="Choose OG image preset"
-                  value={
-                    HERO_IMAGE_PRESETS.some(
-                      (p) => p.url === settings.defaultOgImage
-                    )
-                      ? settings.defaultOgImage
-                      : ""
-                  }
-                  onChange={(e) => {
-                    if (e.target.value) {
-                      setSettings((p) => ({
-                        ...p,
-                        defaultOgImage: e.target.value,
-                      }));
-                    }
-                  }}
-                  className="mt-2 w-full rounded-xl border border-slate-200 bg-[#f8fafc] px-3 py-2 text-xs text-[#1c1917] focus:border-[#3f6e15] focus:outline-none"
-                >
-                  <option value="">Choose image preset...</option>
-                  {HERO_IMAGE_PRESETS.map((p) => (
-                    <option key={p.url} value={p.url}>
-                      {p.label}
-                    </option>
-                  ))}
-                </select>
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+                    Default OpenGraph Image
+                  </label>
+                  <label className="inline-flex items-center gap-1.5 rounded-lg border border-[#3f6e15]/30 bg-[#3f6e15]/8 hover:bg-[#3f6e15]/15 px-2.5 py-1 text-xs font-semibold text-[#3f6e15] cursor-pointer transition-colors">
+                    {uploadingTarget === "global" ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Upload className="h-3.5 w-3.5" />
+                    )}
+                    <span>
+                      {uploadingTarget === "global"
+                        ? "Uploading..."
+                        : "Upload Image"}
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      disabled={uploadingTarget !== null}
+                      onChange={(e) => handleOgImageUpload(e, "global")}
+                      className="sr-only"
+                    />
+                  </label>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  {settings.defaultOgImage?.trim() ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={settings.defaultOgImage}
+                      alt="Default OpenGraph preview"
+                      className="h-14 w-24 shrink-0 rounded-lg border border-slate-200 object-cover bg-slate-100"
+                    />
+                  ) : (
+                    <div className="h-14 w-24 shrink-0 rounded-lg border border-slate-200 bg-slate-50 grid place-items-center text-slate-400">
+                      <ImageIcon className="h-5 w-5" />
+                    </div>
+                  )}
+
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <input
+                      type="text"
+                      required
+                      value={settings.defaultOgImage}
+                      onChange={(e) =>
+                        setSettings((p) => ({
+                          ...p,
+                          defaultOgImage: e.target.value,
+                        }))
+                      }
+                      placeholder="/images/trips/hero-ama-dablam.jpg"
+                      className={`${INPUT_CLS} font-mono text-xs`}
+                    />
+                    <select
+                      aria-label="Choose OG image preset"
+                      value={
+                        HERO_IMAGE_PRESETS.some(
+                          (p) => p.url === settings.defaultOgImage
+                        )
+                          ? settings.defaultOgImage
+                          : ""
+                      }
+                      onChange={(e) => {
+                        if (e.target.value) {
+                          setSettings((p) => ({
+                            ...p,
+                            defaultOgImage: e.target.value,
+                          }));
+                        }
+                      }}
+                      className="w-full rounded-xl border border-slate-200 bg-[#f8fafc] px-3 py-2 text-xs text-[#1c1917] focus:border-[#3f6e15] focus:outline-none"
+                    >
+                      <option value="">Or choose image preset...</option>
+                      {HERO_IMAGE_PRESETS.map((p) => (
+                        <option key={p.url} value={p.url}>
+                          {p.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
               </div>
             </section>
 
@@ -1050,7 +1148,30 @@ export default function AdminSeoClient({
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className={LABEL_CLS}>OG Share Image URL</label>
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700">
+                    OG Share Image URL
+                  </label>
+                  <label className="inline-flex items-center gap-1.5 rounded-lg border border-[#3f6e15]/30 bg-[#3f6e15]/8 hover:bg-[#3f6e15]/15 px-2.5 py-1 text-xs font-semibold text-[#3f6e15] cursor-pointer transition-colors">
+                    {uploadingTarget === "page" ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Upload className="h-3.5 w-3.5" />
+                    )}
+                    <span>
+                      {uploadingTarget === "page"
+                        ? "Uploading..."
+                        : "Upload Image"}
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      disabled={uploadingTarget !== null}
+                      onChange={(e) => handleOgImageUpload(e, "page")}
+                      className="sr-only"
+                    />
+                  </label>
+                </div>
                 <input
                   type="text"
                   value={pageForm.ogImage ?? ""}
