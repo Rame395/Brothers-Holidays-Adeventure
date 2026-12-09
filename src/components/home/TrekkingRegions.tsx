@@ -1,16 +1,18 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
 } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ScrollReveal } from "@/components/motion/ScrollReveal";
+import { SafeImage } from "@/components/site/SafeImage";
+import type { DestinationRegionDTO, TripDTO } from "@/lib/types";
 
 function subscribeReducedMotion(callback: () => void) {
   const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -36,70 +38,120 @@ interface RegionCard {
   trekCount?: number;
 }
 
-const REGION_CARDS: RegionCard[] = [
+const FALLBACK_REGION_CARDS: RegionCard[] = [
   {
-    id: "everest",
+    id: "everest-region",
     name: "Everest Region Trek",
     meta: "Up to 5,545 m · 12–18 Days",
     description:
       "Walk iconic Sherpa trails through Namche Bazaar and Tengboche to Kala Patthar and Everest Base Camp.",
     image: "/images/trips/everest.jpg",
-    href: "/destinations?country=nepal&region=everest",
+    href: "/destinations/region/everest-region",
     trekCount: 8,
   },
   {
-    id: "annapurna",
+    id: "annapurna-region",
     name: "Annapurna Region Trek",
     meta: "Up to 5,416 m · 7–16 Days",
     description:
       "Cross dramatic Thorong La pass, lush rhododendron valleys, and glacial amphitheaters beneath Annapurna I.",
     image: "/images/trips/annapurna.jpg",
-    href: "/destinations?country=nepal&region=annapurna",
+    href: "/destinations/region/annapurna-region",
     trekCount: 9,
   },
   {
-    id: "kanchenjunga",
+    id: "kanchenjunga-region",
     name: "Kanchenjunga Region Trek",
     meta: "Up to 5,143 m · 18–22 Days",
     description:
       "Venture into Nepal's remote eastern wilderness to the North and South Base Camps of the world's third-highest peak.",
     image: "/images/trips/kanchenjunga.jpg",
-    href: "/destinations?country=nepal&region=kanchenjunga",
+    href: "/destinations/region/kanchenjunga-region",
     trekCount: 3,
   },
   {
-    id: "langtang",
+    id: "langtang-region",
     name: "Langtang Region Trek",
     meta: "Up to 4,984 m · 7–12 Days",
     description:
       "Discover alpine yak pastures, sacred Gosainkunda lakes, and Tamang heritage valleys just north of Kathmandu.",
     image: "/images/trips/langtang.jpg",
-    href: "/destinations?country=nepal&region=langtang",
+    href: "/destinations/region/langtang-region",
     trekCount: 5,
   },
   {
-    id: "manaslu",
+    id: "manaslu-region",
     name: "Manaslu Region Trek",
     meta: "Up to 5,106 m · 14–16 Days",
     description:
       "Circle the eighth-highest peak via ancient Tibetan border villages and the exhilarating 5,106 m Larkya La pass.",
     image: "/images/trips/manaslu.jpg",
-    href: "/destinations?country=nepal&region=manaslu",
+    href: "/destinations/region/manaslu-region",
     trekCount: 4,
   },
   {
-    id: "mustang",
+    id: "mustang-region",
     name: "Mustang Region Trek",
     meta: "Up to 4,200 m · 10–14 Days",
     description:
       "Step into the rain-shadowed Forbidden Kingdom of Lo Manthang, red-ochre canyons, and centuries-old sky caves.",
     image: "/images/trips/mustang.jpg",
-    href: "/destinations?country=nepal&region=mustang",
+    href: "/destinations/region/mustang-region",
     trekCount: 4,
   },
 ];
 
-export default function TrekkingRegions() {
+export default function TrekkingRegions({
+  regions,
+  trips,
+}: {
+  regions?: DestinationRegionDTO[];
+  trips?: TripDTO[];
+}) {
+  const regionCards = useMemo<RegionCard[]>(() => {
+    const activeRegions = (regions ?? [])
+      .filter((r) => r.isActive !== false)
+      .slice()
+      .sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name));
+
+    if (activeRegions.length === 0) {
+      return FALLBACK_REGION_CARDS;
+    }
+
+    return activeRegions.map((r) => {
+      const regionTrips = (trips ?? []).filter((t) => t.region === r.slug);
+      const maxAlt =
+        regionTrips.length > 0
+          ? Math.max(...regionTrips.map((t) => t.maxAltitude))
+          : 0;
+      const minDays =
+        regionTrips.length > 0
+          ? Math.min(...regionTrips.map((t) => t.days))
+          : 0;
+      const maxDays =
+        regionTrips.length > 0
+          ? Math.max(...regionTrips.map((t) => t.days))
+          : 0;
+      const meta =
+        regionTrips.length > 0
+          ? `${maxAlt > 0 ? `Up to ${maxAlt.toLocaleString("en-US")} m · ` : ""}${
+              minDays === maxDays ? `${minDays} Days` : `${minDays}–${maxDays} Days`
+            }`
+          : "Curated Himalayan Region";
+
+      return {
+        id: r.id,
+        name: r.name,
+        meta,
+        description:
+          r.blurb?.trim() ||
+          `Explore guided treks, acclimatization routes, and mountain expeditions across ${r.name}.`,
+        image: r.heroImage?.trim() || "/images/trips/everest.jpg",
+        href: `/destinations/region/${encodeURIComponent(r.slug)}`,
+        trekCount: regionTrips.length > 0 ? regionTrips.length : undefined,
+      };
+    });
+  }, [regions, trips]);
   const sectionRef = useRef<HTMLElement | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -124,8 +176,10 @@ export default function TrekkingRegions() {
     // Approximate active card index
     const cardWidth = 380;
     const index = Math.round(scrollLeft / cardWidth);
-    setActiveIndex(Math.min(Math.max(index, 0), REGION_CARDS.length - 1));
-  }, []);
+    setActiveIndex(
+      Math.min(Math.max(index, 0), Math.max(0, regionCards.length - 1))
+    );
+  }, [regionCards.length]);
 
   useEffect(() => {
     const el = scrollRef.current;
@@ -240,14 +294,14 @@ export default function TrekkingRegions() {
           ref={scrollRef}
           className="flex gap-6 sm:gap-7 overflow-x-auto scrollbar-none snap-x snap-mandatory py-6 px-2 sm:px-4 scroll-smooth"
         >
-          {REGION_CARDS.map((region) => (
+          {regionCards.map((region) => (
             <Link
               key={region.id}
               href={region.href}
               className="group relative w-[290px] sm:w-[340px] md:w-[370px] lg:w-[390px] h-[480px] sm:h-[540px] shrink-0 rounded-[28px] overflow-hidden shadow-[0_12px_32px_-8px_rgba(15,23,42,0.18)] hover:shadow-[0_28px_56px_-12px_rgba(15,23,42,0.38)] hover:-translate-y-2.5 transition-all duration-500 snap-center select-none"
             >
               {/* Background Full Photo with Bold Hover Zoom */}
-              <Image
+              <SafeImage
                 src={region.image}
                 alt={region.name}
                 fill
@@ -310,7 +364,7 @@ export default function TrekkingRegions() {
 
         {/* Carousel Pagination Indicator Dots */}
         <div className="flex items-center justify-center gap-2 mt-6">
-          {REGION_CARDS.map((r, idx) => (
+          {regionCards.map((r, idx) => (
             <button
               key={r.id}
               type="button"

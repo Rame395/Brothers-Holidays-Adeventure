@@ -95,7 +95,7 @@ export default async function HomePage() {
       <WhyChooseUs />
 
       {/* SECTION 4: TREKKING REGIONS CAROUSEL */}
-      <TrekkingRegions />
+      <TrekkingRegions regions={taxonomy.regions} trips={allTrips} />
 
       {/* SECTION 5: CINEMATIC INTERLUDE: ABOVE THE CLOUDS */}
       <section className="relative w-full overflow-hidden bg-white h-[44vw] min-h-[360px] max-h-[560px] flex items-center justify-center">
