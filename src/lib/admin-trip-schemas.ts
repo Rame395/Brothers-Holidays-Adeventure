@@ -198,6 +198,20 @@ export const tripCreateSchema = z.object({
   reviews: z.array(reviewInputSchema).optional().default([]),
 });
 
+// Lenient schema for DRAFT saves: only name + country are truly required; the
+// rest may be empty/placeholder so staff can save an incomplete import and finish
+// it later. Publishing still uses the strict tripCreateSchema.
+export const tripDraftSchema = tripCreateSchema.extend({
+  area: z.string().trim().optional().default(""),
+  categories: z.array(z.string().trim().min(1)).optional().default([]),
+  tagline: z.string().trim().optional().default(""),
+  overview: z.string().trim().optional().default(""),
+  price: z.preprocess(
+    (val) => (val === "" || val === null || val === undefined ? 0 : val),
+    z.coerce.number().int().min(0).default(0)
+  ),
+});
+
 export const tripPatchSchema = z.object({
   name: z.string().trim().min(2).optional(),
   slug: z.string().trim().optional(),

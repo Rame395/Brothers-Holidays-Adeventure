@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireAdminApi } from "@/lib/auth/guards";
 import { revalidatePublicCatalog, slugify } from "@/lib/admin-cache";
-import { tripCreateSchema } from "@/lib/admin-trip-schemas";
+import { tripCreateSchema, tripDraftSchema } from "@/lib/admin-trip-schemas";
 
 export async function GET(request: Request) {
   const auth = await requireAdminApi(request, { permission: "trips:read" });
@@ -50,7 +50,8 @@ export async function POST(request: Request) {
 
   try {
     const body = await request.json();
-    const parsed = tripCreateSchema.safeParse(body);
+    const wantsPublish = (body as { isPublished?: unknown })?.isPublished === true;
+    const parsed = (wantsPublish ? tripCreateSchema : tripDraftSchema).safeParse(body);
     if (!parsed.success) {
       const issue = parsed.error.issues[0];
       const fieldPrefix =
