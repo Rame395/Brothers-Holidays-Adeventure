@@ -2082,6 +2082,8 @@ export default function AdminTripEditorClient({
     },
   ];
 
+  const SHOW_TRIP_IMPORT_BOT = false;
+
   const applyImport = (rawText: string): ImportFeedback => {
     const { trip, reviewFlags, missingRequired, warnings } =
       parseTaggedTrip(rawText);
@@ -2351,7 +2353,7 @@ export default function AdminTripEditorClient({
         </div>
       }
     >
-      {canWrite && (
+      {SHOW_TRIP_IMPORT_BOT && canWrite && (
         <TripImportPanel canWrite={canWrite} onApply={applyImport} />
       )}
       <div ref={statusBannerRef} className="space-y-2.5">

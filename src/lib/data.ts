@@ -80,6 +80,13 @@ async function queryTripFullBySlug(slug: string) {
   });
 }
 
+function cleanPublicField(raw: string): string {
+  return raw
+    .replace(/^\*{0,2}\s*(Area\s*Label|Tagline|Location|Region)\s*:?\s*\*{0,2}\s*/i, "")
+    .replace(/\*\*/g, "")
+    .trim();
+}
+
 function serializeTrip(t: PrismaTripFull): TripDTO {
   return {
     id: t.id,
@@ -88,7 +95,7 @@ function serializeTrip(t: PrismaTripFull): TripDTO {
     country: t.country,
     categories: t.categories,
     region: t.region,
-    area: t.area,
+    area: cleanPublicField(t.area),
     image: t.image,
     gallery: t.gallery,
     mapImage: t.mapImage,
@@ -102,7 +109,7 @@ function serializeTrip(t: PrismaTripFull): TripDTO {
     seasonMonths: t.seasonMonths,
     start: t.startPoint,
     end: t.endPoint,
-    tagline: t.tagline,
+    tagline: cleanPublicField(t.tagline),
     overview: t.overview,
     itineraryIntro: t.itineraryIntro,
     highlights: t.highlights,

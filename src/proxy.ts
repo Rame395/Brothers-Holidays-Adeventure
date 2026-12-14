@@ -78,7 +78,46 @@ function applyCsrfCookieIfMissing(
   });
 }
 
+function getWwwCanonicalRedirectUrl(request: NextRequest): URL | null {
+  if (process.env.NODE_ENV !== "production") return null;
+  const siteUrlRaw = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (!siteUrlRaw) return null;
+
+  let canonicalUrl: URL;
+  try {
+    canonicalUrl = new URL(siteUrlRaw);
+  } catch {
+    return null;
+  }
+
+  const canonicalHost = canonicalUrl.hostname.toLowerCase();
+  if (canonicalHost.startsWith("www.")) return null;
+
+  const rawHost = (
+    request.headers.get("x-forwarded-host") ||
+    request.headers.get("host") ||
+    ""
+  )
+    .split(",")[0]
+    .trim()
+    .toLowerCase();
+  const requestHost = rawHost.replace(/:\d+$/, "");
+
+  if (requestHost === `www.${canonicalHost}`) {
+    return new URL(
+      `${request.nextUrl.pathname}${request.nextUrl.search}`,
+      canonicalUrl.origin
+    );
+  }
+  return null;
+}
+
 export async function proxy(request: NextRequest) {
+  const wwwRedirect = getWwwCanonicalRedirectUrl(request);
+  if (wwwRedirect) {
+    return NextResponse.redirect(wwwRedirect, 301);
+  }
+
   const { pathname, search } = request.nextUrl;
 
   if (
