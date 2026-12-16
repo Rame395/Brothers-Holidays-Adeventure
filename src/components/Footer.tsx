@@ -166,17 +166,17 @@ export default function Footer({ settings }: { settings?: SiteSettingDTO }) {
   return (
     <footer
       ref={footerRef}
-      className="relative w-full overflow-hidden bg-[#142136] text-white text-sm"
+      className="relative w-full overflow-hidden bg-[#042428] text-white text-sm"
     >
-      {/* Animated Himalayan Trekkers Panoramic Divider */}
+      {/* Panoramic Misty Mountain & Trekkers Background */}
       <FooterAlpineParallax containerRef={footerRef} />
 
       {/* 1. Balanced 4-Column Footer Grid */}
-      <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 pt-7 sm:pt-8 pb-8 sm:pb-9">
-        <ScrollReveal distance={22}>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-x-8 gap-y-7">
+      <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 pt-[175px] sm:pt-[205px] lg:pt-[235px] pb-6 sm:pb-7">
+        <ScrollReveal distance={18}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-x-6 gap-y-5">
             {/* Col 1: Brand & Colorful Official Social Media Icons */}
-            <div className="sm:col-span-2 lg:col-span-4 space-y-3.5 lg:pr-6">
+            <div className="sm:col-span-2 lg:col-span-4 space-y-2.5 lg:pr-5">
               <Link
                 href="/"
                 className="inline-block"
@@ -188,13 +188,13 @@ export default function Footer({ settings }: { settings?: SiteSettingDTO }) {
                   width={160}
                   height={44}
                   sizes="160px"
-                  className="h-11 w-auto object-contain"
+                  className="h-10 w-auto object-contain drop-shadow-[0_2px_6px_rgba(0,0,0,0.45)]"
                 />
               </Link>
-              <p className="text-slate-300 text-[13px] leading-relaxed max-w-sm">
+              <p className="text-white/95 font-medium text-[13px] leading-relaxed max-w-sm drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]">
                 {footerDescription}
               </p>
-              <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
+              <div className="flex flex-wrap items-center gap-2 pt-0.5">
                 {socialLinks.map((s) => (
                   <a
                     key={s.label}
@@ -212,21 +212,21 @@ export default function Footer({ settings }: { settings?: SiteSettingDTO }) {
             </div>
 
             {/* Col 2: Kathmandu Office */}
-            <div className="lg:col-span-3 lg:border-l lg:border-white/10 lg:pl-7 space-y-2.5">
-              <div className="flex items-center gap-2 text-white">
+            <div className="lg:col-span-3 lg:border-l lg:border-white/15 lg:pl-6 space-y-2">
+              <div className="flex items-center gap-2 text-[#c4ee96] drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]">
                 <MapPin className="w-4 h-4 text-[#a3cf75]" aria-hidden="true" />
-                <h4 className="text-xs font-bold uppercase tracking-[0.16em]">
+                <h4 className="text-xs font-extrabold uppercase tracking-[0.16em]">
                   Kathmandu Office
                 </h4>
               </div>
-              <div className="space-y-2 text-slate-300 text-[13px]">
-                <p className="leading-snug font-medium text-white">
+              <div className="space-y-1.5 text-white/95 font-medium text-[13px] drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]">
+                <p className="leading-snug font-semibold text-white">
                   {officeAddress}
                 </p>
                 <p className="tabular-nums">
                   <a
                     href={`tel:${contactPhone.replace(/[^+\d]/g, "")}`}
-                    className="inline-flex items-center gap-2 hover:text-[#a3cf75] transition-colors"
+                    className="inline-flex items-center gap-2 text-white hover:text-[#c4ee96] transition-colors"
                   >
                     <Phone className="w-3.5 h-3.5 text-[#34E0A1]" aria-hidden="true" />
                     <span>{contactPhone}</span>
@@ -235,25 +235,25 @@ export default function Footer({ settings }: { settings?: SiteSettingDTO }) {
                 <p>
                   <a
                     href={`mailto:${contactEmail}`}
-                    className="inline-flex items-center gap-2 hover:text-[#a3cf75] transition-colors"
+                    className="inline-flex items-center gap-2 text-white hover:text-[#c4ee96] transition-colors"
                   >
                     <Mail className="w-3.5 h-3.5 text-[#34E0A1]" aria-hidden="true" />
                     <span>{contactEmail}</span>
                   </a>
                 </p>
-                <p className="inline-flex items-center gap-2 text-xs text-slate-400">
-                  <Clock className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
+                <p className="inline-flex items-center gap-2 text-xs text-teal-100/90">
+                  <Clock className="w-3.5 h-3.5 text-[#a3cf75]" aria-hidden="true" />
                   <span>{officeHours}</span>
                 </p>
               </div>
             </div>
 
             {/* Col 3: Popular Treks */}
-            <div className="lg:col-span-2 lg:border-l lg:border-white/10 lg:pl-7 space-y-2.5">
-              <h4 className="text-xs font-bold uppercase tracking-[0.16em] text-white">
+            <div className="lg:col-span-2 lg:border-l lg:border-white/15 lg:pl-6 space-y-2">
+              <h4 className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#c4ee96] drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]">
                 Popular Treks
               </h4>
-              <ul className="space-y-2 text-slate-300 text-[13px]">
+              <ul className="grid grid-cols-2 sm:grid-cols-1 gap-x-4 gap-y-1.5 text-white/95 font-medium text-[13px] drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]">
                 {[
                   {
                     name: "Everest Base Camp",
@@ -279,9 +279,9 @@ export default function Footer({ settings }: { settings?: SiteSettingDTO }) {
                   <li key={trek.href}>
                     <Link
                       href={trek.href}
-                      className="group inline-flex items-center gap-1.5 hover:text-white transition-colors"
+                      className="group inline-flex items-center gap-1.5 text-white/95 hover:text-[#c4ee96] transition-colors"
                     >
-                      <span className="h-1 w-1 rounded-full bg-[#a3cf75] opacity-0 group-hover:opacity-100 transition-opacity" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#a3cf75] opacity-70 group-hover:opacity-100 transition-opacity" />
                       <span className="transition-transform duration-200 group-hover:translate-x-0.5">
                         {trek.name}
                       </span>
@@ -292,11 +292,11 @@ export default function Footer({ settings }: { settings?: SiteSettingDTO }) {
             </div>
 
             {/* Col 4: Explore (Clean 2-Column Sub-Grid) */}
-            <div className="lg:col-span-3 lg:border-l lg:border-white/10 lg:pl-7 space-y-2.5">
-              <h4 className="text-xs font-bold uppercase tracking-[0.16em] text-white">
+            <div className="lg:col-span-3 lg:border-l lg:border-white/15 lg:pl-6 space-y-2">
+              <h4 className="text-xs font-extrabold uppercase tracking-[0.16em] text-[#c4ee96] drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]">
                 Explore
               </h4>
-              <ul className="grid grid-cols-2 gap-x-4 gap-y-2 text-slate-300 text-[13px]">
+              <ul className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-white/95 font-medium text-[13px] drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]">
                 {[
                   { name: "About Us", href: "/about" },
                   { name: "All Destinations", href: "/destinations" },
@@ -309,9 +309,9 @@ export default function Footer({ settings }: { settings?: SiteSettingDTO }) {
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      className="group inline-flex items-center gap-1.5 hover:text-white transition-colors"
+                      className="group inline-flex items-center gap-1.5 text-white/95 hover:text-[#c4ee96] transition-colors"
                     >
-                      <span className="h-1 w-1 rounded-full bg-[#34E0A1] opacity-0 group-hover:opacity-100 transition-opacity" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#34E0A1] opacity-70 group-hover:opacity-100 transition-opacity" />
                       <span className="transition-transform duration-200 group-hover:translate-x-0.5">
                         {link.name}
                       </span>
@@ -325,8 +325,8 @@ export default function Footer({ settings }: { settings?: SiteSettingDTO }) {
       </div>
 
       {/* 2. Crisp Bottom Licensing & Back-to-Top Strip */}
-      <div className="relative z-10 border-t border-white/10 bg-[#0f1a2c]">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 pt-3.5 pb-16 sm:py-3.5 flex flex-col md:flex-row items-center justify-between gap-3 text-center md:text-left text-xs text-slate-300">
+      <div className="relative z-10 border-t border-white/15 bg-[#031b1e]/85 backdrop-blur-[2px]">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 pt-3 pb-14 sm:py-3 flex flex-col md:flex-row items-center justify-between gap-2.5 text-center md:text-left text-xs text-white/90 font-medium">
           <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#34E0A1]/15 border border-[#34E0A1]/30 px-3 py-1 text-[11px] font-semibold text-[#34E0A1]">
               <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />

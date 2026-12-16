@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { formatPriceUsd } from "@/lib/booking";
 import type {
   DestinationRegionDTO,
@@ -27,11 +28,12 @@ export function SearchModal({
 }: SearchModalProps) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
   const [selectedRegion, setSelectedRegion] = useState<string | null>(null);
   const [highlightedIndex, setHighlightedIndex] = useState(0);
 
-  // Focus input and lock background scroll while modal is mounted
+  // Focus input, lock background scroll, and close on Escape or outside click
   useEffect(() => {
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -39,11 +41,30 @@ export function SearchModal({
       inputRef.current?.focus();
     }, 10);
 
+    const handleGlobalKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onClose();
+      }
+    };
+
+    const handlePointerDown = (e: PointerEvent) => {
+      const target = e.target as Node | null;
+      if (panelRef.current && target && !panelRef.current.contains(target)) {
+        onClose();
+      }
+    };
+
+    document.addEventListener("keydown", handleGlobalKeyDown);
+    document.addEventListener("pointerdown", handlePointerDown);
+
     return () => {
       window.clearTimeout(timer);
       document.body.style.overflow = prevOverflow;
+      document.removeEventListener("keydown", handleGlobalKeyDown);
+      document.removeEventListener("pointerdown", handlePointerDown);
     };
-  }, []);
+  }, [onClose]);
 
   // Build active region chips with real live trip counts
   const regionChips = useMemo(() => {
@@ -148,7 +169,7 @@ export function SearchModal({
     ? regionNameMap.get(selectedRegion) ?? selectedRegion
     : null;
 
-  return (
+  const modalContent = (
     <div
       role="dialog"
       aria-modal="true"
@@ -157,9 +178,12 @@ export function SearchModal({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-[80] flex items-start justify-center bg-[#071018]/65 backdrop-blur-xs px-3 sm:px-5 pt-[7vh] sm:pt-[11vh]"
+      className="fixed inset-0 z-[100] flex items-start justify-center bg-[#071018]/65 backdrop-blur-xs px-3 sm:px-5 pt-[7vh] sm:pt-[11vh]"
     >
-      <div className="w-full max-w-[560px] max-h-[72vh] flex flex-col overflow-hidden rounded-[12px] border border-[#e7e3dc] bg-white shadow-[0_24px_64px_-16px_rgba(7,16,24,0.45)]">
+      <div
+        ref={panelRef}
+        className="w-full max-w-[560px] max-h-[72vh] flex flex-col overflow-hidden rounded-[12px] border border-[#e7e3dc] bg-white shadow-[0_24px_64px_-16px_rgba(7,16,24,0.45)]"
+      >
         {/* Top Search Input Row */}
         <div className="flex items-center gap-2.5 border-b border-[#efece6] px-4 py-2.5 bg-white">
           <Search className="h-4 w-4 text-[#3f6e15] shrink-0" />
@@ -422,4 +446,7 @@ export function SearchModal({
       </div>
     </div>
   );
+
+  if (typeof document === "undefined") return null;
+  return createPortal(modalContent, document.body);
 }

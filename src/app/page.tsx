@@ -250,19 +250,15 @@ export default async function HomePage() {
           </div>
         </div>
 
-        {/* Crisp Ridge Silhouette Transition into Footer Skyline */}
+        {/* Smooth Atmospheric Blend into Footer Himalayan Horizon */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-px inset-x-0 z-20 text-white"
-        >
-          <svg
-            viewBox="0 0 1440 56"
-            preserveAspectRatio="none"
-            className="w-full h-8 sm:h-12 fill-current block"
-          >
-            <path d="M0,56 L0,38 L140,18 L280,42 L450,14 L630,36 L810,8 L990,34 L1170,12 L1330,32 L1440,22 L1440,56 Z" />
-          </svg>
-        </div>
+          className="pointer-events-none absolute -bottom-px inset-x-0 z-20 h-14 sm:h-20"
+          style={{
+            background:
+              "linear-gradient(to bottom, rgba(8,18,7,0) 0%, rgba(250,249,247,0.85) 75%, #faf9f7 100%)",
+          }}
+        />
       </section>
     </div>
   );
